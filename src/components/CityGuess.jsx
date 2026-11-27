@@ -50,6 +50,7 @@ const CityGuess = ({ onWhyHere }) => {
   );
   const [showStats, setShowStats] = useState(false);
   const [showArchive, setShowArchive] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
   const [archiveDate, setArchiveDate] = useState(null);
   const [isArchiveMode, setIsArchiveMode] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
@@ -156,25 +157,60 @@ const CityGuess = ({ onWhyHere }) => {
     };
   };
 
-  const handleShare = () => {
-    const emoji = gameState === "won" ? "✅" : "❌";
-    const guessCount = guesses.length;
-    const shareText = `🌍 Geonauts City Guess\n\n${emoji} ${dailyCity.name}\nGuessed in ${guessCount}/6 attempts\n\nPlay daily at geonautsguide.com`;
+  const buildShareGrid = () => {
+    const cells = [];
+    for (let i = 0; i < 6; i++) {
+      if (i < guesses.length) {
+        cells.push(guesses[i].isCorrect ? "🟩" : "🟥");
+      } else {
+        cells.push("⬜");
+      }
+    }
+    return cells.join("");
+  };
 
+  const buildShareText = () => {
+    const stats = getStats();
+    const dateLabel = (archiveDate || new Date()).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    });
+    const scoreLine =
+      gameState === "won"
+        ? `Solved in ${guesses.length}/6${stats.currentStreak > 1 ? ` · 🔥 ${stats.currentStreak}-day streak` : ""}`
+        : "Missed today (X/6)";
+    return [
+      `🌍 Geonauts City Guess · ${dateLabel}`,
+      scoreLine,
+      buildShareGrid(),
+      "",
+      "Can you beat my score? (No spoilers!)",
+      "https://www.geonautsguide.com/?view=cityguess",
+    ].join("\n");
+  };
+
+  const handleShare = async () => {
+    const shareText = buildShareText();
+    const copyFallback = async () => {
+      try {
+        await navigator.clipboard.writeText(shareText);
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 3000);
+      } catch {
+        setShareCopied(false);
+      }
+    };
     if (navigator.share) {
-      navigator
-        .share({
+      try {
+        await navigator.share({
           title: "Geonauts City Guess",
           text: shareText,
-        })
-        .catch(() => {
-          // Fallback to clipboard
-          navigator.clipboard.writeText(shareText);
-          alert("Results copied to clipboard!");
         });
+      } catch {
+        await copyFallback();
+      }
     } else {
-      navigator.clipboard.writeText(shareText);
-      alert("Results copied to clipboard!");
+      await copyFallback();
     }
   };
 
@@ -537,12 +573,38 @@ const CityGuess = ({ onWhyHere }) => {
               <span className="journal-kicker">THE CITY WAS</span>
               <h3>{dailyCity.name}</h3>
               <span>{dailyCity.country}</span>
-              <button
-                className="journal-button journal-button-lime"
-                onClick={handleShare}
+              <div
+                style={{
+                  margin: "14px 0",
+                  padding: "12px 14px",
+                  borderRadius: "12px",
+                  background: "rgba(255,255,255,0.08)",
+                  border: "1px solid rgba(255,255,255,0.16)",
+                  fontSize: "20px",
+                  letterSpacing: "4px",
+                  textAlign: "center",
+                }}
+                aria-label="Spoiler-free score grid"
               >
-                <Share2 size={16} /> Share your discovery
-              </button>
+                {buildShareGrid()}
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
+                <button
+                  className="journal-button journal-button-lime"
+                  onClick={handleShare}
+                >
+                  <Share2 size={16} /> {shareCopied ? "Copied! Paste to challenge friends" : "Share Spoiler-Free Score"}
+                </button>
+                <a
+                  className="journal-button"
+                  style={{ textDecoration: "none", border: "1px solid currentColor", opacity: 0.92 }}
+                  href={`https://wa.me/?text=${encodeURIComponent(buildShareText())}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  WhatsApp
+                </a>
+              </div>
             </div>
           )}
           <div className="journal-guess-history" aria-live="polite">

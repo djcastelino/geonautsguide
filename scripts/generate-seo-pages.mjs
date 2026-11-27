@@ -1,0 +1,949 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const DATA_DIR = path.join(ROOT, "src", "data");
+const PUBLIC_DIR = path.join(ROOT, "public");
+const DIST_DIR = path.join(ROOT, "dist");
+const SITE = "https://www.geonautsguide.com";
+const TODAY = new Date().toISOString().slice(0, 10);
+
+function readJson(filename) {
+  return JSON.parse(fs.readFileSync(path.join(DATA_DIR, filename), "utf8"));
+}
+
+function esc(str = "") {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function escXml(str = "") {
+  return esc(str);
+}
+
+function slugify(str = "") {
+  return String(str)
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "item";
+}
+
+function ensureDir(dirPath) {
+  fs.mkdirSync(dirPath, { recursive: true });
+}
+
+function writeHtml(outDir, relUrlPath, html) {
+  const cleanRel = relUrlPath.replace(/^\/+|\/+$/g, "");
+  const targetDir = cleanRel ? path.join(outDir, cleanRel) : outDir;
+  ensureDir(targetDir);
+  fs.writeFileSync(path.join(targetDir, "index.html"), html, "utf8");
+}
+
+function localImgExists(relPath) {
+  if (!relPath || !relPath.startsWith("/")) return false;
+  return fs.existsSync(path.join(PUBLIC_DIR, relPath.replace(/^\/+/, "")));
+}
+
+function resolveConnectionImg(key) {
+  if (!key) return "";
+  if (key.startsWith("/")) return localImgExists(key) ? key : "";
+  for (const ext of [".jpg", ".jpeg", ".png", ".webp"]) {
+    const candidate = `/images/connections/${key}${ext}`;
+    if (localImgExists(candidate)) return candidate;
+  }
+  return "";
+}
+
+function resolveLandmarkImg(lm) {
+  if (lm.imageUrl && lm.imageUrl.startsWith("/")) {
+    if (localImgExists(lm.imageUrl)) return lm.imageUrl;
+  }
+  const snake = String(lm.name || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+  for (const ext of [".png", ".jpg", ".jpeg", ".webp"]) {
+    const candidate = `/images/landmarks/${snake}${ext}`;
+    if (localImgExists(candidate)) return candidate;
+  }
+  if (lm.imageUrl && /^https?:\/\//i.test(lm.imageUrl)) return lm.imageUrl;
+  return "/icon-512.png";
+}
+
+function absImg(img) {
+  if (!img) return `${SITE}/icon-512.png`;
+  return /^https?:\/\//i.test(img) ? img : `${SITE}${img.startsWith("/") ? img : `/${img}`}`;
+}
+
+function pageShell({
+  title,
+  description,
+  canonicalPath,
+  image,
+  jsonLd,
+  eyebrow,
+  h1,
+  lead,
+  bodyHtml,
+  ctaHref,
+  ctaLabel,
+  relatedLinks = [],
+}) {
+  const canonical = `${SITE}${canonicalPath}`;
+  const ogImg = absImg(image);
+  const relatedHtml = relatedLinks.length
+    ? `<section class="related" aria-label="Keep exploring">
+        <h2>Keep Exploring</h2>
+        <div class="related-grid">
+          ${relatedLinks
+            .map(
+              (r) =>
+                `<a class="related-card" href="${esc(r.href)}">
+                  <span class="related-meta">${esc(r.meta)}</span>
+                  <strong>${esc(r.title)}</strong>
+                </a>`
+            )
+            .join("\n")}
+        </div>
+      </section>`
+    : "";
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${esc(title)} | Geonauts Guide</title>
+  <meta name="description" content="${esc(description)}" />
+  <link rel="canonical" href="${esc(canonical)}" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Geonauts Guide" />
+  <meta property="og:url" content="${esc(canonical)}" />
+  <meta property="og:title" content="${esc(title)}" />
+  <meta property="og:description" content="${esc(description)}" />
+  <meta property="og:image" content="${esc(ogImg)}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${esc(title)}" />
+  <meta name="twitter:description" content="${esc(description)}" />
+  <meta name="twitter:image" content="${esc(ogImg)}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+  <script defer src="/api/umami-script" data-host-url="/api/umami" data-website-id="ba735871-038d-4bd1-9e74-af1da4dfc727"></script>
+  <style>
+    :root {
+      --bg: #F6F4EE;
+      --surface: #FFFFFF;
+      --sand: #EDE9DF;
+      --border: #DDD7C9;
+      --ink: #1B1E1A;
+      --muted: #53594F;
+      --accent: #2D5A3D;
+      --accent-dark: #20422C;
+      --accent-soft: #E9F2EC;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 244, 238, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      font-family: 'Lora', Georgia, serif;
+      font-weight: 700;
+      font-size: 19px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      overflow-x: auto;
+    }
+    .nav a { color: var(--muted); white-space: nowrap; }
+    .nav a:hover { color: var(--ink); text-decoration: none; }
+    .cta-nav {
+      background: var(--accent);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cta-nav:hover { background: var(--accent-dark); text-decoration: none; }
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-family: 'Lora', Georgia, serif;
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 14px;
+      text-wrap: balance;
+    }
+    .lead {
+      font-size: 18px;
+      color: var(--muted);
+      margin: 0 0 26px;
+      max-width: 65ch;
+    }
+    .hero-fig {
+      margin: 0 0 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .hero-fig img {
+      display: block;
+      width: 100%;
+      max-height: 460px;
+      object-fit: cover;
+    }
+    .hero-fig figcaption {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    .article-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .article-card h2 {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 22px;
+      margin: 0 0 12px;
+    }
+    .article-card p { margin: 0 0 14px; font-size: 16px; }
+    .article-card p:last-child { margin-bottom: 0; }
+    .meta-line {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .steps {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0;
+      display: grid;
+      gap: 14px;
+    }
+    .steps li {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .steps strong { display: block; margin-bottom: 4px; color: var(--ink); }
+    details.quiz-box {
+      background: var(--accent-soft);
+      border: 1px solid #C3DACB;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 20px 0;
+    }
+    details.quiz-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--accent-dark);
+      font-size: 15px;
+    }
+    .quiz-options {
+      margin: 10px 0 14px;
+      padding-left: 20px;
+      color: var(--ink);
+    }
+    .takeaway {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 19px;
+      font-style: italic;
+      color: var(--ink);
+      background: var(--sand);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-top: 18px;
+    }
+    .cta-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 28px 0;
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+    .cta-btn:hover { background: var(--accent-dark); text-decoration: none; }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 0 0 24px;
+    }
+    @media (max-width: 680px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .nav { display: none; }
+      .article-card { padding: 20px; }
+    }
+    .related { margin-top: 40px; }
+    .related h2 {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 22px;
+      margin: 0 0 14px;
+    }
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .related-card {
+      display: block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      color: var(--ink);
+    }
+    .related-card:hover { border-color: var(--accent); text-decoration: none; }
+    .related-meta {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    footer {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">Geonauts Guide</a>
+      <nav class="nav" aria-label="Explore sections">
+        <a href="/explore/">Atlas Directory</a>
+        <a href="/?view=cityguess">Daily City Guess</a>
+        <a href="/?view=whyhere">Why Here?</a>
+        <a href="/?view=classroom">Classroom Bell-Ringer</a>
+      </nav>
+      <a class="cta-nav" href="${esc(ctaHref || "/")}">${esc(ctaLabel || "Open Interactive App")}</a>
+    </div>
+  </header>
+  <main>
+    <p class="eyebrow">${esc(eyebrow)}</p>
+    <h1>${esc(h1)}</h1>
+    <p class="lead">${esc(lead)}</p>
+    ${bodyHtml}
+    <div class="cta-box">
+      <div>
+        <strong>Explore interactively on Geonauts Guide</strong>
+        <div style="font-size:14px;color:var(--muted);margin-top:3px;">Audio stories, daily 6-clue City Guess, and 5-minute Classroom Bell-Ringers—free, no login required.</div>
+      </div>
+      <a class="cta-btn" href="${esc(ctaHref || "/")}">${esc(ctaLabel || "Launch Interactive Guide")} →</a>
+    </div>
+    ${relatedHtml}
+  </main>
+  <footer>
+    <span>© ${new Date().getFullYear()} Geonauts Guide · Interactive World Geography</span>
+    <span>
+      <a href="/explore/">Full Atlas</a> ·
+      <a href="/explore/classroom/">For Teachers</a> ·
+      <a href="/?view=cityguess">Daily City Guess</a> ·
+      <a href="/privacy-policy.html">Privacy</a>
+    </span>
+  </footer>
+</body>
+</html>`;
+}
+
+function main() {
+  const outRoot = fs.existsSync(DIST_DIR) ? DIST_DIR : PUBLIC_DIR;
+  const landmarks = readJson("landmarks.json").landmarks || [];
+  const whyHere = readJson("why-here.json") || [];
+  const throughTime = readJson("through-time.json") || [];
+  const connections = readJson("connections.json") || [];
+  const journeys = readJson("journeys.json") || [];
+
+  const sitemapUrls = [
+    { loc: `${SITE}/`, priority: "1.0", changefreq: "daily" },
+    { loc: `${SITE}/explore/`, priority: "0.95", changefreq: "weekly" },
+    { loc: `${SITE}/explore/classroom/`, priority: "0.95", changefreq: "weekly" },
+  ];
+  const pinterestItems = [];
+
+  // 1. Landmarks (126)
+  const lmLinks = landmarks.map((lm) => {
+    const slug = slugify(lm.id || lm.name);
+    return { lm, slug, href: `/explore/landmarks/${slug}/` };
+  });
+  lmLinks.forEach(({ lm, slug, href }, idx) => {
+    const img = resolveLandmarkImg(lm);
+    const title = `${lm.name} (${lm.country}) — Geography, History & Audio Story`;
+    const desc = (lm.description || lm.significance || `Discover ${lm.name} in ${lm.country} on Geonauts Guide.`).slice(0, 158);
+    const metaBits = [lm.city, lm.country, lm.category, lm.year].filter(Boolean).join(" · ");
+    const related = lmLinks
+      .slice(idx + 1, idx + 7)
+      .concat(lmLinks.slice(0, Math.max(0, 6 - (lmLinks.length - idx - 1))))
+      .slice(0, 6)
+      .map((x) => ({ href: x.href, title: x.lm.name, meta: `${x.lm.country || "World"} · Landmark` }));
+
+    const bodyHtml = `
+      <figure class="hero-fig">
+        <img src="${esc(img)}" alt="${esc(lm.name)} in ${esc(lm.country || "")}" loading="eager" />
+        <figcaption>${esc(metaBits || lm.name)}</figcaption>
+      </figure>
+      <article class="article-card">
+        <div class="meta-line">${esc(metaBits)}</div>
+        <h2>Why ${esc(lm.name)} Matters</h2>
+        <p>${esc(lm.description || "")}</p>
+        ${lm.significance ? `<p>${esc(lm.significance)}</p>` : ""}
+        ${lm.didYouKnow ? `<div class="takeaway">Did you know? ${esc(lm.didYouKnow)}</div>` : ""}
+        ${lm.explorerNotes ? `<p style="margin-top:16px;color:var(--muted);"><strong>Explorer note:</strong> ${esc(lm.explorerNotes)}</p>` : ""}
+      </article>
+    `;
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "TouristAttraction",
+      name: lm.name,
+      description: desc,
+      url: `${SITE}${href}`,
+      image: absImg(img),
+      address: { "@type": "PostalAddress", addressLocality: lm.city || "", addressCountry: lm.country || "" },
+    };
+    writeHtml(
+      outRoot,
+      href,
+      pageShell({
+        title,
+        description: desc,
+        canonicalPath: href,
+        image: img,
+        jsonLd,
+        eyebrow: `World Landmark · ${lm.country || ""}`,
+        h1: lm.name,
+        lead: lm.description || "",
+        bodyHtml,
+        ctaHref: "/?view=grid",
+        ctaLabel: "Listen to the Audio Story",
+        relatedLinks: related,
+      })
+    );
+    sitemapUrls.push({ loc: `${SITE}${href}`, priority: "0.8", changefreq: "monthly" });
+    if (img.startsWith("/images/") && pinterestItems.length < 35) {
+      pinterestItems.push({
+        title: `${lm.name}, ${lm.country} — Remarkable World Geography`,
+        link: `${SITE}${href}`,
+        description: `${lm.description || ""} ${lm.didYouKnow || ""} Explore the interactive audio guide on Geonauts Guide.`,
+        image: absImg(img),
+      });
+    }
+  });
+
+  // 2. Why Here? (100)
+  const whLinks = whyHere.map((item) => ({
+    item,
+    slug: slugify(item.id || item.name),
+    href: `/explore/why-here/${slugify(item.id || item.name)}/`,
+  }));
+  whLinks.forEach(({ item, href }, idx) => {
+    const img = resolveConnectionImg(item.image) || "/icon-512.png";
+    const title = `Why Was ${item.name} Built Here? (${item.country}) — ${item.title}`;
+    const desc = `${item.deck || ""} Discover the geographic forces that created ${item.name}, ${item.country}.`.trim().slice(0, 158);
+    const stepsHtml = Array.isArray(item.steps)
+      ? `<ol class="steps">${item.steps
+          .map(
+            (st, i) =>
+              `<li><strong>${i + 1}. ${esc(typeof st === "string" ? `Geographic Factor ${i + 1}` : st.title || st.label || `Step ${i + 1}`)}</strong><span>${esc(typeof st === "string" ? st : st.text || st.body || st.detail || "")}</span></li>`
+          )
+          .join("")}</ol>`
+      : "";
+    const opts = Array.isArray(item.options) ? item.options : [];
+    const correctAnswer = opts[Number(item.correct)] || "";
+    const bodyHtml = `
+      ${img !== "/icon-512.png" ? `<figure class="hero-fig"><img src="${esc(img)}" alt="${esc(item.name)}, ${esc(item.country)}" /><figcaption>${esc(item.name)}, ${esc(item.country)} · ${esc(item.theme || "Geography")}</figcaption></figure>` : ""}
+      <article class="article-card">
+        <h2>${esc(item.question || `Why did ${item.name} grow here?`)}</h2>
+        ${opts.length ? `<ol class="quiz-options">${opts.map((o) => `<li>${esc(o)}</li>`).join("")}</ol>` : ""}
+        ${correctAnswer ? `<details class="quiz-box"><summary>Tap to reveal the geographic answer</summary><p style="margin-top:10px;"><strong>Answer: ${esc(correctAnswer)}</strong></p></details>` : ""}
+        <h2 style="margin-top:22px;">How Geography Shaped ${esc(item.name)}</h2>
+        ${stepsHtml}
+        ${item.takeaway ? `<div class="takeaway">${esc(item.takeaway)}</div>` : ""}
+      </article>
+    `;
+    const related = whLinks
+      .slice(idx + 1, idx + 7)
+      .concat(whLinks.slice(0, Math.max(0, 6 - (whLinks.length - idx - 1))))
+      .slice(0, 6)
+      .map((x) => ({ href: x.href, title: `Why ${x.item.name}? ${x.item.title}`, meta: `${x.item.country} · Why Here?` }));
+
+    writeHtml(
+      outRoot,
+      href,
+      pageShell({
+        title,
+        description: desc,
+        canonicalPath: href,
+        image: img,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: title,
+          description: desc,
+          image: absImg(img),
+          url: `${SITE}${href}`,
+          publisher: { "@type": "Organization", name: "Geonauts Guide" },
+        },
+        eyebrow: `Why Here? · ${item.country} · ${item.theme || "Urban Geography"}`,
+        h1: `Why Was ${item.name} Built Here?`,
+        lead: `${item.title} ${item.deck || ""}`.trim(),
+        bodyHtml,
+        ctaHref: `/?view=whyhere&city=${encodeURIComponent(item.id || "")}`,
+        ctaLabel: `Open ${item.name} Interactive Diagram`,
+        relatedLinks: related,
+      })
+    );
+    sitemapUrls.push({ loc: `${SITE}${href}`, priority: "0.85", changefreq: "monthly" });
+    if (img.startsWith("/images/") && pinterestItems.length < 70) {
+      pinterestItems.push({
+        title: `Why Was ${item.name} Built Here? — ${item.title}`,
+        link: `${SITE}${href}`,
+        description: `${item.deck || ""} ${item.takeaway || ""} Explore the interactive diagram on Geonauts Guide.`,
+        image: absImg(img),
+      });
+    }
+  });
+
+  // 3. Through Time (100)
+  const ttLinks = throughTime.map((item) => ({
+    item,
+    slug: slugify(item.id || item.name),
+    href: `/explore/through-time/${slugify(item.id || item.name)}/`,
+  }));
+  ttLinks.forEach(({ item, href }, idx) => {
+    const modImg = resolveConnectionImg(item.modernPath || item.modernImage) || "/icon-512.png";
+    const arcImg = resolveConnectionImg(item.archivePath || item.archiveImage);
+    const title = `${item.name} Through Time (${item.country}) — ${item.title}`;
+    const desc = (item.deck || item.changed || `Compare historical and modern ${item.name}, ${item.country}.`).slice(0, 158);
+    const erasHtml = Array.isArray(item.eras)
+      ? `<ol class="steps">${item.eras
+          .map(
+            (e) =>
+              `<li><strong>${esc(e.year || e.period || e.label || "")}${e.title ? ` — ${esc(e.title)}` : ""}</strong><span>${esc(e.text || e.summary || e.detail || "")}</span></li>`
+          )
+          .join("")}</ol>`
+      : "";
+    const mediaHtml =
+      arcImg && modImg !== "/icon-512.png"
+        ? `<div class="compare-grid">
+             <figure class="hero-fig" style="margin:0;"><img src="${esc(arcImg)}" alt="${esc(item.archiveTitle || item.name + ' archive')}" /><figcaption>Then (${esc(item.archiveDate || "Archive")}) · ${esc(item.archiveTitle || item.name)}</figcaption></figure>
+             <figure class="hero-fig" style="margin:0;"><img src="${esc(modImg)}" alt="${esc(item.modernTitle || item.name + ' today')}" /><figcaption>Now · ${esc(item.modernTitle || item.name)}</figcaption></figure>
+           </div>`
+        : modImg !== "/icon-512.png"
+        ? `<figure class="hero-fig"><img src="${esc(modImg)}" alt="${esc(item.name)}" /><figcaption>${esc(item.modernTitle || item.name)}</figcaption></figure>`
+        : "";
+    const bodyHtml = `
+      ${mediaHtml}
+      <article class="article-card">
+        <h2>What Changed &amp; What Endured</h2>
+        ${item.changed ? `<p><strong>What changed:</strong> ${esc(item.changed)}</p>` : ""}
+        ${item.persisted ? `<p><strong>What persisted:</strong> ${esc(item.persisted)}</p>` : ""}
+        ${item.notice ? `<div class="takeaway">Look closely: ${esc(item.notice)}</div>` : ""}
+        ${erasHtml ? `<h2 style="margin-top:24px;">${esc(item.name)} Across the Centuries</h2>${erasHtml}` : ""}
+      </article>
+    `;
+    const related = ttLinks
+      .slice(idx + 1, idx + 7)
+      .concat(ttLinks.slice(0, Math.max(0, 6 - (ttLinks.length - idx - 1))))
+      .slice(0, 6)
+      .map((x) => ({ href: x.href, title: `${x.item.name} Through Time`, meta: `${x.item.country} · Then & Now` }));
+
+    writeHtml(
+      outRoot,
+      href,
+      pageShell({
+        title,
+        description: desc,
+        canonicalPath: href,
+        image: modImg,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: title,
+          description: desc,
+          image: absImg(modImg),
+          url: `${SITE}${href}`,
+          publisher: { "@type": "Organization", name: "Geonauts Guide" },
+        },
+        eyebrow: `Through Time · ${item.country}`,
+        h1: `${item.name} Through Time`,
+        lead: `${item.title} ${item.deck || ""}`.trim(),
+        bodyHtml,
+        ctaHref: `/?view=throughtime&city=${encodeURIComponent(item.id || "")}`,
+        ctaLabel: `Compare ${item.name} Then & Now`,
+        relatedLinks: related,
+      })
+    );
+    sitemapUrls.push({ loc: `${SITE}${href}`, priority: "0.85", changefreq: "monthly" });
+    if (modImg.startsWith("/images/") && pinterestItems.length < 100) {
+      pinterestItems.push({
+        title: `${item.name} Then vs. Now — ${item.title}`,
+        link: `${SITE}${href}`,
+        description: `${item.deck || ""} ${item.changed || ""} Compare archival & modern photography on Geonauts Guide.`,
+        image: absImg(modImg),
+      });
+    }
+  });
+
+  // 4. Hidden Planet Connections (100)
+  const connLinks = connections.map((item) => ({
+    item,
+    slug: slugify(item.id || item.title),
+    href: `/explore/connections/${slugify(item.id || item.title)}/`,
+  }));
+  connLinks.forEach(({ item, href }, idx) => {
+    const img =
+      resolveConnectionImg(item.from?.image) ||
+      resolveConnectionImg(item.to?.image) ||
+      resolveConnectionImg(item.id) ||
+      "/icon-512.png";
+    const title = `${item.title} — Hidden Earth Connection (${item.category || "Geography"})`;
+    const desc = `${item.teaser || ""} ${item.takeaway || ""}`.trim().slice(0, 158);
+    const opts = Array.isArray(item.options) ? item.options : [];
+    const correctAnswer = opts[Number(item.correct)] || "";
+    const stepsHtml = Array.isArray(item.steps)
+      ? `<ol class="steps">${item.steps
+          .map(
+            (st, i) =>
+              `<li><strong>${i + 1}. ${esc(typeof st === "string" ? `Link ${i + 1}` : st.title || st.label || `Step ${i + 1}`)}</strong><span>${esc(typeof st === "string" ? st : st.text || st.body || st.detail || "")}</span></li>`
+          )
+          .join("")}</ol>`
+      : "";
+    const placesLine = [item.from?.name, item.to?.name].filter(Boolean).join(" → ");
+    const bodyHtml = `
+      ${img !== "/icon-512.png" ? `<figure class="hero-fig"><img src="${esc(img)}" alt="${esc(item.title)}" /><figcaption>${esc(placesLine || item.title)}</figcaption></figure>` : ""}
+      <article class="article-card">
+        ${placesLine ? `<div class="meta-line">Connected places: ${esc(placesLine)}</div>` : ""}
+        <h2>${esc(item.question || item.title)}</h2>
+        ${opts.length ? `<ol class="quiz-options">${opts.map((o) => `<li>${esc(o)}</li>`).join("")}</ol>` : ""}
+        ${correctAnswer ? `<details class="quiz-box"><summary>Tap to reveal the hidden connection</summary><p style="margin-top:10px;"><strong>${esc(correctAnswer)}</strong>${item.reveal ? ` — ${esc(item.reveal)}` : ""}</p></details>` : ""}
+        ${stepsHtml}
+        ${item.takeaway ? `<div class="takeaway">${esc(item.takeaway)}</div>` : ""}
+      </article>
+    `;
+    const related = connLinks
+      .slice(idx + 1, idx + 7)
+      .concat(connLinks.slice(0, Math.max(0, 6 - (connLinks.length - idx - 1))))
+      .slice(0, 6)
+      .map((x) => ({ href: x.href, title: x.item.title, meta: x.item.category || "Planet Connection" }));
+
+    writeHtml(
+      outRoot,
+      href,
+      pageShell({
+        title,
+        description: desc,
+        canonicalPath: href,
+        image: img,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: title,
+          description: desc,
+          image: absImg(img),
+          url: `${SITE}${href}`,
+          publisher: { "@type": "Organization", name: "Geonauts Guide" },
+        },
+        eyebrow: `Planet Connections · ${item.category || "Earth Systems"}`,
+        h1: item.title,
+        lead: item.teaser || "",
+        bodyHtml,
+        ctaHref: "/?view=connections",
+        ctaLabel: "Explore Interactive Connections Map",
+        relatedLinks: related,
+      })
+    );
+    sitemapUrls.push({ loc: `${SITE}${href}`, priority: "0.8", changefreq: "monthly" });
+  });
+
+  // 5. Global Journeys (100)
+  const jLinks = journeys.map((item) => ({
+    item,
+    slug: slugify(item.id || item.name),
+    href: `/explore/journeys/${slugify(item.id || item.name)}/`,
+  }));
+  jLinks.forEach(({ item, href }, idx) => {
+    const img = resolveConnectionImg(item.stops?.[0]?.image) || resolveConnectionImg(item.id) || "/icon-512.png";
+    const title = `${item.name}: ${item.title} — Global Geography Journey`;
+    const desc = (item.intro || `Trace the global story of ${item.name} across continents on Geonauts Guide.`).slice(0, 158);
+    const stopsHtml = Array.isArray(item.stops)
+      ? `<ol class="steps">${item.stops
+          .map(
+            (st, i) =>
+              `<li><strong>Stop ${i + 1}: ${esc(st.place || st.city || st.name || "")}${st.era ? ` (${esc(st.era)})` : ""}</strong><span>${esc(st.story || st.text || st.summary || "")}</span></li>`
+          )
+          .join("")}</ol>`
+      : "";
+    const bodyHtml = `
+      ${img !== "/icon-512.png" ? `<figure class="hero-fig"><img src="${esc(img)}" alt="${esc(item.name)}" /><figcaption>${esc(item.name)} — ${esc(item.title)}</figcaption></figure>` : ""}
+      <article class="article-card">
+        <h2>Follow the Route Around the World</h2>
+        <p>${esc(item.intro || "")}</p>
+        ${stopsHtml}
+      </article>
+    `;
+    const related = jLinks
+      .slice(idx + 1, idx + 7)
+      .concat(jLinks.slice(0, Math.max(0, 6 - (jLinks.length - idx - 1))))
+      .slice(0, 6)
+      .map((x) => ({ href: x.href, title: `${x.item.name}: ${x.item.title}`, meta: "Global Journey" }));
+
+    writeHtml(
+      outRoot,
+      href,
+      pageShell({
+        title,
+        description: desc,
+        canonicalPath: href,
+        image: img,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: title,
+          description: desc,
+          image: absImg(img),
+          url: `${SITE}${href}`,
+          publisher: { "@type": "Organization", name: "Geonauts Guide" },
+        },
+        eyebrow: "Follow the Journey · Trade & Culture",
+        h1: `${item.name}: ${item.title}`,
+        lead: item.intro || "",
+        bodyHtml,
+        ctaHref: "/?view=journey",
+        ctaLabel: "Follow Interactive Journey",
+        relatedLinks: related,
+      })
+    );
+    sitemapUrls.push({ loc: `${SITE}${href}`, priority: "0.75", changefreq: "monthly" });
+  });
+
+  // 6. Classroom Bell-Ringer SEO Landing Page (/explore/classroom/)
+  writeHtml(
+    outRoot,
+    "/explore/classroom/",
+    pageShell({
+      title: "Free 5-Minute Geography Bell-Ringer for Classrooms (No Login)",
+      description:
+        "Project a free, zero-login 5-minute geography warm-up with built-in timer, 300+ visual mysteries, class voting options, and step-by-step reasoning.",
+      canonicalPath: "/explore/classroom/",
+      image: "/icon-512.png",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "LearningResource",
+        name: "Geonauts 5-Minute Classroom Geography Bell-Ringer",
+        educationalLevel: "Middle School, High School",
+        isAccessibleForFree: true,
+        url: `${SITE}/explore/classroom/`,
+      },
+      eyebrow: "For Geography & Social Studies Teachers · Free & Zero Login",
+      h1: "5-Minute Classroom Geography Bell-Ringer",
+      lead: "Start every class period with an intriguing real-world geography mystery—projector-sized text, built-in 5-minute countdown timer, 300+ verified prompts, and instant answer reveal.",
+      bodyHtml: `
+        <article class="article-card">
+          <h2>How the 5-Minute Warm-Up Works</h2>
+          <ol class="steps">
+            <li><strong>Minutes 1–2 · Class Vote</strong><span>Project one visual geography question (Why was London built here? How does Sahara dust feed the Amazon?) and let students vote A, B, or C by show of hands.</span></li>
+            <li><strong>Minutes 3–4 · Geographic Reveal</strong><span>Click Reveal Answer to walk through 3 crisp, evidence-based geographic steps and the core takeaway.</span></li>
+            <li><strong>Minute 5 · Pair-Share Prompt</strong><span>Wrap up with a 1-minute discussion prompt connecting the day's place to broader human and physical geography.</span></li>
+          </ol>
+          <div class="takeaway">300+ ready-to-project mysteries across Why Cities Exist, Hidden Earth Connections, and Urban Design—100% free with no student accounts required.</div>
+        </article>
+      `,
+      ctaHref: "/?view=classroom",
+      ctaLabel: "Launch Classroom Bell-Ringer Now",
+      relatedLinks: whLinks.slice(0, 6).map((x) => ({
+        href: x.href,
+        title: `Why Was ${x.item.name} Built Here?`,
+        meta: `${x.item.country} · Sample Bell-Ringer`,
+      })),
+    })
+  );
+
+  // 7. Atlas Directory Hub (/explore/)
+  const hubBody = `
+    <article class="article-card">
+      <h2>Explore ${landmarks.length + whyHere.length + throughTime.length + connections.length + journeys.length} Geography Stories</h2>
+      <p>Every guide below is free to read, search, and project in class—or launch the interactive audio guide, Daily City Guess, and 5-Minute Classroom Bell-Ringer.</p>
+      <div class="related-grid" style="margin-top:16px;">
+        <a class="related-card" href="/?view=classroom"><span class="related-meta">300+ Prompts · Zero Login</span><strong>5-Minute Classroom Bell-Ringer →</strong></a>
+        <a class="related-card" href="/?view=cityguess"><span class="related-meta">Daily 6-Clue Game</span><strong>Play Daily City Guess →</strong></a>
+        <a class="related-card" href="/?view=connections"><span class="related-meta">Interactive Map</span><strong>Hidden Planet Connections →</strong></a>
+      </div>
+    </article>
+    <article class="article-card">
+      <h2>Why Was This City Built Here? (${whLinks.length})</h2>
+      <div class="related-grid">${whLinks.map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">${esc(x.item.country)}</span><strong>${esc(x.item.name)} — ${esc(x.item.title)}</strong></a>`).join("")}</div>
+    </article>
+    <article class="article-card">
+      <h2>Cities Through Time (${ttLinks.length})</h2>
+      <div class="related-grid">${ttLinks.map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">${esc(x.item.country)}</span><strong>${esc(x.item.name)} Through Time</strong></a>`).join("")}</div>
+    </article>
+    <article class="article-card">
+      <h2>World Landmarks (${lmLinks.length})</h2>
+      <div class="related-grid">${lmLinks.map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">${esc(x.lm.country || "World")}</span><strong>${esc(x.lm.name)}</strong></a>`).join("")}</div>
+    </article>
+    <article class="article-card">
+      <h2>Hidden Planet Connections (${connLinks.length})</h2>
+      <div class="related-grid">${connLinks.map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">${esc(x.item.category || "Earth")}</span><strong>${esc(x.item.title)}</strong></a>`).join("")}</div>
+    </article>
+    <article class="article-card">
+      <h2>Global Journeys (${jLinks.length})</h2>
+      <div class="related-grid">${jLinks.map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">Follow the Journey</span><strong>${esc(x.item.name)}: ${esc(x.item.title)}</strong></a>`).join("")}</div>
+    </article>
+  `;
+  writeHtml(
+    outRoot,
+    "/explore/",
+    pageShell({
+      title: "Geonauts World Atlas — 526+ Landmarks, Cities Through Time & Geography Stories",
+      description:
+        "Browse 526+ free illustrated world geography stories: landmarks, why cities were built where they are, cities through time, and hidden planet connections.",
+      canonicalPath: "/explore/",
+      image: "/icon-512.png",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "Geonauts World Atlas Directory",
+        url: `${SITE}/explore/`,
+      },
+      eyebrow: "Complete Geography Directory",
+      h1: "The Geonauts World Atlas",
+      lead: "Browse every landmark, city origin essay, historical comparison, hidden planetary connection, and global journey in one place.",
+      bodyHtml: hubBody,
+      ctaHref: "/?view=cityguess",
+      ctaLabel: "Play Daily City Guess",
+    })
+  );
+
+  // 8. Write Sitemap XML (to both dist/ and public/)
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapUrls
+  .map(
+    (u) => `  <url>
+    <loc>${escXml(u.loc)}</loc>
+    <lastmod>${TODAY}</lastmod>
+    <changefreq>${u.changefreq}</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`
+  )
+  .join("\n")}
+</urlset>
+`;
+  fs.writeFileSync(path.join(outRoot, "sitemap.xml"), sitemapXml, "utf8");
+  fs.writeFileSync(path.join(PUBLIC_DIR, "sitemap.xml"), sitemapXml, "utf8");
+
+  // 9. Write Pinterest Auto-Publish RSS Feed (dist/ and public/)
+  const pubDate = new Date().toUTCString();
+  const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Geonauts Guide — World Geography, Landmarks &amp; Hidden Connections</title>
+    <link>${SITE}/explore/</link>
+    <description>Illustrated world geography stories, cities through time, why cities exist where they do, and 5-minute classroom bell-ringers.</description>
+    <language>en-us</language>
+    <lastBuildDate>${pubDate}</lastBuildDate>
+${pinterestItems
+  .map(
+    (item, idx) => `    <item>
+      <title>${escXml(item.title)}</title>
+      <link>${escXml(item.link)}</link>
+      <guid isPermaLink="true">${escXml(item.link)}</guid>
+      <description>${escXml(item.description)}</description>
+      <pubDate>${new Date(Date.now() - idx * 3600 * 1000).toUTCString()}</pubDate>
+      <enclosure url="${escXml(item.image)}" type="image/jpeg" />
+      <media:content url="${escXml(item.image)}" medium="image" />
+    </item>`
+  )
+  .join("\n")}
+  </channel>
+</rss>
+`;
+  fs.writeFileSync(path.join(outRoot, "pinterest-feed.xml"), rssXml, "utf8");
+  fs.writeFileSync(path.join(PUBLIC_DIR, "pinterest-feed.xml"), rssXml, "utf8");
+
+  console.log(`SEO_GENERATED: ${sitemapUrls.length} URLs in sitemap.xml | ${pinterestItems.length} photo items in pinterest-feed.xml -> ${outRoot}`);
+}
+
+main();

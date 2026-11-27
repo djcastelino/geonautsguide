@@ -12,13 +12,14 @@ import LandmarkGrid from "./components/LandmarkGrid";
 import LandmarkDetail from "./components/LandmarkDetail";
 import TripPlanner from "./components/TripPlanner";
 import CityGuess from "./components/CityGuess";
+import ClassroomBellRinger from "./components/ClassroomBellRinger";
 import NotificationBanner from "./components/NotificationBanner";
 import { fetchWikipediaSummary, generateNarration } from "./services/api";
 import landmarksData from "./data/landmarks.json";
 import { trackUmami } from "./utils/analytics";
 import "./components/Journal.css";
 
-const routeView = () => { const value = new URLSearchParams(window.location.search).get("view"); return ["connections", "whyhere", "cityguess", "planner", "grid", "about", "throughtime", "journey", "worldquiz"].includes(value) ? value : "home"; };
+const routeView = () => { const value = new URLSearchParams(window.location.search).get("view"); return ["connections", "whyhere", "cityguess", "planner", "grid", "about", "throughtime", "journey", "worldquiz", "classroom"].includes(value) ? value : "home"; };
 
 function App() {
   const [view, setView] = useState(routeView);
@@ -92,10 +93,12 @@ function App() {
       if (request === generation.current) setIsLoading(false);
     }
   };
+  if (view === "classroom") return <ClassroomBellRinger onHome={() => onNavigate("home")} />;
   if (view === "worldquiz") return <WorldQuiz onHome={() => onNavigate("home")} />;
   if (view === "journey") return <FollowJourney onHome={() => onNavigate("home")} />;
   if (view === "throughtime") return <PlaceThroughTime key={whyCity} initialCity={whyCity} onHome={() => onNavigate("home")} onWhyHere={(city) => onNavigate("whyhere", city)} />;
-  if (view === "whyhere") return <WhyHere key={whyCity} initialCity={whyCity} onHome={() => onNavigate("home")} onChallenge={() => onNavigate("cityguess")} />;
+  if (view === "whyhere") return <WhyHere key={whyCity} initialCity={whyCity} onHome={() => onNavigate("home")} onChallenge={() => onNavigate("cityguess")}
+            onClassroom={() => onNavigate("classroom")} />;
   if (view === "connections") return <PlanetConnections onHome={() => onNavigate("home")} />;
   return (
     <div className="journal-app">
