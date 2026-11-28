@@ -26,7 +26,7 @@ export default function useStoryAudio() {
     stop(); setError(''); setState('loading');
     const entry = { controller: new AbortController() }; current.current = entry;
     try {
-      const response = await fetch(apiUrl('/api/speech'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: entry.controller.signal, body: JSON.stringify({ text, voice: 'en-US-AndrewMultilingualNeural', rate: 0.97 }) });
+      const response = await fetch(apiUrl('/api/speech'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: entry.controller.signal, body: JSON.stringify({ text, voice: 'en-US-AndrewNeural', rate: 0.97 }) });
       if (!response.ok) throw new Error('Audio unavailable');
       const blob = await response.blob();
       if (current.current !== entry) return;

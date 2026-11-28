@@ -13,17 +13,19 @@ import LandmarkDetail from "./components/LandmarkDetail";
 import TripPlanner from "./components/TripPlanner";
 import CityGuess from "./components/CityGuess";
 import ClassroomBellRinger from "./components/ClassroomBellRinger";
+import FootstepsOfHistory from "./components/FootstepsOfHistory";
 import NotificationBanner from "./components/NotificationBanner";
 import { fetchWikipediaSummary, generateNarration } from "./services/api";
 import landmarksData from "./data/landmarks.json";
 import { trackUmami } from "./utils/analytics";
 import "./components/Journal.css";
 
-const routeView = () => { const value = new URLSearchParams(window.location.search).get("view"); return ["connections", "whyhere", "cityguess", "planner", "grid", "about", "throughtime", "journey", "worldquiz", "classroom"].includes(value) ? value : "home"; };
+const routeView = () => { const value = new URLSearchParams(window.location.search).get("view"); return ["connections", "whyhere", "cityguess", "planner", "grid", "about", "throughtime", "journey", "worldquiz", "classroom", "footsteps"].includes(value) ? value : "home"; };
 
 function App() {
   const [view, setView] = useState(routeView);
   const [whyCity, setWhyCity] = useState(() => new URLSearchParams(window.location.search).get("city") || "");
+  const [footstepsFigure, setFootstepsFigure] = useState(() => new URLSearchParams(window.location.search).get("figure") || "");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [selectedLandmark, setSelectedLandmark] = useState(null);
@@ -38,9 +40,11 @@ function App() {
     const url = new URL(window.location.href);
     if (next === "home") url.searchParams.delete("view"); else url.searchParams.set("view", next);
     if (["whyhere", "throughtime"].includes(next) && city) url.searchParams.set("city", city); else url.searchParams.delete("city");
+    if (next === "footsteps" && city) url.searchParams.set("figure", city); else if (next !== "footsteps") url.searchParams.delete("figure");
     window.history.pushState({}, "", url);
     trackUmami("view_opened", city ? { view: next, city } : { view: next });
     setWhyCity(city);
+    if (next === "footsteps") setFootstepsFigure(city);
     generation.current++;
     setView(next);
     setSelectedLandmark(null);
@@ -50,7 +54,7 @@ function App() {
     window.scrollTo({ top: 0, behavior: "instant" });
   };
   useEffect(() => {
-    const restore = () => { generation.current++; setView(routeView()); setWhyCity(new URLSearchParams(window.location.search).get("city") || ""); setSelectedLandmark(null); setNarrationData(null); setIsLoading(false); setError(null); };
+    const restore = () => { generation.current++; setView(routeView()); setWhyCity(new URLSearchParams(window.location.search).get("city") || ""); setFootstepsFigure(new URLSearchParams(window.location.search).get("figure") || ""); setSelectedLandmark(null); setNarrationData(null); setIsLoading(false); setError(null); };
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
   }, []);
@@ -93,6 +97,7 @@ function App() {
       if (request === generation.current) setIsLoading(false);
     }
   };
+  if (view === "footsteps") return <FootstepsOfHistory key={footstepsFigure || "today"} initialFigureSlug={footstepsFigure} onHome={() => onNavigate("home")} />;
   if (view === "classroom") return <ClassroomBellRinger onHome={() => onNavigate("home")} />;
   if (view === "worldquiz") return <WorldQuiz onHome={() => onNavigate("home")} />;
   if (view === "journey") return <FollowJourney onHome={() => onNavigate("home")} />;
@@ -127,6 +132,7 @@ function App() {
             onThroughTime={() => onNavigate("throughtime")}
             onWorldQuiz={() => onNavigate("worldquiz")}
             onJourney={() => onNavigate("journey")}
+            onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
             onAbout={() => onNavigate("about")}
             onPlan={() => onNavigate("planner")}
             onChallenge={() => onNavigate("cityguess")}

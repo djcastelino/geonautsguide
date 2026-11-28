@@ -1012,3 +1012,96 @@
     letter-spacing: -2.6px;
   }
 }
+
+/* 365 Footsteps of History Homepage Showcase */
+.expedition-footsteps-banner {
+  margin: 0 auto;
+  max-width: 1240px;
+  padding: 28px clamp(20px, 4vw, 48px) 10px;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.95fr) minmax(0, 1.25fr);
+  gap: 28px;
+  align-items: center;
+}
+.expedition-footsteps-media {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: linear-gradient(135deg, #10211c, #1c3a30);
+  border: 1px solid rgba(223, 235, 153, 0.28);
+}
+.expedition-footsteps-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.expedition-footsteps-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(11, 22, 19, 0.86);
+  color: #dfeb99;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.expedition-footsteps-copy {
+  background: #10211c;
+  color: #f4f1ea;
+  border-radius: 20px;
+  padding: 28px 30px;
+  border: 1px solid rgba(223, 235, 153, 0.18);
+}
+.expedition-footsteps-copy h2 {
+  margin: 8px 0 10px;
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.12;
+  color: #ffffff;
+}
+.expedition-footsteps-copy h2 em {
+  color: #dfeb99;
+  font-style: italic;
+}
+.expedition-footsteps-hook {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #dce6e0;
+  font-style: italic;
+}
+.expedition-footsteps-stops {
+  margin: 0 0 18px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #dfeb99;
+  font-weight: 600;
+}
+.expedition-footsteps-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.expedition-footsteps-ghost {
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(223, 235, 153, 0.35);
+  background: transparent;
+  color: #f4f1ea;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.expedition-footsteps-ghost:hover {
+  background: rgba(223, 235, 153, 0.12);
+}
+@media (max-width: 860px) {
+  .expedition-footsteps-banner {
+    grid-template-columns: 1fr;
+  }
+}

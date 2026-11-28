@@ -435,11 +435,13 @@ function main() {
   const throughTime = readJson("through-time.json") || [];
   const connections = readJson("connections.json") || [];
   const journeys = readJson("journeys.json") || [];
+  const footsteps = fs.existsSync(path.join(DATA_DIR, "footsteps365.json")) ? readJson("footsteps365.json") : [];
 
   const sitemapUrls = [
     { loc: `${SITE}/`, priority: "1.0", changefreq: "daily" },
     { loc: `${SITE}/explore/`, priority: "0.95", changefreq: "weekly" },
     { loc: `${SITE}/explore/classroom/`, priority: "0.95", changefreq: "weekly" },
+    { loc: `${SITE}/explore/footsteps/`, priority: "0.95", changefreq: "daily" },
   ];
   const pinterestItems = [];
 
@@ -798,6 +800,89 @@ function main() {
     sitemapUrls.push({ loc: `${SITE}${href}`, priority: "0.75", changefreq: "monthly" });
   });
 
+
+  // 5b. 365 Footsteps of History (/explore/footsteps/<slug>/ + hub)
+  const fsLinks = footsteps.map((f) => ({ f, href: `/explore/footsteps/${f.slug}/` }));
+  fsLinks.forEach(({ f, href }, idx) => {
+    const img = localImgExists(f.image) ? f.image : "/icon-512.png";
+    const title = `${f.name} (${f.lifespan}) — 3D Geographic Trail & History | Geonauts Guide`;
+    const desc = `${f.tagline}. Follow ${f.name}'s 4 historic stops (${f.stops.map((s) => s.place).join(" → ")}) on an interactive 3D globe.`.slice(0, 158);
+    const stopsHtml = `<ol class="steps">${f.stops
+      .map(
+        (st) =>
+          `<li><strong>Stop ${st.order}: ${esc(st.place)} (${esc(st.year)} · ${esc(st.role)})</strong><span>${esc(st.story)}</span></li>`
+      )
+      .join("")}</ol>`;
+    const bodyHtml = `
+      ${img !== "/icon-512.png" ? `<figure class="hero-fig"><img src="${esc(img)}" alt="${esc(f.name)} — ${esc(f.tagline)}" loading="eager" /><figcaption>${esc(f.dateLabel)} · ${esc(f.era)} · ${esc(f.lifespan)}</figcaption></figure>` : ""}
+      <article class="article-card">
+        <div class="meta-line">${esc(f.dateLabel)} · Day ${f.dayOfYear} of 365 · ${esc(f.category)} · ${esc(f.region)}</div>
+        <h2>How Geography Shaped ${esc(f.name)}</h2>
+        <p>${esc(f.hook)}</p>
+        ${stopsHtml}
+        <div class="takeaway">Geographic Impact: ${esc(f.geographicImpact)}</div>
+      </article>
+    `;
+    const related = fsLinks
+      .slice(idx + 1, idx + 7)
+      .concat(fsLinks.slice(0, Math.max(0, 6 - (fsLinks.length - idx - 1))))
+      .slice(0, 6)
+      .map((x) => ({ href: x.href, title: x.f.name, meta: `${x.f.dateLabel} · ${x.f.category}` }));
+    writeHtml(
+      outRoot,
+      href,
+      pageShell({
+        title,
+        description: desc,
+        canonicalPath: href,
+        image: img,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "Person",
+          name: f.name,
+          description: f.tagline,
+          image: absImg(img),
+          url: `${SITE}${href}`,
+        },
+        eyebrow: `365 Footsteps of History · ${f.dateLabel}`,
+        h1: `${f.name} — Geographic Footsteps`,
+        lead: f.tagline,
+        bodyHtml,
+        ctaHref: `/?view=footsteps&figure=${encodeURIComponent(f.slug)}`,
+        ctaLabel: `Explore ${f.name} on 3D Globe`,
+        relatedLinks: related,
+      })
+    );
+    sitemapUrls.push({ loc: `${SITE}${href}`, priority: "0.80", changefreq: "monthly" });
+    if (img !== "/icon-512.png" && idx < 60) {
+      pinterestItems.push({
+        title: `${f.name} (${f.dateLabel}) — 365 Footsteps of History`,
+        link: `${SITE}${href}`,
+        description: `${f.hook} Follow all 4 stops on the interactive 3D Earth globe at GeonautsGuide.com.`,
+        image: absImg(img),
+      });
+    }
+  });
+  if (fsLinks.length) {
+    writeHtml(
+      outRoot,
+      "/explore/footsteps/",
+      pageShell({
+        title: "365 Footsteps of History — Interactive 3D Globe Trailblazers | Geonauts Guide",
+        description: "Explore 365 real historical explorers, scientists, cartographers, and trailblazers pinned across an interactive 3D Earth globe—one for every day of the year.",
+        canonicalPath: "/explore/footsteps/",
+        image: localImgExists(fsLinks[0].f.image) ? fsLinks[0].f.image : "/icon-512.png",
+        jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: "365 Footsteps of History", url: `${SITE}/explore/footsteps/` },
+        eyebrow: "365 Historical Figures · Jan 1 – Dec 31",
+        h1: "365 Footsteps of History",
+        lead: "One iconic explorer, scientist, cartographer, or world-shaper for every day of the calendar—each mapped across 4 real coordinates on an interactive 3D Earth.",
+        bodyHtml: `<article class="article-card"><h2>All ${fsLinks.length} Historical Trails</h2><div class="related-grid">${fsLinks.map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">${esc(x.f.dateLabel)} · ${esc(x.f.category)}</span><strong>${esc(x.f.name)}</strong></a>`).join("")}</div></article>`,
+        ctaHref: "/?view=footsteps",
+        ctaLabel: "Launch Interactive 3D Globe",
+      })
+    );
+  }
+
   // 6. Classroom Bell-Ringer SEO Landing Page (/explore/classroom/)
   writeHtml(
     outRoot,
@@ -843,9 +928,10 @@ function main() {
   // 7. Atlas Directory Hub (/explore/)
   const hubBody = `
     <article class="article-card">
-      <h2>Explore ${landmarks.length + whyHere.length + throughTime.length + connections.length + journeys.length} Geography Stories</h2>
+      <h2>Explore ${landmarks.length + whyHere.length + throughTime.length + connections.length + journeys.length + footsteps.length} Geography &amp; History Stories</h2>
       <p>Every guide below is free to read, search, and project in class—or launch the interactive audio guide, Daily City Guess, and 5-Minute Classroom Bell-Ringer.</p>
       <div class="related-grid" style="margin-top:16px;">
+        <a class="related-card" href="/explore/footsteps/"><span class="related-meta">NEW · 365 Trailblazers</span><strong>365 Footsteps of History →</strong></a>
         <a class="related-card" href="/?view=classroom"><span class="related-meta">300+ Prompts · Zero Login</span><strong>5-Minute Classroom Bell-Ringer →</strong></a>
         <a class="related-card" href="/?view=cityguess"><span class="related-meta">Daily 6-Clue Game</span><strong>Play Daily City Guess →</strong></a>
         <a class="related-card" href="/?view=connections"><span class="related-meta">Interactive Map</span><strong>Hidden Planet Connections →</strong></a>
@@ -876,9 +962,9 @@ function main() {
     outRoot,
     "/explore/",
     pageShell({
-      title: "Geonauts World Atlas — 526+ Landmarks, Cities Through Time & Geography Stories",
+      title: "Geonauts World Atlas — 890+ Landmarks, 365 Footsteps, Cities Through Time & Geography Stories",
       description:
-        "Browse 526+ free illustrated world geography stories: landmarks, why cities were built where they are, cities through time, and hidden planet connections.",
+        "Browse 890+ free illustrated world geography stories: landmarks, why cities were built where they are, cities through time, and hidden planet connections.",
       canonicalPath: "/explore/",
       image: "/icon-512.png",
       jsonLd: {
@@ -932,7 +1018,7 @@ ${pinterestItems
       <guid isPermaLink="true">${escXml(item.link)}</guid>
       <description>${escXml(item.description)}</description>
       <pubDate>${new Date(Date.now() - idx * 3600 * 1000).toUTCString()}</pubDate>
-      <enclosure url="${escXml(item.image)}" type="image/jpeg" />
+      <enclosure url="${escXml(item.image)}" type="${item.image.endsWith('.webp') ? 'image/webp' : 'image/jpeg'}" />
       <media:content url="${escXml(item.image)}" medium="image" />
     </item>`
   )
