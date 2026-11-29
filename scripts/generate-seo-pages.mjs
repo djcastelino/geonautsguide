@@ -436,12 +436,14 @@ function main() {
   const connections = readJson("connections.json") || [];
   const journeys = readJson("journeys.json") || [];
   const footsteps = fs.existsSync(path.join(DATA_DIR, "footsteps365.json")) ? readJson("footsteps365.json") : [];
+  const borders = fs.existsSync(path.join(DATA_DIR, "bordersOddities.json")) ? readJson("bordersOddities.json") : [];
 
   const sitemapUrls = [
     { loc: `${SITE}/`, priority: "1.0", changefreq: "daily" },
     { loc: `${SITE}/explore/`, priority: "0.95", changefreq: "weekly" },
     { loc: `${SITE}/explore/classroom/`, priority: "0.95", changefreq: "weekly" },
     { loc: `${SITE}/explore/footsteps/`, priority: "0.95", changefreq: "daily" },
+    { loc: `${SITE}/explore/borders/`, priority: "0.95", changefreq: "weekly" },
   ];
   const pinterestItems = [];
 
@@ -883,6 +885,89 @@ function main() {
     );
   }
 
+
+  // 5c. Borders & Geographic Oddities (/explore/borders/<slug>/ + hub)
+  const bLinks = borders.map((b) => ({ b, href: `/explore/borders/${b.slug}/` }));
+  bLinks.forEach(({ b, href }, idx) => {
+    const img = localImgExists(b.image) ? b.image : "/icon-512.png";
+    const title = `${b.title} — Borders & Geographic Oddities | Geonauts Guide`;
+    const desc = `${b.weirdFact}. ${b.hook}`.slice(0, 158);
+    const stepsHtml = `<ol class="steps">${(b.whyItExists || [])
+      .map((st) => `<li><strong>${esc(st.title)}</strong><span>${esc(st.text)}</span></li>`)
+      .join("")}</ol>`;
+    const bodyHtml = `
+      <article class="article-card">
+        <img class="hero-img" src="${esc(img)}" alt="${esc(b.title)}" loading="eager" />
+        <div class="meta-pills">
+          <span class="pill">${esc(b.category)}</span>
+          <span class="pill">${esc(b.countries.join(" · "))}</span>
+          <span class="pill">${esc(b.weirdFact)}</span>
+        </div>
+        <p class="lead" style="margin-top:12px;">${esc(b.hook)}</p>
+        <h2>Why Does This Border Oddity Exist?</h2>
+        ${stepsHtml}
+        <div class="takeaway"><strong>Can You Visit?</strong> ${esc(b.travelerNote)}</div>
+      </article>
+    `;
+    const related = bLinks
+      .filter((x) => x.b.slug !== b.slug)
+      .slice(idx % Math.max(1, bLinks.length - 6), (idx % Math.max(1, bLinks.length - 6)) + 6)
+      .map((x) => ({ href: x.href, title: x.b.title, meta: `${x.b.countries.join(" / ")} · ${x.b.weirdFact}` }));
+    writeHtml(
+      outRoot,
+      href,
+      pageShell({
+        title,
+        description: desc,
+        canonicalPath: href,
+        image: img,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "Place",
+          name: b.title,
+          description: desc,
+          geo: { "@type": "GeoCoordinates", latitude: b.lat, longitude: b.lng },
+          url: `${SITE}${href}`,
+        },
+        eyebrow: `Borders & Geographic Oddities · ${b.category}`,
+        h1: b.title,
+        lead: b.subtitle,
+        bodyHtml,
+        ctaHref: `/?view=borders&oddity=${encodeURIComponent(b.slug)}`,
+        ctaLabel: `Explore ${b.title.split(":")[0]} on 3D Globe`,
+        relatedLinks: related,
+      })
+    );
+    sitemapUrls.push({ loc: `${SITE}${href}`, priority: "0.85", changefreq: "monthly" });
+    if (localImgExists(b.image)) {
+      pinterestItems.push({
+        title: `${b.title} — ${b.weirdFact}`,
+        link: `${SITE}${href}`,
+        description: `${b.hook} Explore this real border oddity on a 3D Earth globe at GeonautsGuide.com.`,
+        image: `${SITE}${b.image}`,
+      });
+    }
+  });
+  if (bLinks.length) {
+    writeHtml(
+      outRoot,
+      "/explore/borders/",
+      pageShell({
+        title: "40 Weirdest Borders & Geographic Oddities on Earth (3D Globe) | Geonauts Guide",
+        description: "Explore 40 real-world enclaves, time-zone paradoxes, split towns, unclaimed lands, and tri-points on an interactive 3D Earth globe.",
+        canonicalPath: "/explore/borders/",
+        image: localImgExists(bLinks[0].b.image) ? bLinks[0].b.image : "/icon-512.png",
+        jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Borders & Geographic Oddities", url: `${SITE}/explore/borders/` },
+        eyebrow: "Political & Physical Geography · 40 Real Map Quirks",
+        h1: "Borders & Geographic Oddities",
+        lead: "Enclaves inside enclaves, buildings sliced by international borders, 21-hour jumps across two miles, and lands no country claims—mapped on a 3D Earth.",
+        bodyHtml: `<article class="article-card"><h2>All ${bLinks.length} Border &amp; Map Oddities</h2><div class="related-grid">${bLinks.map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">${esc(x.b.category)} · ${esc(x.b.weirdFact)}</span><strong>${esc(x.b.title)}</strong></a>`).join("")}</div></article>`,
+        ctaHref: "/?view=borders",
+        ctaLabel: "Launch 3D Borders Globe",
+      })
+    );
+  }
+
   // 6. Classroom Bell-Ringer SEO Landing Page (/explore/classroom/)
   writeHtml(
     outRoot,
@@ -890,7 +975,7 @@ function main() {
     pageShell({
       title: "Free 5-Minute Geography Bell-Ringer for Classrooms (No Login)",
       description:
-        "Project a free, zero-login 5-minute geography warm-up with built-in timer, 660+ visual & 3D globe mysteries, class voting options, and step-by-step reasoning.",
+        "Project a free, zero-login 5-minute geography warm-up with built-in timer, 700+ visual & 3D globe mysteries, class voting options, and step-by-step reasoning.",
       canonicalPath: "/explore/classroom/",
       image: "/icon-512.png",
       jsonLd: {
@@ -903,7 +988,7 @@ function main() {
       },
       eyebrow: "For Geography & Social Studies Teachers · Free & Zero Login",
       h1: "5-Minute Classroom Geography Bell-Ringer",
-      lead: "Start every class period with an intriguing real-world geography mystery—projector-sized text, built-in 5-minute countdown timer, 660+ verified prompts, C3 & AP Human Geography tags, Mon–Fri routine, and printable 1-page exit tickets, and instant answer reveal.",
+      lead: "Start every class period with an intriguing real-world geography mystery—projector-sized text, built-in 5-minute countdown timer, 700+ verified prompts, C3 & AP Human Geography tags, Mon–Fri routine, and printable 1-page exit tickets, and instant answer reveal.",
       bodyHtml: `
         <article class="article-card">
           <h2>How the 5-Minute Warm-Up Works</h2>
@@ -912,7 +997,7 @@ function main() {
             <li><strong>Minutes 3–4 · Geographic Reveal</strong><span>Click Reveal Answer to walk through 3 crisp, evidence-based geographic steps and the core takeaway.</span></li>
             <li><strong>Minute 5 · Pair-Share Prompt</strong><span>Wrap up with a 1-minute discussion prompt connecting the day's place to broader human and physical geography.</span></li>
           </ol>
-          <div class="takeaway">660+ ready-to-project mysteries across Why Cities Exist, 365 Footsteps of History (3D Globe), Hidden Earth Connections, and Urban Design—aligned to C3 Social Studies & AP Human Geography, with 1-click printable exit tickets and zero student login.</div>
+          <div class="takeaway">700+ ready-to-project mysteries across Why Cities Exist, 365 Footsteps of History (3D Globe), Borders & Geographic Oddities, Hidden Earth Connections, and Urban Design—aligned to C3 Social Studies & AP Human Geography, with 1-click printable exit tickets and zero student login.</div>
         </article>
       `,
       ctaHref: "/?view=classroom",
@@ -928,11 +1013,12 @@ function main() {
   // 7. Atlas Directory Hub (/explore/)
   const hubBody = `
     <article class="article-card">
-      <h2>Explore ${landmarks.length + whyHere.length + throughTime.length + connections.length + journeys.length + footsteps.length} Geography &amp; History Stories</h2>
+      <h2>Explore ${landmarks.length + whyHere.length + throughTime.length + connections.length + journeys.length + footsteps.length + borders.length} Geography &amp; History Stories</h2>
       <p>Every guide below is free to read, search, and project in class—or launch the interactive audio guide, Daily City Guess, and 5-Minute Classroom Bell-Ringer.</p>
       <div class="related-grid" style="margin-top:16px;">
-        <a class="related-card" href="/explore/footsteps/"><span class="related-meta">NEW · 365 Trailblazers</span><strong>365 Footsteps of History →</strong></a>
-        <a class="related-card" href="/?view=classroom"><span class="related-meta">660+ Prompts · Printable Exit Tickets</span><strong>5-Minute Classroom Bell-Ringer →</strong></a>
+        <a class="related-card" href="/explore/footsteps/"><span class="related-meta">3D Globe · 365 Trailblazers</span><strong>365 Footsteps of History →</strong></a>
+        <a class="related-card" href="/explore/borders/"><span class="related-meta">NEW · 40 Map Quirks</span><strong>Borders &amp; Geographic Oddities →</strong></a>
+        <a class="related-card" href="/?view=classroom"><span class="related-meta">700+ Prompts · Printable Exit Tickets</span><strong>5-Minute Classroom Bell-Ringer →</strong></a>
         <a class="related-card" href="/?view=cityguess"><span class="related-meta">Daily 6-Clue Game</span><strong>Play Daily City Guess →</strong></a>
         <a class="related-card" href="/?view=connections"><span class="related-meta">Interactive Map</span><strong>Hidden Planet Connections →</strong></a>
       </div>
@@ -962,9 +1048,9 @@ function main() {
     outRoot,
     "/explore/",
     pageShell({
-      title: "Geonauts World Atlas — 890+ Landmarks, 365 Footsteps, Cities Through Time & Geography Stories",
+      title: "Geonauts World Atlas — 930+ Landmarks, 365 Footsteps, Cities Through Time & Geography Stories",
       description:
-        "Browse 890+ free illustrated world geography stories: landmarks, why cities were built where they are, cities through time, and hidden planet connections.",
+        "Browse 930+ free illustrated world geography stories: landmarks, why cities were built where they are, cities through time, and hidden planet connections.",
       canonicalPath: "/explore/",
       image: "/icon-512.png",
       jsonLd: {

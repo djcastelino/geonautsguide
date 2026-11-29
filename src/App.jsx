@@ -14,18 +14,20 @@ import TripPlanner from "./components/TripPlanner";
 import CityGuess from "./components/CityGuess";
 import ClassroomBellRinger from "./components/ClassroomBellRinger";
 import FootstepsOfHistory from "./components/FootstepsOfHistory";
+import BordersOddities from "./components/BordersOddities";
 import NotificationBanner from "./components/NotificationBanner";
 import { fetchWikipediaSummary, generateNarration } from "./services/api";
 import landmarksData from "./data/landmarks.json";
 import { trackUmami } from "./utils/analytics";
 import "./components/Journal.css";
 
-const routeView = () => { const value = new URLSearchParams(window.location.search).get("view"); return ["connections", "whyhere", "cityguess", "planner", "grid", "about", "throughtime", "journey", "worldquiz", "classroom", "footsteps"].includes(value) ? value : "home"; };
+const routeView = () => { const value = new URLSearchParams(window.location.search).get("view"); return ["connections", "whyhere", "cityguess", "planner", "grid", "about", "throughtime", "journey", "worldquiz", "classroom", "footsteps", "borders"].includes(value) ? value : "home"; };
 
 function App() {
   const [view, setView] = useState(routeView);
   const [whyCity, setWhyCity] = useState(() => new URLSearchParams(window.location.search).get("city") || "");
   const [footstepsFigure, setFootstepsFigure] = useState(() => new URLSearchParams(window.location.search).get("figure") || "");
+  const [borderSlug, setBorderSlug] = useState(() => new URLSearchParams(window.location.search).get("oddity") || "");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [selectedLandmark, setSelectedLandmark] = useState(null);
@@ -41,10 +43,12 @@ function App() {
     if (next === "home") url.searchParams.delete("view"); else url.searchParams.set("view", next);
     if (["whyhere", "throughtime"].includes(next) && city) url.searchParams.set("city", city); else url.searchParams.delete("city");
     if (next === "footsteps" && city) url.searchParams.set("figure", city); else if (next !== "footsteps") url.searchParams.delete("figure");
+    if (next === "borders" && city) url.searchParams.set("oddity", city); else if (next !== "borders") url.searchParams.delete("oddity");
     window.history.pushState({}, "", url);
     trackUmami("view_opened", city ? { view: next, city } : { view: next });
     setWhyCity(city);
     if (next === "footsteps") setFootstepsFigure(city);
+    if (next === "borders") setBorderSlug(city);
     generation.current++;
     setView(next);
     setSelectedLandmark(null);
@@ -54,7 +58,7 @@ function App() {
     window.scrollTo({ top: 0, behavior: "instant" });
   };
   useEffect(() => {
-    const restore = () => { generation.current++; setView(routeView()); setWhyCity(new URLSearchParams(window.location.search).get("city") || ""); setFootstepsFigure(new URLSearchParams(window.location.search).get("figure") || ""); setSelectedLandmark(null); setNarrationData(null); setIsLoading(false); setError(null); };
+    const restore = () => { generation.current++; setView(routeView()); setWhyCity(new URLSearchParams(window.location.search).get("city") || ""); setFootstepsFigure(new URLSearchParams(window.location.search).get("figure") || ""); setBorderSlug(new URLSearchParams(window.location.search).get("oddity") || ""); setSelectedLandmark(null); setNarrationData(null); setIsLoading(false); setError(null); };
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
   }, []);
@@ -98,7 +102,9 @@ function App() {
     }
   };
   if (view === "footsteps") return <FootstepsOfHistory key={footstepsFigure || "today"} initialFigureSlug={footstepsFigure} onHome={() => onNavigate("home")} />;
-  if (view === "classroom") return <ClassroomBellRinger onHome={() => onNavigate("home")} onFootsteps={(slug = "") => onNavigate("footsteps", slug)} />;
+  if (view === "borders") return <BordersOddities key={borderSlug || "today"} initialSlug={borderSlug} onHome={() => onNavigate("home")} onClassroom={() => onNavigate("classroom")} />;
+  if (view === "classroom") return <ClassroomBellRinger onHome={() => onNavigate("home")} onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
+            onBorders={(slug = "") => onNavigate("borders", slug)} />;
   if (view === "worldquiz") return <WorldQuiz onHome={() => onNavigate("home")} />;
   if (view === "journey") return <FollowJourney onHome={() => onNavigate("home")} />;
   if (view === "throughtime") return <PlaceThroughTime key={whyCity} initialCity={whyCity} onHome={() => onNavigate("home")} onWhyHere={(city) => onNavigate("whyhere", city)} />;
@@ -133,6 +139,7 @@ function App() {
             onWorldQuiz={() => onNavigate("worldquiz")}
             onJourney={() => onNavigate("journey")}
             onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
+            onBorders={(slug = "") => onNavigate("borders", slug)}
             onAbout={() => onNavigate("about")}
             onPlan={() => onNavigate("planner")}
             onChallenge={() => onNavigate("cityguess")}

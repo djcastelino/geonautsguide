@@ -25,6 +25,7 @@ import whyHereData from "../data/why-here.json";
 import connectionsData from "../data/connections.json";
 import worldQuizData from "../data/world-quiz.json";
 import footstepsData from "../data/footsteps365.json";
+import bordersData from "../data/bordersOddities.json";
 import "./ClassroomBellRinger.css";
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -32,7 +33,7 @@ const LETTERS = ["A", "B", "C", "D"];
 const WEEKLY_ROUTINE = [
   { weekday: 1, short: "Mon", topic: "whyhere", label: "Why Cities Exist" },
   { weekday: 2, short: "Tue", topic: "footsteps", label: "365 Footsteps Mystery" },
-  { weekday: 3, short: "Wed", topic: "connections", label: "Planet Connections" },
+  { weekday: 3, short: "Wed", topic: "borders", label: "Borders & Oddities" },
   { weekday: 4, short: "Thu", topic: "urban", label: "How Cities Work" },
   { weekday: 5, short: "Fri", topic: "all", label: "Full Mix Challenge" },
 ];
@@ -125,6 +126,33 @@ function buildDeck() {
     });
   });
 
+
+  bordersData.forEach((b) => {
+    const qz = b.classroomQuiz;
+    if (!qz || !Array.isArray(qz.options) || !qz.options.length) return;
+    deck.push({
+      uid: `border-${b.slug}`,
+      topic: "borders",
+      topicLabel: "Borders & Geographic Oddities",
+      location: `${b.countries.join(" / ")} · ${b.region}`,
+      eyebrow: `${b.category} · ${b.weirdFact}`,
+      standards: ["Grades 6–12", "C3 D2.Geo.3 · Political Geography & Borders", "APHG Unit 4"],
+      headline: `${b.title} — ${b.weirdFact}`,
+      question: qz.question,
+      clue: b.hook,
+      options: qz.options,
+      correctIndex: Number(qz.correctIndex) || 0,
+      image: b.image || "",
+      steps: (b.whyItExists || []).map((st) => ({
+        title: st.title,
+        text: st.text,
+      })),
+      takeaway: qz.takeaway || b.travelerNote,
+      discussion: qz.discussion || `Pair-Share (1 min): Why do unusual borders like ${b.title} survive for centuries instead of being redrawn?`,
+      exploreHref: `/explore/borders/${b.slug}/`,
+    });
+  });
+
   connectionsData.forEach((item) => {
     const opts = Array.isArray(item.options) ? item.options : [];
     if (!opts.length) return;
@@ -189,7 +217,7 @@ export default function ClassroomBellRinger({ onHome, onFootsteps }) {
   const todayWeekday = new Date().getDay();
   const defaultRoutineTopic =
     WEEKLY_ROUTINE.find((r) => r.weekday === todayWeekday)?.topic || "all";
-  const initialTopic = ["all", "whyhere", "footsteps", "connections", "urban"].includes(
+  const initialTopic = ["all", "whyhere", "footsteps", "borders", "connections", "urban"].includes(
     params.get("topic")
   )
     ? params.get("topic")
@@ -501,6 +529,7 @@ export default function ClassroomBellRinger({ onHome, onFootsteps }) {
                 ["all", `All Mysteries (${allDeck.length})`],
                 ["whyhere", "Why Cities Exist"],
                 ["footsteps", "365 Footsteps (3D)"],
+                ["borders", "Borders & Oddities"],
                 ["connections", "Planet Connections"],
                 ["urban", "How Cities Work"],
               ].map(([id, label]) => (
