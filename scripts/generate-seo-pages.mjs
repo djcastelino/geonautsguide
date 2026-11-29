@@ -890,7 +890,7 @@ function main() {
     pageShell({
       title: "Free 5-Minute Geography Bell-Ringer for Classrooms (No Login)",
       description:
-        "Project a free, zero-login 5-minute geography warm-up with built-in timer, 300+ visual mysteries, class voting options, and step-by-step reasoning.",
+        "Project a free, zero-login 5-minute geography warm-up with built-in timer, 660+ visual & 3D globe mysteries, class voting options, and step-by-step reasoning.",
       canonicalPath: "/explore/classroom/",
       image: "/icon-512.png",
       jsonLd: {
@@ -903,7 +903,7 @@ function main() {
       },
       eyebrow: "For Geography & Social Studies Teachers · Free & Zero Login",
       h1: "5-Minute Classroom Geography Bell-Ringer",
-      lead: "Start every class period with an intriguing real-world geography mystery—projector-sized text, built-in 5-minute countdown timer, 300+ verified prompts, and instant answer reveal.",
+      lead: "Start every class period with an intriguing real-world geography mystery—projector-sized text, built-in 5-minute countdown timer, 660+ verified prompts, C3 & AP Human Geography tags, Mon–Fri routine, and printable 1-page exit tickets, and instant answer reveal.",
       bodyHtml: `
         <article class="article-card">
           <h2>How the 5-Minute Warm-Up Works</h2>
@@ -912,7 +912,7 @@ function main() {
             <li><strong>Minutes 3–4 · Geographic Reveal</strong><span>Click Reveal Answer to walk through 3 crisp, evidence-based geographic steps and the core takeaway.</span></li>
             <li><strong>Minute 5 · Pair-Share Prompt</strong><span>Wrap up with a 1-minute discussion prompt connecting the day's place to broader human and physical geography.</span></li>
           </ol>
-          <div class="takeaway">300+ ready-to-project mysteries across Why Cities Exist, Hidden Earth Connections, and Urban Design—100% free with no student accounts required.</div>
+          <div class="takeaway">660+ ready-to-project mysteries across Why Cities Exist, 365 Footsteps of History (3D Globe), Hidden Earth Connections, and Urban Design—aligned to C3 Social Studies & AP Human Geography, with 1-click printable exit tickets and zero student login.</div>
         </article>
       `,
       ctaHref: "/?view=classroom",
@@ -932,7 +932,7 @@ function main() {
       <p>Every guide below is free to read, search, and project in class—or launch the interactive audio guide, Daily City Guess, and 5-Minute Classroom Bell-Ringer.</p>
       <div class="related-grid" style="margin-top:16px;">
         <a class="related-card" href="/explore/footsteps/"><span class="related-meta">NEW · 365 Trailblazers</span><strong>365 Footsteps of History →</strong></a>
-        <a class="related-card" href="/?view=classroom"><span class="related-meta">300+ Prompts · Zero Login</span><strong>5-Minute Classroom Bell-Ringer →</strong></a>
+        <a class="related-card" href="/?view=classroom"><span class="related-meta">660+ Prompts · Printable Exit Tickets</span><strong>5-Minute Classroom Bell-Ringer →</strong></a>
         <a class="related-card" href="/?view=cityguess"><span class="related-meta">Daily 6-Clue Game</span><strong>Play Daily City Guess →</strong></a>
         <a class="related-card" href="/?view=connections"><span class="related-meta">Interactive Map</span><strong>Hidden Planet Connections →</strong></a>
       </div>

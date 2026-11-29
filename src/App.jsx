@@ -98,7 +98,7 @@ function App() {
     }
   };
   if (view === "footsteps") return <FootstepsOfHistory key={footstepsFigure || "today"} initialFigureSlug={footstepsFigure} onHome={() => onNavigate("home")} />;
-  if (view === "classroom") return <ClassroomBellRinger onHome={() => onNavigate("home")} />;
+  if (view === "classroom") return <ClassroomBellRinger onHome={() => onNavigate("home")} onFootsteps={(slug = "") => onNavigate("footsteps", slug)} />;
   if (view === "worldquiz") return <WorldQuiz onHome={() => onNavigate("home")} />;
   if (view === "journey") return <FollowJourney onHome={() => onNavigate("home")} />;
   if (view === "throughtime") return <PlaceThroughTime key={whyCity} initialCity={whyCity} onHome={() => onNavigate("home")} onWhyHere={(city) => onNavigate("whyhere", city)} />;

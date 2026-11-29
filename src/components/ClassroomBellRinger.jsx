@@ -2,14 +2,21 @@ import { useState, useEffect, useMemo } from "react";
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
+  Calendar,
   CheckCircle2,
   Clock,
   Compass,
   Copy,
   Check,
   Eye,
+  Globe2,
+  MapPin,
+  Maximize2,
+  Minimize2,
   Pause,
   Play,
+  Printer,
   RotateCcw,
   Shuffle,
   Users,
@@ -17,11 +24,51 @@ import {
 import whyHereData from "../data/why-here.json";
 import connectionsData from "../data/connections.json";
 import worldQuizData from "../data/world-quiz.json";
+import footstepsData from "../data/footsteps365.json";
+import "./ClassroomBellRinger.css";
 
 const LETTERS = ["A", "B", "C", "D"];
 
+const WEEKLY_ROUTINE = [
+  { weekday: 1, short: "Mon", topic: "whyhere", label: "Why Cities Exist" },
+  { weekday: 2, short: "Tue", topic: "footsteps", label: "365 Footsteps Mystery" },
+  { weekday: 3, short: "Wed", topic: "connections", label: "Planet Connections" },
+  { weekday: 4, short: "Thu", topic: "urban", label: "How Cities Work" },
+  { weekday: 5, short: "Fri", topic: "all", label: "Full Mix Challenge" },
+];
+
+function deterministicChoices(fig, allFigures) {
+  const sameCat = allFigures.filter(
+    (f) => f.slug !== fig.slug && f.category === fig.category
+  );
+  const pool = sameCat.length >= 6 ? sameCat : allFigures.filter((f) => f.slug !== fig.slug);
+  const seed = fig.dayOfYear * 31 + fig.name.length * 7;
+  const picked = [];
+  let cursor = seed % pool.length;
+  const used = new Set([fig.slug]);
+  while (picked.length < 3 && used.size < pool.length + 1) {
+    const cand = pool[cursor % pool.length];
+    if (!used.has(cand.slug)) {
+      used.add(cand.slug);
+      picked.push(cand.name);
+    }
+    cursor += 13;
+  }
+  const insertAt = seed % 4;
+  const options = [...picked];
+  options.splice(insertAt, 0, fig.name);
+  return { options, correctIndex: insertAt };
+}
+
+function formatCoord(lat, lng) {
+  const ns = lat >= 0 ? "N" : "S";
+  const ew = lng >= 0 ? "E" : "W";
+  return `${Math.abs(lat).toFixed(1)}°${ns}, ${Math.abs(lng).toFixed(1)}°${ew}`;
+}
+
 function buildDeck() {
   const deck = [];
+
   whyHereData.forEach((item) => {
     const opts = Array.isArray(item.options) ? item.options : [];
     if (!opts.length) return;
@@ -31,6 +78,7 @@ function buildDeck() {
       topicLabel: "Why Was This City Built Here?",
       location: `${item.name}, ${item.country}`,
       eyebrow: item.theme || "Urban Geography",
+      standards: ["Grades 6–12", "C3 D2.Geo.7 · Site & Situation", "APHG Unit 6"],
       headline: item.title || `Why ${item.name}?`,
       question: item.question || `Why did ${item.name} grow in this exact location?`,
       clue: item.deck || "",
@@ -47,6 +95,36 @@ function buildDeck() {
     });
   });
 
+  footstepsData.forEach((fig) => {
+    const { options, correctIndex } = deterministicChoices(fig, footstepsData);
+    deck.push({
+      uid: `footstep-${fig.slug}`,
+      topic: "footsteps",
+      topicLabel: "365 Footsteps · Who Walked This Map?",
+      location: `${fig.region} · ${fig.era}`,
+      eyebrow: `${fig.category} · ${fig.dateLabel}`,
+      standards: ["Grades 6–12", "C3 D2.Geo.5 · Historical Geography", "World History & Spatial Movement"],
+      headline: `${fig.name} (${fig.lifespan}) — ${fig.tagline}`,
+      question: "Who walked these 4 historic coordinates across the globe?",
+      clue: `Clue 1: ${fig.clues?.[0] || fig.hook}  ·  Clue 2: ${fig.clues?.[1] || ""}`,
+      options,
+      correctIndex,
+      image: fig.image || "",
+      hideImageUntilReveal: true,
+      footstepStops: fig.stops || [],
+      footstepSlug: fig.slug,
+      footstepName: fig.name,
+      footstepHook: fig.hook || "",
+      steps: (fig.stops || []).map((st) => ({
+        title: `${st.place} (${st.year})`,
+        text: st.story || st.role,
+      })),
+      takeaway: fig.geographicImpact || fig.hook || "",
+      discussion: `Pair-Share (1 min): How did physical geography (oceans, climate, borders, or terrain) shape ${fig.name}'s journey across these 4 stops?`,
+      exploreHref: `/explore/footsteps/${fig.slug}/`,
+    });
+  });
+
   connectionsData.forEach((item) => {
     const opts = Array.isArray(item.options) ? item.options : [];
     if (!opts.length) return;
@@ -57,6 +135,7 @@ function buildDeck() {
       topicLabel: "Hidden Planet Connection",
       location: [item.from?.name, item.to?.name].filter(Boolean).join(" → ") || "Earth Systems",
       eyebrow: item.category || "Earth Systems",
+      standards: ["Grades 6–12", "C3 D2.Geo.4 · Human-Environment Systems", "APHG Unit 1"],
       headline: item.title || "Hidden Planet Connection",
       question: item.question || item.title,
       clue: item.teaser || "",
@@ -82,6 +161,7 @@ function buildDeck() {
       topicLabel: "How Cities Work",
       location: item.city || "World City",
       eyebrow: item.name || "Urban Design",
+      standards: ["Grades 6–12", "C3 D2.Geo.6 · Urban Design", "APHG Unit 6"],
       headline: `${item.city}: ${item.name}`,
       question: item.question,
       clue: item.clue || "",
@@ -99,15 +179,21 @@ function buildDeck() {
       exploreHref: "/?view=worldquiz",
     });
   });
+
   return deck;
 }
 
-export default function ClassroomBellRinger({ onHome }) {
+export default function ClassroomBellRinger({ onHome, onFootsteps }) {
   const allDeck = useMemo(() => buildDeck(), []);
   const params = new URLSearchParams(window.location.search);
-  const initialTopic = ["all", "whyhere", "connections", "urban"].includes(params.get("topic"))
+  const todayWeekday = new Date().getDay();
+  const defaultRoutineTopic =
+    WEEKLY_ROUTINE.find((r) => r.weekday === todayWeekday)?.topic || "all";
+  const initialTopic = ["all", "whyhere", "footsteps", "connections", "urban"].includes(
+    params.get("topic")
+  )
     ? params.get("topic")
-    : "all";
+    : defaultRoutineTopic;
 
   const [topic, setTopic] = useState(initialTopic);
   const filteredDeck = useMemo(
@@ -115,12 +201,21 @@ export default function ClassroomBellRinger({ onHome }) {
     [allDeck, topic]
   );
 
-  const dayOfYear = Math.floor(
-    (new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000
+  const dayOfYear = Math.max(
+    1,
+    Math.min(
+      365,
+      Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000)
+    )
   );
+
   const initialIdx = (() => {
     const qIdx = Number(params.get("idx"));
     if (Number.isInteger(qIdx) && qIdx >= 0 && qIdx < filteredDeck.length) return qIdx;
+    if (initialTopic === "footsteps") {
+      const todayPos = filteredDeck.findIndex((d) => d.uid === `footstep-${footstepsData.find((f) => f.dayOfYear === dayOfYear)?.slug}`);
+      if (todayPos >= 0) return todayPos;
+    }
     return dayOfYear % Math.max(1, filteredDeck.length);
   })();
 
@@ -132,8 +227,15 @@ export default function ClassroomBellRinger({ onHome }) {
   const [running, setRunning] = useState(false);
   const [copied, setCopied] = useState(false);
   const [imgOk, setImgOk] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const item = filteredDeck[index % Math.max(1, filteredDeck.length)];
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
 
   useEffect(() => {
     if (!running) return;
@@ -157,7 +259,13 @@ export default function ClassroomBellRinger({ onHome }) {
   const switchTopic = (nextTopic) => {
     setTopic(nextTopic);
     const nextList = nextTopic === "all" ? allDeck : allDeck.filter((d) => d.topic === nextTopic);
-    setIndex(dayOfYear % Math.max(1, nextList.length));
+    if (nextTopic === "footsteps") {
+      const todaySlug = footstepsData.find((f) => f.dayOfYear === dayOfYear)?.slug;
+      const todayPos = nextList.findIndex((d) => d.uid === `footstep-${todaySlug}`);
+      setIndex(todayPos >= 0 ? todayPos : dayOfYear % Math.max(1, nextList.length));
+    } else {
+      setIndex(dayOfYear % Math.max(1, nextList.length));
+    }
     setRevealed(false);
     setVotes([0, 0, 0, 0]);
     setImgOk(true);
@@ -167,6 +275,18 @@ export default function ClassroomBellRinger({ onHome }) {
     setRunning(false);
     setDurationSec(sec);
     setSecondsLeft(sec);
+  };
+
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // ignore if blocked
+    }
   };
 
   const formatTime = (sec) => {
@@ -194,469 +314,671 @@ export default function ClassroomBellRinger({ onHome }) {
 
   if (!item) return null;
 
+  const isFootstepMystery = item.topic === "footsteps";
+  const showVisualPanel = isFootstepMystery || (Boolean(item.image) && imgOk);
+
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "#F5F2EA",
-        color: "#1B1E1A",
-        fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
-      }}
-    >
-      {/* Top Projector Bar */}
-      <header
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 30,
-          background: "rgba(245, 242, 234, 0.96)",
-          backdropFilter: "blur(8px)",
-          borderBottom: "1px solid #DCD5C7",
-        }}
-      >
-        <div
-          style={{
-            maxWidth: "1280px",
-            margin: "0 auto",
-            padding: "12px 20px",
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "14px",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-            <button
-              onClick={onHome}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "8px",
-                padding: "8px 14px",
-                borderRadius: "10px",
-                border: "1px solid #CFC7B7",
-                background: "#FFFFFF",
-                fontWeight: 600,
-                fontSize: "14px",
-                cursor: "pointer",
-              }}
-            >
-              <ArrowLeft size={16} /> Geonauts Guide
-            </button>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 700, fontSize: "16px" }}>
-              <Compass size={20} color="#2D5A3D" />
-              <span>5-Minute Classroom Bell-Ringer</span>
+    <div className="cbr-shell">
+      {/* Interactive Screen / Smartboard UI */}
+      <div className="cbr-screen-only">
+        <header className="cbr-header">
+          <div className="cbr-header-inner">
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+              <button
+                onClick={onHome}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  padding: "8px 14px",
+                  borderRadius: "10px",
+                  border: "1px solid #CFC7B7",
+                  background: "#FFFFFF",
+                  fontWeight: 600,
+                  fontSize: "14px",
+                  cursor: "pointer",
+                }}
+              >
+                <ArrowLeft size={16} /> Geonauts Guide
+              </button>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 700, fontSize: "16px" }}>
+                <Compass size={20} color="#2D5A3D" />
+                <span>5-Minute Classroom Bell-Ringer</span>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+              {/* Built-in Classroom Countdown Timer */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  background: "#FFFFFF",
+                  border: "1px solid #CFC7B7",
+                  borderRadius: "12px",
+                  padding: "6px 12px",
+                }}
+              >
+                <Clock size={18} color={secondsLeft <= 30 ? "#B43B27" : "#2D5A3D"} />
+                <span
+                  style={{
+                    fontVariantNumeric: "tabular-nums",
+                    fontSize: "21px",
+                    fontWeight: 700,
+                    minWidth: "56px",
+                    color: secondsLeft <= 30 ? "#B43B27" : "#1B1E1A",
+                  }}
+                >
+                  {formatTime(secondsLeft)}
+                </span>
+                <button
+                  onClick={() => setRunning((r) => !r)}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    padding: "7px 12px",
+                    borderRadius: "8px",
+                    background: "#2D5A3D",
+                    color: "#FFFFFF",
+                    fontWeight: 600,
+                    fontSize: "13px",
+                    border: "none",
+                    cursor: "pointer",
+                  }}
+                >
+                  {running ? <Pause size={14} /> : <Play size={14} />}
+                  {running ? "Pause" : "Start"}
+                </button>
+                <button
+                  onClick={() => setTimerPreset(durationSec)}
+                  title="Reset timer"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    padding: "7px 9px",
+                    borderRadius: "8px",
+                    background: "#EFECE3",
+                    border: "1px solid #DCD5C7",
+                    cursor: "pointer",
+                  }}
+                >
+                  <RotateCcw size={14} />
+                </button>
+                <button
+                  onClick={() => setTimerPreset(durationSec === 300 ? 180 : 300)}
+                  style={{
+                    padding: "6px 9px",
+                    borderRadius: "8px",
+                    background: "transparent",
+                    border: "1px solid #DCD5C7",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    color: "#53594F",
+                    cursor: "pointer",
+                  }}
+                >
+                  {durationSec === 300 ? "3:00" : "5:00"}
+                </button>
+              </div>
+
+              <button
+                onClick={() => window.print()}
+                title="Print 1-page Student Warm-Up & Exit Ticket"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "9px 13px",
+                  borderRadius: "10px",
+                  border: "1px solid #CFC7B7",
+                  background: "#FFFFFF",
+                  fontWeight: 600,
+                  fontSize: "13px",
+                  cursor: "pointer",
+                }}
+              >
+                <Printer size={15} /> Print Exit Ticket
+              </button>
+
+              <button
+                onClick={toggleFullscreen}
+                title="Toggle Smartboard Fullscreen"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "9px 12px",
+                  borderRadius: "10px",
+                  border: "1px solid #CFC7B7",
+                  background: "#FFFFFF",
+                  fontWeight: 600,
+                  fontSize: "13px",
+                  cursor: "pointer",
+                }}
+              >
+                {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+                {isFullscreen ? "Exit Fullscreen" : "Projector"}
+              </button>
             </div>
           </div>
+        </header>
 
-          {/* Built-in Classroom Countdown Timer */}
+        <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "20px 20px 56px" }}>
+          {/* Mon-Fri Teacher Weekly Routine */}
+          <div className="cbr-routine-bar" role="navigation" aria-label="Weekly Teacher Routine">
+            <span className="cbr-routine-label">
+              <Calendar size={13} style={{ verticalAlign: "-2px", marginRight: "5px" }} />
+              Weekly Routine:
+            </span>
+            {WEEKLY_ROUTINE.map((day) => (
+              <button
+                key={day.short}
+                onClick={() => switchTopic(day.topic)}
+                className={`cbr-day-btn ${topic === day.topic ? "is-active" : ""} ${
+                  todayWeekday === day.weekday ? "is-today" : ""
+                }`}
+              >
+                <strong>{day.short}</strong> · {day.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Topic Filter & Mystery Controls */}
           <div
             style={{
               display: "flex",
+              flexWrap: "wrap",
               alignItems: "center",
-              gap: "8px",
-              background: "#FFFFFF",
-              border: "1px solid #CFC7B7",
-              borderRadius: "12px",
-              padding: "6px 12px",
+              justifyContent: "space-between",
+              gap: "12px",
+              marginBottom: "18px",
             }}
           >
-            <Clock size={18} color={secondsLeft <= 30 ? "#B43B27" : "#2D5A3D"} />
-            <span
-              style={{
-                fontVariantNumeric: "tabular-nums",
-                fontSize: "22px",
-                fontWeight: 700,
-                minWidth: "60px",
-                color: secondsLeft <= 30 ? "#B43B27" : "#1B1E1A",
-              }}
-            >
-              {formatTime(secondsLeft)}
-            </span>
-            <button
-              onClick={() => setRunning((r) => !r)}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "5px",
-                padding: "7px 12px",
-                borderRadius: "8px",
-                background: "#2D5A3D",
-                color: "#FFFFFF",
-                fontWeight: 600,
-                fontSize: "13px",
-                border: "none",
-                cursor: "pointer",
-              }}
-            >
-              {running ? <Pause size={14} /> : <Play size={14} />}
-              {running ? "Pause" : "Start"}
-            </button>
-            <button
-              onClick={() => setTimerPreset(durationSec)}
-              title="Reset timer"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                padding: "7px 9px",
-                borderRadius: "8px",
-                background: "#EFECE3",
-                border: "1px solid #DCD5C7",
-                cursor: "pointer",
-              }}
-            >
-              <RotateCcw size={14} />
-            </button>
-            <button
-              onClick={() => setTimerPreset(durationSec === 300 ? 180 : 300)}
-              style={{
-                padding: "6px 9px",
-                borderRadius: "8px",
-                background: "transparent",
-                border: "1px solid #DCD5C7",
-                fontSize: "12px",
-                fontWeight: 600,
-                color: "#53594F",
-                cursor: "pointer",
-              }}
-            >
-              {durationSec === 300 ? "Switch 3:00" : "Switch 5:00"}
-            </button>
-          </div>
-        </div>
-      </header>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+              {[
+                ["all", `All Mysteries (${allDeck.length})`],
+                ["whyhere", "Why Cities Exist"],
+                ["footsteps", "365 Footsteps (3D)"],
+                ["connections", "Planet Connections"],
+                ["urban", "How Cities Work"],
+              ].map(([id, label]) => (
+                <button
+                  key={id}
+                  onClick={() => switchTopic(id)}
+                  style={{
+                    padding: "9px 14px",
+                    borderRadius: "10px",
+                    border: topic === id ? "1px solid #2D5A3D" : "1px solid #D3CCBE",
+                    background: topic === id ? "#2D5A3D" : "#FFFFFF",
+                    color: topic === id ? "#FFFFFF" : "#3E443B",
+                    fontWeight: 600,
+                    fontSize: "13.5px",
+                    cursor: "pointer",
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
 
-      <main style={{ maxWidth: "1220px", margin: "0 auto", padding: "24px 20px 56px" }}>
-        {/* Topic Filter & Mystery Controls */}
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "12px",
-            marginBottom: "20px",
-          }}
-        >
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-            {[
-              ["all", `All Mysteries (${allDeck.length})`],
-              ["whyhere", "Why Cities Exist"],
-              ["connections", "Planet Connections"],
-              ["urban", "How Cities Work"],
-            ].map(([id, label]) => (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
               <button
-                key={id}
-                onClick={() => switchTopic(id)}
+                onClick={copyLessonLink}
                 style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
                   padding: "9px 14px",
                   borderRadius: "10px",
-                  border: topic === id ? "1px solid #2D5A3D" : "1px solid #D3CCBE",
-                  background: topic === id ? "#2D5A3D" : "#FFFFFF",
-                  color: topic === id ? "#FFFFFF" : "#3E443B",
+                  border: "1px solid #D3CCBE",
+                  background: "#FFFFFF",
                   fontWeight: 600,
                   fontSize: "13.5px",
                   cursor: "pointer",
                 }}
               >
-                {label}
+                {copied ? <Check size={15} color="#2D5A3D" /> : <Copy size={15} />}
+                {copied ? "Lesson link copied!" : "Share lesson link"}
               </button>
-            ))}
+              <button
+                onClick={() => switchItem(Math.floor(Math.random() * filteredDeck.length))}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "9px 14px",
+                  borderRadius: "10px",
+                  border: "1px solid #D3CCBE",
+                  background: "#FFFFFF",
+                  fontWeight: 600,
+                  fontSize: "13.5px",
+                  cursor: "pointer",
+                }}
+              >
+                <Shuffle size={15} /> Random
+              </button>
+              <button
+                onClick={() => switchItem(index + 1)}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "9px 16px",
+                  borderRadius: "10px",
+                  border: "1px solid #1B1E1A",
+                  background: "#1B1E1A",
+                  color: "#FFFFFF",
+                  fontWeight: 600,
+                  fontSize: "13.5px",
+                  cursor: "pointer",
+                }}
+              >
+                Next Period Mystery <ArrowRight size={15} />
+              </button>
+            </div>
           </div>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-            <button
-              onClick={copyLessonLink}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "9px 14px",
-                borderRadius: "10px",
-                border: "1px solid #D3CCBE",
-                background: "#FFFFFF",
-                fontWeight: 600,
-                fontSize: "13.5px",
-                cursor: "pointer",
-              }}
-            >
-              {copied ? <Check size={15} color="#2D5A3D" /> : <Copy size={15} />}
-              {copied ? "Lesson link copied!" : "Share lesson link"}
-            </button>
-            <button
-              onClick={() => switchItem(Math.floor(Math.random() * filteredDeck.length))}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "9px 14px",
-                borderRadius: "10px",
-                border: "1px solid #D3CCBE",
-                background: "#FFFFFF",
-                fontWeight: 600,
-                fontSize: "13.5px",
-                cursor: "pointer",
-              }}
-            >
-              <Shuffle size={15} /> Random
-            </button>
-            <button
-              onClick={() => switchItem(index + 1)}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "9px 16px",
-                borderRadius: "10px",
-                border: "1px solid #1B1E1A",
-                background: "#1B1E1A",
-                color: "#FFFFFF",
-                fontWeight: 600,
-                fontSize: "13.5px",
-                cursor: "pointer",
-              }}
-            >
-              Next Period Mystery <ArrowRight size={15} />
-            </button>
-          </div>
-        </div>
-
-        {/* Main Smartboard Card */}
-        <section
-          style={{
-            background: "#FFFFFF",
-            border: "1px solid #D9D2C4",
-            borderRadius: "22px",
-            overflow: "hidden",
-            boxShadow: "0 6px 28px rgba(27, 30, 26, 0.05)",
-          }}
-        >
-          <div
+          {/* Main Smartboard Card */}
+          <section
             style={{
-              display: "grid",
-              gridTemplateColumns: item.image && imgOk ? "minmax(0, 1.05fr) minmax(0, 1.25fr)" : "1fr",
+              background: "#FFFFFF",
+              border: "1px solid #D9D2C4",
+              borderRadius: "22px",
+              overflow: "hidden",
+              boxShadow: "0 6px 28px rgba(27, 30, 26, 0.05)",
             }}
           >
-            {item.image && imgOk && (
-              <div style={{ background: "#E8E3D8", minHeight: "360px", position: "relative" }}>
-                <img
-                  src={item.image}
-                  alt={item.location}
-                  onError={() => setImgOk(false)}
-                  style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", maxHeight: "560px" }}
-                />
-                <div
-                  style={{
-                    position: "absolute",
-                    left: "16px",
-                    bottom: "16px",
-                    background: "rgba(27, 30, 26, 0.84)",
-                    color: "#FFFFFF",
-                    padding: "8px 14px",
-                    borderRadius: "10px",
-                    fontSize: "14px",
-                    fontWeight: 600,
-                  }}
-                >
-                  {item.location}
+            <div className={`cbr-main-grid ${showVisualPanel ? "" : "no-media"}`}>
+              {/* Left Visual / Mystery Coordinates Panel */}
+              {isFootstepMystery && !revealed ? (
+                <div className="cbr-mystery-map-panel">
+                  <div>
+                    <div
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "7px",
+                        fontSize: "12px",
+                        fontWeight: 800,
+                        letterSpacing: "0.08em",
+                        textTransform: "uppercase",
+                        color: "#c8e64a",
+                        marginBottom: "10px",
+                      }}
+                    >
+                      <Globe2 size={15} /> Mystery Trail Coordinates · {item.eyebrow}
+                    </div>
+                    <h2
+                      style={{
+                        fontFamily: "'Georgia', serif",
+                        fontSize: "24px",
+                        margin: "0 0 16px",
+                        color: "#ffffff",
+                        lineHeight: 1.25,
+                      }}
+                    >
+                      Trace the 4 stops to identify this historical figure:
+                    </h2>
+                    <ol className="cbr-stop-list">
+                      {item.footstepStops.map((st) => (
+                        <li key={st.order} className="cbr-stop-row">
+                          <span className="cbr-stop-num">{st.order}</span>
+                          <div>
+                            <div style={{ fontWeight: 700, fontSize: "15.5px", color: "#ffffff" }}>
+                              {st.place}{" "}
+                              <span style={{ color: "#c8e64a", fontWeight: 600 }}>({st.year})</span>
+                            </div>
+                            <div style={{ fontSize: "12.5px", color: "rgba(244,247,242,0.78)", marginTop: "2px" }}>
+                              <MapPin size={11} style={{ verticalAlign: "-1px", marginRight: "4px" }} />
+                              {formatCoord(st.lat, st.lng)} · {st.role}
+                            </div>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                  <div style={{ fontSize: "13px", color: "rgba(244,247,242,0.75)", borderTop: "1px solid rgba(255,255,255,0.14)", paddingTop: "12px" }}>
+                    Portrait &amp; 3D Globe Trail unlock when you click <strong>Reveal Answer</strong>.
+                  </div>
+                </div>
+              ) : (
+                item.image &&
+                imgOk && (
+                  <div style={{ position: "relative", minHeight: "360px", background: "#1B1E1A" }}>
+                    <img
+                      src={item.image}
+                      alt={item.footstepName || item.location}
+                      onError={() => setImgOk(false)}
+                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                    />
+                    <div
+                      style={{
+                        position: "absolute",
+                        left: "18px",
+                        bottom: "18px",
+                        background: "rgba(20, 24, 20, 0.84)",
+                        color: "#FFFFFF",
+                        padding: "8px 14px",
+                        borderRadius: "10px",
+                        fontSize: "13.5px",
+                        fontWeight: 700,
+                        letterSpacing: "0.02em",
+                      }}
+                    >
+                      {isFootstepMystery ? `${item.footstepName} · ${item.location}` : `${item.eyebrow} · ${item.location}`}
+                    </div>
+                  </div>
+                )
+              )}
+
+              {/* Right Question & Voting Panel */}
+              <div style={{ padding: "28px 32px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "18px" }}>
+                <div>
+                  <div className="cbr-standards-strip">
+                    {(item.standards || []).map((std) => (
+                      <span key={std} className="cbr-std-badge">
+                        <BookOpen size={11} /> {std}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div style={{ fontSize: "13px", fontWeight: 700, color: "#2D5A3D", marginBottom: "8px" }}>
+                    {item.topicLabel} · {item.location} · Prompt {(index % filteredDeck.length) + 1} of {filteredDeck.length}
+                  </div>
+                  <h1
+                    style={{
+                      fontFamily: "'Georgia', serif",
+                      fontSize: "clamp(1.7rem, 2.7vw, 2.45rem)",
+                      lineHeight: 1.18,
+                      margin: "0 0 12px",
+                      color: "#1B1E1A",
+                    }}
+                  >
+                    {item.question}
+                  </h1>
+                  {item.clue && (
+                    <p style={{ fontSize: "16.5px", color: "#4D544A", margin: "0 0 20px", lineHeight: 1.55 }}>
+                      {item.clue}
+                    </p>
+                  )}
+
+                  {/* Oversized Class Voting Options */}
+                  <div style={{ display: "grid", gap: "11px" }}>
+                    {item.options.map((opt, idx) => {
+                      const isCorrect = revealed && idx === item.correctIndex;
+                      const isDimmed = revealed && idx !== item.correctIndex;
+                      return (
+                        <button
+                          key={idx}
+                          onClick={() => addVote(idx)}
+                          style={{
+                            textAlign: "left",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: "14px",
+                            padding: "15px 18px",
+                            borderRadius: "14px",
+                            border: isCorrect ? "2px solid #2D5A3D" : "1px solid #D9D2C4",
+                            background: isCorrect ? "#E8F4EC" : "#FAF8F3",
+                            opacity: isDimmed ? 0.55 : 1,
+                            cursor: "pointer",
+                            transition: "all 150ms ease",
+                          }}
+                        >
+                          <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+                            <span
+                              style={{
+                                width: "34px",
+                                height: "34px",
+                                borderRadius: "9px",
+                                background: isCorrect ? "#2D5A3D" : "#E7E1D4",
+                                color: isCorrect ? "#FFFFFF" : "#1B1E1A",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                fontWeight: 700,
+                                fontSize: "15px",
+                                flexShrink: 0,
+                              }}
+                            >
+                              {isCorrect ? <CheckCircle2 size={18} /> : LETTERS[idx]}
+                            </span>
+                            <span style={{ fontSize: "18px", fontWeight: 600, color: "#1B1E1A", lineHeight: 1.35 }}>
+                              {opt}
+                            </span>
+                          </div>
+                          <span
+                            style={{
+                              fontVariantNumeric: "tabular-nums",
+                              fontSize: "13px",
+                              fontWeight: 700,
+                              color: "#53594F",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {votes[idx] > 0 ? `${votes[idx]} vote${votes[idx] === 1 ? "" : "s"}` : "+ Tally"}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "12px", paddingTop: "8px" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "13.5px", color: "#53594F" }}>
+                    <Users size={16} /> Click any option to tally class votes ({totalVotes} total)
+                  </span>
+                  <button
+                    onClick={() => setRevealed((r) => !r)}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      padding: "13px 22px",
+                      borderRadius: "12px",
+                      background: revealed ? "#EAE5DA" : "#2D5A3D",
+                      color: revealed ? "#1B1E1A" : "#FFFFFF",
+                      border: "none",
+                      fontWeight: 700,
+                      fontSize: "15.5px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <Eye size={18} />
+                    {revealed ? "Hide Answer" : "Reveal Answer & Reasoning"}
+                  </button>
                 </div>
               </div>
-            )}
+            </div>
 
-            <div style={{ padding: "32px 34px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "20px" }}>
-              <div>
-                <div style={{ fontSize: "13px", fontWeight: 700, color: "#2D5A3D", marginBottom: "8px" }}>
-                  {item.topicLabel} · {item.location} · Prompt {(index % filteredDeck.length) + 1} of {filteredDeck.length}
+            {/* Step 2 & 3: Revealed Geographic Reasoning + 1-Min Discussion */}
+            {revealed && (
+              <div style={{ borderTop: "1px solid #DCD5C7", background: "#FAF8F3", padding: "28px 34px" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "12px", marginBottom: "8px" }}>
+                  <div style={{ fontSize: "13px", fontWeight: 700, color: "#2D5A3D" }}>
+                    STEP 2 · GEOGRAPHIC REASONING
+                  </div>
+                  {isFootstepMystery && item.footstepSlug && (
+                    <button
+                      onClick={() =>
+                        onFootsteps
+                          ? onFootsteps(item.footstepSlug)
+                          : (window.location.href = `/?view=footsteps&figure=${encodeURIComponent(item.footstepSlug)}`)
+                      }
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "7px",
+                        padding: "9px 16px",
+                        borderRadius: "10px",
+                        background: "#102418",
+                        color: "#c8e64a",
+                        border: "none",
+                        fontWeight: 700,
+                        fontSize: "13.5px",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <Globe2 size={16} /> Launch Interactive 3D Globe Trail →
+                    </button>
+                  )}
                 </div>
-                <h1
-                  style={{
-                    fontFamily: "'Georgia', serif",
-                    fontSize: "clamp(1.75rem, 2.8vw, 2.55rem)",
-                    lineHeight: 1.18,
-                    margin: "0 0 12px",
-                    color: "#1B1E1A",
-                  }}
-                >
-                  {item.question}
-                </h1>
-                {item.clue && (
-                  <p style={{ fontSize: "17px", color: "#53594F", margin: "0 0 22px", lineHeight: 1.55 }}>
-                    {item.clue}
+
+                <h2 style={{ fontFamily: "'Georgia', serif", fontSize: "24px", margin: "0 0 10px" }}>
+                  {item.headline}
+                </h2>
+                {item.footstepHook && (
+                  <p style={{ fontSize: "16px", color: "#3d453b", margin: "0 0 16px", lineHeight: 1.5 }}>
+                    {item.footstepHook}
                   </p>
                 )}
 
-                {/* Oversized Class Voting Options */}
-                <div style={{ display: "grid", gap: "12px" }}>
-                  {item.options.map((opt, idx) => {
-                    const isCorrect = revealed && idx === item.correctIndex;
-                    const isDimmed = revealed && idx !== item.correctIndex;
-                    return (
-                      <button
-                        key={idx}
-                        onClick={() => addVote(idx)}
-                        style={{
-                          textAlign: "left",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          gap: "14px",
-                          padding: "16px 20px",
-                          borderRadius: "14px",
-                          border: isCorrect ? "2px solid #2D5A3D" : "1px solid #D9D2C4",
-                          background: isCorrect ? "#E8F4EC" : "#FAF8F3",
-                          opacity: isDimmed ? 0.55 : 1,
-                          cursor: "pointer",
-                          transition: "all 150ms ease",
-                        }}
-                      >
-                        <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-                          <span
-                            style={{
-                              width: "34px",
-                              height: "34px",
-                              borderRadius: "9px",
-                              background: isCorrect ? "#2D5A3D" : "#E7E1D4",
-                              color: isCorrect ? "#FFFFFF" : "#1B1E1A",
-                              display: "inline-flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              fontWeight: 700,
-                              fontSize: "15px",
-                              flexShrink: 0,
-                            }}
-                          >
-                            {isCorrect ? <CheckCircle2 size={18} /> : LETTERS[idx]}
-                          </span>
-                          <span style={{ fontSize: "18px", fontWeight: 600, color: "#1B1E1A", lineHeight: 1.35 }}>
-                            {opt}
-                          </span>
-                        </div>
-                        <span
-                          style={{
-                            fontVariantNumeric: "tabular-nums",
-                            fontSize: "13px",
-                            fontWeight: 700,
-                            color: "#53594F",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {votes[idx] > 0 ? `${votes[idx]} vote${votes[idx] === 1 ? "" : "s"}` : "+ Tally"}
-                        </span>
-                      </button>
-                    );
-                  })}
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "14px", marginBottom: "20px" }}>
+                  {item.steps.map((st, i) => (
+                    <div
+                      key={i}
+                      style={{
+                        background: "#FFFFFF",
+                        border: "1px solid #DCD5C7",
+                        borderRadius: "14px",
+                        padding: "16px 18px",
+                      }}
+                    >
+                      <div style={{ fontWeight: 700, fontSize: "15px", marginBottom: "6px", color: "#2D5A3D" }}>
+                        {i + 1}. {st.title}
+                      </div>
+                      <div style={{ fontSize: "15px", lineHeight: 1.55, color: "#2B3029" }}>{st.text}</div>
+                    </div>
+                  ))}
                 </div>
-              </div>
 
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "12px", paddingTop: "8px" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "13.5px", color: "#53594F" }}>
-                  <Users size={16} /> Click any option to tally class votes ({totalVotes} total)
-                </span>
-                <button
-                  onClick={() => setRevealed((r) => !r)}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    padding: "13px 22px",
-                    borderRadius: "12px",
-                    background: revealed ? "#EAE5DA" : "#2D5A3D",
-                    color: revealed ? "#1B1E1A" : "#FFFFFF",
-                    border: "none",
-                    fontWeight: 700,
-                    fontSize: "15.5px",
-                    cursor: "pointer",
-                  }}
-                >
-                  <Eye size={18} />
-                  {revealed ? "Hide Answer" : "Reveal Answer & Reasoning"}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Step 2 & 3: Revealed Geographic Reasoning + 1-Min Discussion */}
-          {revealed && (
-            <div style={{ borderTop: "1px solid #DCD5C7", background: "#FAF8F3", padding: "28px 34px" }}>
-              <div style={{ fontSize: "13px", fontWeight: 700, color: "#2D5A3D", marginBottom: "8px" }}>
-                STEP 2 · GEOGRAPHIC REASONING
-              </div>
-              <h2 style={{ fontFamily: "'Georgia', serif", fontSize: "24px", margin: "0 0 16px" }}>
-                {item.headline}
-              </h2>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "14px", marginBottom: "20px" }}>
-                {item.steps.map((st, i) => (
+                {item.takeaway && (
                   <div
-                    key={i}
                     style={{
-                      background: "#FFFFFF",
-                      border: "1px solid #DCD5C7",
+                      fontFamily: "'Georgia', serif",
+                      fontStyle: "italic",
+                      fontSize: "18.5px",
+                      padding: "16px 20px",
                       borderRadius: "14px",
-                      padding: "16px 18px",
+                      background: "#E8F4EC",
+                      border: "1px solid #C3DACB",
+                      marginBottom: "18px",
                     }}
                   >
-                    <div style={{ fontWeight: 700, fontSize: "15px", marginBottom: "6px", color: "#2D5A3D" }}>
-                      {i + 1}. {st.title}
-                    </div>
-                    <div style={{ fontSize: "15.5px", lineHeight: 1.55, color: "#2B3029" }}>{st.text}</div>
+                    Key Geographic Impact: {item.takeaway}
                   </div>
-                ))}
-              </div>
+                )}
 
-              {item.takeaway && (
                 <div
                   style={{
-                    fontFamily: "'Georgia', serif",
-                    fontStyle: "italic",
-                    fontSize: "19px",
-                    padding: "16px 20px",
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "12px",
+                    background: "#FFFFFF",
+                    border: "1px solid #DCD5C7",
                     borderRadius: "14px",
-                    background: "#E8F4EC",
-                    border: "1px solid #C3DACB",
-                    marginBottom: "18px",
+                    padding: "16px 20px",
                   }}
                 >
-                  Key Takeaway: {item.takeaway}
-                </div>
-              )}
-
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "12px",
-                  background: "#FFFFFF",
-                  border: "1px solid #DCD5C7",
-                  borderRadius: "14px",
-                  padding: "16px 20px",
-                }}
-              >
-                <div>
-                  <div style={{ fontSize: "12px", fontWeight: 700, color: "#53594F", marginBottom: "4px" }}>
-                    STEP 3 · 1-MINUTE CLASS DISCUSSION
+                  <div>
+                    <div style={{ fontSize: "12px", fontWeight: 700, color: "#53594F", marginBottom: "4px" }}>
+                      STEP 3 · 1-MINUTE CLASS DISCUSSION
+                    </div>
+                    <div style={{ fontSize: "16.5px", fontWeight: 600, color: "#1B1E1A" }}>{item.discussion}</div>
                   </div>
-                  <div style={{ fontSize: "16.5px", fontWeight: 600, color: "#1B1E1A" }}>{item.discussion}</div>
+                  <a
+                    href={item.exploreHref}
+                    style={{
+                      fontSize: "13.5px",
+                      fontWeight: 700,
+                      color: "#2D5A3D",
+                      textDecoration: "none",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    Read full study guide →
+                  </a>
                 </div>
-                <a
-                  href={item.exploreHref}
-                  style={{
-                    fontSize: "13.5px",
-                    fontWeight: 700,
-                    color: "#2D5A3D",
-                    textDecoration: "none",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  Read full article →
-                </a>
               </div>
+            )}
+          </section>
+        </main>
+      </div>
+
+      {/* Printable 1-Page Student Warm-Up & Exit Ticket Sheet (No Spoilers!) */}
+      <article className="cbr-print-sheet" aria-hidden="true">
+        <div className="cbr-print-header">
+          <div>
+            <div style={{ fontSize: "11px", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+              GEONAUTS GUIDE · 5-MINUTE GEOGRAPHY BELL-RINGER
             </div>
+            <div style={{ fontSize: "18px", fontWeight: 700, marginTop: "3px" }}>
+              {item.topicLabel} — {item.location}
+            </div>
+          </div>
+          <div style={{ fontSize: "11px", textAlign: "right" }}>
+            {(item.standards || []).join(" · ")}
+            <br />
+            geonautsguide.com/?view=classroom
+          </div>
+        </div>
+
+        <div className="cbr-print-lines">
+          <div className="cbr-print-line">Student Name:</div>
+          <div className="cbr-print-line">Date:</div>
+          <div className="cbr-print-line">Period / Class:</div>
+        </div>
+
+        <div className="cbr-print-box">
+          <div style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", marginBottom: "6px", fontFamily: "sans-serif" }}>
+            Part 1 · Bell-Ringer Mystery Question
+          </div>
+          <h2 style={{ fontSize: "19px", margin: "0 0 8px" }}>{item.question}</h2>
+          {item.clue && <p style={{ fontSize: "13.5px", margin: "0 0 12px", lineHeight: 1.45 }}>{item.clue}</p>}
+
+          {isFootstepMystery && item.footstepStops?.length > 0 && (
+            <ol style={{ margin: "0 0 12px", paddingLeft: "20px", fontSize: "13px", lineHeight: 1.55 }}>
+              {item.footstepStops.map((st) => (
+                <li key={st.order}>
+                  <strong>{st.place}</strong> ({st.year}) — {formatCoord(st.lat, st.lng)} · {st.role}
+                </li>
+              ))}
+            </ol>
           )}
-        </section>
-      </main>
+
+          <div style={{ display: "grid", gap: "7px", fontSize: "14px", fontFamily: "sans-serif" }}>
+            {item.options.map((opt, idx) => (
+              <div key={idx}>
+                ☐ <strong>{LETTERS[idx]}.</strong> {opt}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="cbr-print-box">
+          <div style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", marginBottom: "6px", fontFamily: "sans-serif" }}>
+            Part 2 · Geographic Evidence (Why did you choose that answer?)
+          </div>
+          <div className="cbr-print-write-line" />
+          <div className="cbr-print-write-line" />
+          <div className="cbr-print-write-line" />
+        </div>
+
+        <div className="cbr-print-box">
+          <div style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", marginBottom: "6px", fontFamily: "sans-serif" }}>
+            Part 3 · Exit Ticket / Pair-Share Reflection
+          </div>
+          <p style={{ fontSize: "13.5px", margin: "0 0 10px", fontWeight: 600 }}>{item.discussion}</p>
+          <div className="cbr-print-write-line" />
+          <div className="cbr-print-write-line" />
+          <div className="cbr-print-write-line" />
+        </div>
+      </article>
     </div>
   );
 }

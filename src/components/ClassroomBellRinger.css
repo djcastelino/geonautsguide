@@ -1,0 +1,208 @@
+.cbr-shell {
+  min-height: 100vh;
+  background: #f5f2ea;
+  color: #1b1e1a;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+}
+
+.cbr-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(245, 242, 234, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #dcd5c7;
+}
+
+.cbr-header-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cbr-routine-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  background: #ffffff;
+  border: 1px solid #d9d2c4;
+  border-radius: 14px;
+}
+
+.cbr-routine-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #2d5a3d;
+  margin-right: 4px;
+}
+
+.cbr-day-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid #dcd5c7;
+  background: #faf8f3;
+  color: #2b3029;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.cbr-day-btn:hover {
+  border-color: #2d5a3d;
+}
+
+.cbr-day-btn.is-active {
+  background: #2d5a3d;
+  border-color: #2d5a3d;
+  color: #ffffff;
+}
+
+.cbr-day-btn.is-today:not(.is-active) {
+  border-color: #2d5a3d;
+  background: #e8f4ec;
+  color: #1f452d;
+}
+
+.cbr-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+}
+
+.cbr-main-grid.no-media {
+  grid-template-columns: 1fr;
+}
+
+.cbr-mystery-map-panel {
+  background: linear-gradient(155deg, #0d2219 0%, #153527 52%, #1d4432 100%);
+  color: #f4f7f2;
+  padding: 28px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 410px;
+}
+
+.cbr-stop-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cbr-stop-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cbr-stop-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #c8e64a;
+  color: #102418;
+  font-weight: 800;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cbr-standards-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cbr-std-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: #eef4ef;
+  color: #244a32;
+  border: 1px solid #c9decb;
+}
+
+.cbr-print-sheet {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .cbr-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .cbr-screen-only {
+    display: none !important;
+  }
+  .cbr-shell {
+    background: #ffffff !important;
+    min-height: auto !important;
+  }
+  .cbr-print-sheet {
+    display: block !important;
+    color: #111111;
+    font-family: 'Georgia', serif;
+    padding: 0;
+    margin: 0;
+  }
+  .cbr-print-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid #111111;
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+  .cbr-print-lines {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 12px;
+  }
+  .cbr-print-line {
+    border-bottom: 1px solid #444;
+    padding-bottom: 4px;
+  }
+  .cbr-print-box {
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .cbr-print-write-line {
+    border-bottom: 1px dashed #777;
+    height: 28px;
+  }
+}
