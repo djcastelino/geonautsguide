@@ -1,0 +1,172 @@
+.otd-page {
+  min-height: 100vh;
+  background: #f5f2ea;
+  color: #191e1a;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+}
+
+.otd-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(245, 242, 234, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #dcd5c7;
+}
+
+.otd-header-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.otd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #cfc7b7;
+  background: #ffffff;
+  color: #1b1e1a;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.otd-btn:hover {
+  border-color: #2d5a3d;
+}
+
+.otd-btn-dark {
+  background: #14271d;
+  color: #f4f7f2;
+  border-color: #14271d;
+}
+
+.otd-btn-lime {
+  background: #c8e64a;
+  color: #102418;
+  border-color: #c8e64a;
+  font-weight: 700;
+}
+
+.otd-main {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+
+.otd-hero {
+  background: linear-gradient(145deg, #0d2219 0%, #173a2b 60%, #1e4b37 100%);
+  color: #f5f7f2;
+  border-radius: 24px;
+  padding: 28px 30px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.otd-date-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.otd-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.otd-card {
+  background: #ffffff;
+  border: 1px solid #d9d2c4;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 24px rgba(27, 30, 26, 0.04);
+}
+
+.otd-card-media {
+  position: relative;
+  height: 230px;
+  background: #152b20;
+  overflow: hidden;
+}
+
+.otd-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.otd-card-tag {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(11, 24, 18, 0.86);
+  color: #c8e64a;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.otd-card-body {
+  padding: 22px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  gap: 14px;
+}
+
+.otd-card h2 {
+  font-family: 'Georgia', serif;
+  font-size: 24px;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+
+.otd-stops-inline {
+  font-size: 13px;
+  font-weight: 700;
+  color: #2d5a3d;
+  background: #eef5f0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  line-height: 1.45;
+}
+
+.otd-classroom-strip {
+  margin-top: 22px;
+  background: #ffffff;
+  border: 1px solid #d9d2c4;
+  border-radius: 20px;
+  padding: 22px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .otd-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -15,13 +15,14 @@ import CityGuess from "./components/CityGuess";
 import ClassroomBellRinger from "./components/ClassroomBellRinger";
 import FootstepsOfHistory from "./components/FootstepsOfHistory";
 import BordersOddities from "./components/BordersOddities";
+import OnThisDayGeo from "./components/OnThisDayGeo";
 import NotificationBanner from "./components/NotificationBanner";
 import { fetchWikipediaSummary, generateNarration } from "./services/api";
 import landmarksData from "./data/landmarks.json";
 import { trackUmami } from "./utils/analytics";
 import "./components/Journal.css";
 
-const routeView = () => { const value = new URLSearchParams(window.location.search).get("view"); return ["connections", "whyhere", "cityguess", "planner", "grid", "about", "throughtime", "journey", "worldquiz", "classroom", "footsteps", "borders"].includes(value) ? value : "home"; };
+const routeView = () => { const value = new URLSearchParams(window.location.search).get("view"); return ["connections", "whyhere", "cityguess", "planner", "grid", "about", "throughtime", "journey", "worldquiz", "classroom", "footsteps", "borders", "today"].includes(value) ? value : "home"; };
 
 function App() {
   const [view, setView] = useState(routeView);
@@ -103,8 +104,11 @@ function App() {
   };
   if (view === "footsteps") return <FootstepsOfHistory key={footstepsFigure || "today"} initialFigureSlug={footstepsFigure} onHome={() => onNavigate("home")} />;
   if (view === "borders") return <BordersOddities key={borderSlug || "today"} initialSlug={borderSlug} onHome={() => onNavigate("home")} onClassroom={() => onNavigate("classroom")} />;
+  if (view === "today") return <OnThisDayGeo onHome={() => onNavigate("home")} onFootsteps={(slug = "") => onNavigate("footsteps", slug)} onBorders={(slug = "") => onNavigate("borders", slug)}
+            onToday={() => onNavigate("today")} onClassroom={() => onNavigate("classroom")} onLandmarkSelect={onLandmarkSelect} onWhyHere={(city = "") => onNavigate("whyhere", city)} />;
   if (view === "classroom") return <ClassroomBellRinger onHome={() => onNavigate("home")} onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
-            onBorders={(slug = "") => onNavigate("borders", slug)} />;
+            onBorders={(slug = "") => onNavigate("borders", slug)}
+            onToday={() => onNavigate("today")} />;
   if (view === "worldquiz") return <WorldQuiz onHome={() => onNavigate("home")} />;
   if (view === "journey") return <FollowJourney onHome={() => onNavigate("home")} />;
   if (view === "throughtime") return <PlaceThroughTime key={whyCity} initialCity={whyCity} onHome={() => onNavigate("home")} onWhyHere={(city) => onNavigate("whyhere", city)} />;
@@ -140,6 +144,7 @@ function App() {
             onJourney={() => onNavigate("journey")}
             onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
             onBorders={(slug = "") => onNavigate("borders", slug)}
+            onToday={() => onNavigate("today")}
             onAbout={() => onNavigate("about")}
             onPlan={() => onNavigate("planner")}
             onChallenge={() => onNavigate("cityguess")}

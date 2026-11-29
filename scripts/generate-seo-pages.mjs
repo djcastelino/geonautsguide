@@ -444,6 +444,7 @@ function main() {
     { loc: `${SITE}/explore/classroom/`, priority: "0.95", changefreq: "weekly" },
     { loc: `${SITE}/explore/footsteps/`, priority: "0.95", changefreq: "daily" },
     { loc: `${SITE}/explore/borders/`, priority: "0.95", changefreq: "weekly" },
+    { loc: `${SITE}/explore/today/`, priority: "0.95", changefreq: "daily" },
   ];
   const pinterestItems = [];
 
@@ -968,6 +969,31 @@ function main() {
     );
   }
 
+
+  // 5d. On This Day in Geography Hub (/explore/today/)
+  writeHtml(
+    outRoot,
+    "/explore/today/",
+    pageShell({
+      title: "On This Day in Geography — Daily 3D Trailblazer, Border Oddity & Bell-Ringer | Geonauts Guide",
+      description: "Explore a fresh daily geography dispatch for every date of the year: today's 365 Footsteps 3D trailblazer, weird border oddity, city origin story, and 5-minute teacher bell-ringer.",
+      canonicalPath: "/explore/today/",
+      image: localImgExists(bLinks[0]?.b?.image) ? bLinks[0].b.image : "/icon-512.png",
+      jsonLd: { "@context": "https://schema.org", "@type": "WebPage", name: "On This Day in Geography", url: `${SITE}/explore/today/` },
+      eyebrow: "Daily Geography Dispatch · 365 Calendar Days",
+      h1: "On This Day in Geography",
+      lead: "A fresh daily briefing pairing today's historical explorer on a 3D Earth, a real-world border oddity, a city origin essay, and a 5-minute zero-login classroom warm-up.",
+      bodyHtml: `<article class="article-card"><h2>What Is Inside Today’s Dispatch?</h2><ol class="steps"><li><strong>Today’s 365 Footsteps Trailblazer</strong><span>One real historical explorer, scientist, or cartographer pinned across 4 geographic coordinates on a spinning 3D Earth.</span></li><li><strong>Today’s Border &amp; Map Oddity</strong><span>One enclave, time-zone quirk, split town, or unclaimed territory—with traveler tips and political geography takeaways.</span></li><li><strong>Today’s 5-Minute Classroom Bell-Ringer</strong><span>Ready to project on any Smartboard with built-in timer, voting, and printable exit ticket.</span></li></ol></article>`,
+      ctaHref: "/?view=today",
+      ctaLabel: "Open Today’s Interactive Dispatch",
+      relatedLinks: [
+        { href: "/explore/footsteps/", title: "365 Footsteps of History (3D Globe)", meta: "Jan 1 – Dec 31 Calendar" },
+        { href: "/explore/borders/", title: "40 Borders & Geographic Oddities", meta: "Enclaves, Time Zones & Tri-Points" },
+        { href: "/explore/classroom/", title: "5-Minute Classroom Bell-Ringer", meta: "700+ Prompts · Printable Exit Tickets" },
+      ],
+    })
+  );
+
   // 6. Classroom Bell-Ringer SEO Landing Page (/explore/classroom/)
   writeHtml(
     outRoot,
@@ -1112,10 +1138,93 @@ ${pinterestItems
   </channel>
 </rss>
 `;
-  fs.writeFileSync(path.join(outRoot, "pinterest-feed.xml"), rssXml, "utf8");
-  fs.writeFileSync(path.join(PUBLIC_DIR, "pinterest-feed.xml"), rssXml, "utf8");
+  const buildRss = (title, desc, items) => `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>${escXml(title)}</title>
+    <link>${SITE}/explore/</link>
+    <description>${escXml(desc)}</description>
+    <language>en-us</language>
+    <lastBuildDate>${pubDate}</lastBuildDate>
+${items
+  .slice(0, 180)
+  .map(
+    (item, idx) => `    <item>
+      <title>${escXml(item.title)}</title>
+      <link>${escXml(item.link)}</link>
+      <guid isPermaLink="true">${escXml(item.link)}</guid>
+      <description>${escXml(item.description)}</description>
+      <pubDate>${new Date(Date.now() - idx * 3600 * 1000).toUTCString()}</pubDate>
+      <enclosure url="${escXml(item.image)}" type="${item.image.endsWith('.webp') ? 'image/webp' : 'image/jpeg'}" />
+      <media:content url="${escXml(item.image)}" medium="image" />
+    </item>`
+  )
+  .join("\n")}
+  </channel>
+</rss>`;
 
-  console.log(`SEO_GENERATED: ${sitemapUrls.length} URLs in sitemap.xml | ${pinterestItems.length} photo items in pinterest-feed.xml -> ${outRoot}`);
+  const writeFeed = (fname, title, desc, items) => {
+    const xml = buildRss(title, desc, items);
+    fs.writeFileSync(path.join(outRoot, fname), xml, "utf8");
+    fs.writeFileSync(path.join(PUBLIC_DIR, fname), xml, "utf8");
+  };
+
+  writeFeed(
+    "pinterest-feed.xml",
+    "Geonauts Guide — World Geography, 365 Footsteps & Weird Borders",
+    "Illustrated world geography stories, 365 historical footsteps, border oddities, and 5-minute classroom bell-ringers.",
+    pinterestItems
+  );
+
+  const borderPins = bLinks
+    .filter((x) => localImgExists(x.b.image))
+    .map((x) => ({
+      title: `${x.b.title} — ${x.b.weirdFact}`,
+      link: `${SITE}${x.href}`,
+      description: `${x.b.hook} Explore this real border oddity on an interactive 3D Earth at GeonautsGuide.com.`,
+      image: `${SITE}${x.b.image}`,
+    }));
+  writeFeed(
+    "pinterest-borders.xml",
+    "Geonauts Guide — Weird Borders & Geographic Oddities",
+    "40 real enclaves, time-zone quirks, split towns, and unclaimed lands mapped on a 3D Earth.",
+    borderPins
+  );
+
+  const footstepPins = fsLinks
+    .filter((x) => localImgExists(x.f.image))
+    .filter((_, i) => i % 2 === 0)
+    .slice(0, 180)
+    .map((x) => ({
+      title: `${x.f.name} (${x.f.dateLabel}) — 365 Footsteps of History`,
+      link: `${SITE}${x.href}`,
+      description: `${x.f.hook} Trace ${x.f.name}'s 4 real-world stops across a spinning 3D Earth at GeonautsGuide.com.`,
+      image: `${SITE}${x.f.image}`,
+    }));
+  writeFeed(
+    "pinterest-footsteps.xml",
+    "Geonauts Guide — 365 Footsteps of History (Explorers & Mapmakers)",
+    "Historical explorers, cartographers, scientists, and world-shapers mapped across a 3D Earth.",
+    footstepPins
+  );
+
+  const cityPins = pinterestItems.filter((it) => it.link.includes("/why-here/") || it.link.includes("/through-time/"));
+  writeFeed(
+    "pinterest-cities.xml",
+    "Geonauts Guide — Why Cities Exist & Cities Through Time",
+    "Illustrated geography guides explaining why iconic world cities were built where they are and how they transformed.",
+    cityPins
+  );
+
+  const atlasPins = pinterestItems.filter((it) => it.link.includes("/landmarks/") || it.link.includes("/connections/"));
+  writeFeed(
+    "pinterest-atlas.xml",
+    "Geonauts Guide — World Landmarks & Hidden Planet Connections",
+    "Curated world landmarks, hidden planetary systems, and classroom geography stories.",
+    atlasPins
+  );
+
+  console.log(`SEO_GENERATED: ${sitemapUrls.length} URLs in sitemap.xml | main=${Math.min(180, pinterestItems.length)} borders=${borderPins.length} footsteps=${footstepPins.length} cities=${cityPins.length} atlas=${atlasPins.length} -> ${outRoot}`);
 }
 
 main();

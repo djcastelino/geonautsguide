@@ -19,6 +19,7 @@ export function JournalHeader({ current, onNavigate }) {
           ["grid", "Discover"],
           ["footsteps", "365 Footsteps"],
           ["borders", "Borders & Oddities"],
+          ["today", "Today in Geography"],
           ["whyhere", "Why Here?"],
           ["throughtime", "Through time"],
           ["planner", "Travel planner"],
@@ -48,7 +49,7 @@ export function JournalFooter() {
       <span>
         <Compass size={20} strokeWidth={1.2} /> GEONAUTS GUIDE
       </span>
-      <p>A little more wonder, wherever you go. <span className="journal-footer-links"><a href="/explore/">World Atlas</a><a href="/explore/footsteps/">365 Footsteps</a><a href="/explore/borders/">Borders & Oddities</a><a href="/explore/classroom/">For Teachers</a><a href="?view=about">About & credits</a><a href="mailto:geonautsguide@gmail.com?subject=GeonautsGuide%20feedback">Feedback</a><a href="/privacy-policy.html">Privacy policy</a></span></p>
+      <p>A little more wonder, wherever you go. <span className="journal-footer-links"><a href="/explore/">World Atlas</a><a href="/explore/footsteps/">365 Footsteps</a><a href="/explore/borders/">Borders & Oddities</a><a href="/explore/today/">On This Day</a><a href="/explore/classroom/">For Teachers</a><a href="?view=about">About & credits</a><a href="mailto:geonautsguide@gmail.com?subject=GeonautsGuide%20feedback">Feedback</a><a href="/privacy-policy.html">Privacy policy</a></span></p>
       <small>© {new Date().getFullYear()} GEONAUTS GUIDE</small>
     </footer>
   );
