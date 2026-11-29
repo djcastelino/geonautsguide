@@ -419,7 +419,8 @@ function pageShell({
     <span>© ${new Date().getFullYear()} Geonauts Guide · Interactive World Geography</span>
     <span>
       <a href="/explore/">Full Atlas</a> ·
-      <a href="/explore/classroom/">For Teachers</a> ·
+      <a href="/explore/teachers/">Teacher &amp; School Kit</a> ·
+      <a href="/explore/classroom/">Bell-Ringer</a> ·
       <a href="/?view=cityguess">Daily City Guess</a> ·
       <a href="/privacy-policy.html">Privacy</a>
     </span>
@@ -442,6 +443,7 @@ function main() {
     { loc: `${SITE}/`, priority: "1.0", changefreq: "daily" },
     { loc: `${SITE}/explore/`, priority: "0.95", changefreq: "weekly" },
     { loc: `${SITE}/explore/classroom/`, priority: "0.95", changefreq: "weekly" },
+    { loc: `${SITE}/explore/teachers/`, priority: "0.95", changefreq: "weekly" },
     { loc: `${SITE}/explore/footsteps/`, priority: "0.95", changefreq: "daily" },
     { loc: `${SITE}/explore/borders/`, priority: "0.95", changefreq: "weekly" },
     { loc: `${SITE}/explore/today/`, priority: "0.95", changefreq: "daily" },
@@ -1036,6 +1038,90 @@ function main() {
     })
   );
 
+  // 6b. Teacher & School Partnership Kit SEO Landing Page (/explore/teachers/)
+  writeHtml(
+    outRoot,
+    "/explore/teachers/",
+    pageShell({
+      title: "Geography Teacher & School Partnership Kit — Free C3 & APHG Curriculum Tools",
+      description:
+        "Free, zero-login geography teaching kit for grades 6–12 & AP Human Geography: 700+ 5-minute bell-ringers, 365 3D Earth trails, C3 & APHG standards matrix, printable principal brief, and zero-PII FERPA/COPPA privacy.",
+      canonicalPath: "/explore/teachers/",
+      image: "/icon-512.png",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "LearningResource",
+            name: "Geonauts Guide Teacher & School Partnership Kit",
+            description: "Free zero-login geography curriculum kit with 700+ 5-minute bell-ringers, 365 3D Earth historical trails, and 40 border oddities aligned to C3 Social Studies and AP Human Geography.",
+            educationalLevel: "Middle School, High School, AP Human Geography",
+            isAccessibleForFree: true,
+            url: `${SITE}/explore/teachers/`,
+            provider: { "@type": "Organization", name: "Geonauts Guide", url: SITE },
+          },
+          {
+            "@type": "FAQPage",
+            mainEntity: [
+              {
+                "@type": "Question",
+                name: "Does Geonauts Guide require student logins or collect student data?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "No. Geonauts Guide requires zero student accounts, collects zero personally identifiable information (PII), and works immediately on school Chromebooks, SmartBoards, iPads, and Android tablets.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Which geography standards does Geonauts Guide align to?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Modules map directly to the C3 Framework for Social Studies (D2.Geo.1 through D2.Geo.7), AP Human Geography CED Units 1, 3, 4, and 6, and NCGE National Geography Standards for grades 6–12.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "How can a school or district partner with Geonauts Guide?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Teachers, department chairs, and district curriculum directors can print the 1-page Principal Adoption Brief or email geonautsguide@gmail.com to request a free school pilot, teacher walkthrough, or custom regional geography prompts.",
+                },
+              },
+            ],
+          },
+        ],
+      },
+      eyebrow: "For Geography Teachers, Department Chairs & Districts · Free & Zero Login",
+      h1: "Geography Teacher & School Partnership Kit",
+      lead: "Everything you need to adopt Geonauts Guide in your middle school, high school, or AP Human Geography classrooms—Mon–Fri 5-minute bell-ringer routine, C3 & APHG standards matrix, FERPA/COPPA zero-PII checklist, and a 1-page printable principal brief.",
+      bodyHtml: `
+        <article class="article-card">
+          <h2>The Mon–Fri 5-Minute Classroom Routine</h2>
+          <ol class="steps">
+            <li><strong>Monday · Why Cities Exist (C3 D2.Geo.4 · APHG Unit 6)</strong><span>Students evaluate site and situation factors for 100 real world cities before revealing the geographic logic.</span></li>
+            <li><strong>Tuesday · 365 Footsteps 3D Mystery (C3 D2.Geo.2 · APHG Unit 3)</strong><span>Follow 4 historical stops on a spinning 3D Earth to identify the explorer, scientist, or cartographer.</span></li>
+            <li><strong>Wednesday · Borders &amp; Oddities (C3 D2.Geo.5 · APHG Unit 4)</strong><span>Analyze real enclaves, exclaves, and time-zone quirks like Baarle-Nassau and Point Roberts on a 3D globe.</span></li>
+            <li><strong>Thursday · How Cities Work (C3 D2.Geo.6 · APHG Unit 6)</strong><span>Compare urban climate adaptations, transit systems, and human-environment design across continents.</span></li>
+            <li><strong>Friday · Full Mix &amp; Printable Exit Ticket (C3 D2.Geo.1–7)</strong><span>Run a fast class vote across 700+ mysteries and print a 1-page spoiler-free student evidence worksheet.</span></li>
+          </ol>
+          <div class="takeaway">Zero student accounts, zero PII, zero ads, and zero paywalls—ready for Chromebooks, SmartBoards, iPads, and the Google Play Android app on Day 1.</div>
+        </article>
+        <article class="article-card">
+          <h2>School &amp; District Partnership Benefits (100% Free)</h2>
+          <p>Partner schools and districts receive custom regional or state geography spotlights, a free 15-minute live teacher walkthrough, and priority curriculum topic requests. Open the interactive kit below to print the 1-page Principal Adoption Brief or generate a ready-to-send outreach email.</p>
+        </article>
+      `,
+      ctaHref: "/?view=teachers",
+      ctaLabel: "Open Interactive Teacher & School Kit",
+      relatedLinks: [
+        { href: "/explore/classroom/", title: "5-Minute Classroom Bell-Ringer", meta: "700+ Prompts · Built-in Timer" },
+        { href: "/explore/footsteps/", title: "365 Footsteps of History (3D Globe)", meta: "C3 D2.Geo.2 · APHG Unit 3" },
+        { href: "/explore/borders/", title: "40 Borders & Geographic Oddities", meta: "C3 D2.Geo.5 · APHG Unit 4" },
+        { href: "/explore/today/", title: "On This Day in Geography", meta: "Daily Classroom Dispatch" },
+      ],
+    })
+  );
+
   // 7. Atlas Directory Hub (/explore/)
   const hubBody = `
     <article class="article-card">
@@ -1224,7 +1310,34 @@ ${items
     atlasPins
   );
 
-  console.log(`SEO_GENERATED: ${sitemapUrls.length} URLs in sitemap.xml | main=${Math.min(180, pinterestItems.length)} borders=${borderPins.length} footsteps=${footstepPins.length} cities=${cityPins.length} atlas=${atlasPins.length} -> ${outRoot}`);
+  const teacherPins = [
+    ...bLinks
+      .filter((x) => localImgExists(x.b.image))
+      .slice(0, 20)
+      .map((x) => ({
+        title: `5-Minute APHG & Geography Bell-Ringer: ${x.b.title} (${x.b.weirdFact})`,
+        link: `${SITE}${x.href}`,
+        description: `Free zero-login middle & high school geography warm-up (C3 D2.Geo.5 · APHG Unit 4): ${x.b.hook} Project in class or print a 1-page exit ticket at GeonautsGuide.com/explore/teachers/.`,
+        image: `${SITE}${x.b.image}`,
+      })),
+    ...whLinks
+      .filter((x) => localImgExists(resolveConnectionImg(x.item.id)))
+      .slice(0, 20)
+      .map((x) => ({
+        title: `Free Geography Lesson Starter: Why Was ${x.item.name} Built Here?`,
+        link: `${SITE}${x.href}`,
+        description: `Zero-prep 5-minute classroom bell-ringer (C3 D2.Geo.4 · APHG Unit 6) exploring the site, situation, and trade geography of ${x.item.name}, ${x.item.country}. Free for teachers at GeonautsGuide.com.`,
+        image: `${SITE}${resolveConnectionImg(x.item.id)}`,
+      })),
+  ];
+  writeFeed(
+    "pinterest-teachers.xml",
+    "Geonauts Guide — Free Geography Bell-Ringers & APHG Classroom Activities",
+    "Ready-to-project 5-minute geography warm-ups, C3 & AP Human Geography prompts, 3D Earth trails, and printable exit tickets for middle & high school teachers.",
+    teacherPins
+  );
+
+  console.log(`SEO_GENERATED: ${sitemapUrls.length} URLs in sitemap.xml | main=${Math.min(180, pinterestItems.length)} borders=${borderPins.length} footsteps=${footstepPins.length} cities=${cityPins.length} atlas=${atlasPins.length} teachers=${teacherPins.length} -> ${outRoot}`);
 }
 
 main();

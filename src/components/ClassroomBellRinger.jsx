@@ -211,7 +211,7 @@ function buildDeck() {
   return deck;
 }
 
-export default function ClassroomBellRinger({ onHome, onFootsteps }) {
+export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers }) {
   const allDeck = useMemo(() => buildDeck(), []);
   const params = new URLSearchParams(window.location.search);
   const todayWeekday = new Date().getDay();
@@ -373,6 +373,28 @@ export default function ClassroomBellRinger({ onHome, onFootsteps }) {
                 <Compass size={20} color="#2D5A3D" />
                 <span>5-Minute Classroom Bell-Ringer</span>
               </div>
+              {onTeachers && (
+                <button
+                  type="button"
+                  onClick={onTeachers}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    padding: "6px 12px",
+                    borderRadius: "8px",
+                    border: "1px solid #2D5A3D",
+                    background: "transparent",
+                    color: "#2D5A3D",
+                    fontWeight: 600,
+                    fontSize: "13px",
+                    cursor: "pointer",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Standards &amp; School Kit
+                </button>
+              )}
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>

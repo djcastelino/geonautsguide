@@ -1,0 +1,764 @@
+.tpk-shell {
+  min-height: 100vh;
+  background: #f5f2ea;
+  color: #1b1e1a;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+}
+
+/* Top Bar — Strict 3-Zone Single-Line Contract */
+.tpk-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(245, 242, 234, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #d9d2c4;
+}
+
+.tpk-topbar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.tpk-brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: #1b1e1a;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 6px 0;
+}
+
+.tpk-brand-btn:hover {
+  color: #1d4d35;
+}
+
+.tpk-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.tpk-nav a {
+  color: #4a5048;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.tpk-nav a:hover {
+  color: #1b1e1a;
+  border-bottom-color: #1d4d35;
+}
+
+.tpk-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #1d4d35;
+  color: #f9faf7;
+  border: 1px solid #1d4d35;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-decoration: none;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.tpk-primary-btn:hover {
+  background: #153a28;
+}
+
+.tpk-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #ffffff;
+  color: #1b1e1a;
+  border: 1px solid #c9c0b0;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.tpk-secondary-btn:hover {
+  border-color: #1d4d35;
+  background: #faf8f3;
+}
+
+/* Main Container */
+.tpk-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 44px 24px 72px;
+}
+
+/* Hero Section */
+.tpk-hero {
+  display: grid;
+  grid-template-columns: 1.35fr 0.9fr;
+  gap: 40px;
+  align-items: stretch;
+  padding-bottom: 40px;
+  border-bottom: 1px solid #d9d2c4;
+}
+
+.tpk-kicker {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2d5a3d;
+  margin: 0 0 12px;
+  letter-spacing: 0.01em;
+}
+
+.tpk-hero h1 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(2.15rem, 3.8vw, 3.3rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #141814;
+  margin: 0 0 18px;
+  text-wrap: balance;
+}
+
+.tpk-hero-lead {
+  font-size: 16px;
+  color: #3f453e;
+  max-width: 62ch;
+  margin: 0 0 26px;
+  line-height: 1.65;
+}
+
+.tpk-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.tpk-hero-card {
+  background: #ffffff;
+  border: 1px solid #d9d2c4;
+  border-radius: 16px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.tpk-hero-card-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #141814;
+  margin: 0 0 6px;
+}
+
+.tpk-hero-card-sub {
+  font-size: 14px;
+  color: #4f564e;
+  margin: 0;
+}
+
+.tpk-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.tpk-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  color: #262b25;
+}
+
+.tpk-checklist svg {
+  color: #1d4d35;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Evidence Strip — Full Width 4-Column Row */
+.tpk-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  padding: 28px 0;
+  border-bottom: 1px solid #d9d2c4;
+}
+
+.tpk-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tpk-metric-num {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: #141814;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpk-metric-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2d5a3d;
+}
+
+.tpk-metric-note {
+  font-size: 13px;
+  color: #555c54;
+}
+
+/* Sections */
+.tpk-section {
+  padding: 44px 0;
+  border-bottom: 1px solid #d9d2c4;
+}
+
+.tpk-section:last-of-type {
+  border-bottom: none;
+}
+
+.tpk-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.tpk-section-head h2 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+  line-height: 1.2;
+  color: #141814;
+  margin: 0 0 6px;
+  text-wrap: balance;
+}
+
+.tpk-section-head p {
+  font-size: 15px;
+  color: #4b524a;
+  margin: 0;
+  max-width: 64ch;
+}
+
+/* 5-Day Weekly Routine Grid */
+.tpk-routine-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.tpk-day-card {
+  background: #ffffff;
+  border: 1px solid #d9d2c4;
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.tpk-day-card:hover {
+  border-color: #1d4d35;
+  transform: translateY(-2px);
+}
+
+.tpk-day-meta {
+  font-size: 12px;
+  font-weight: 600;
+  color: #2d5a3d;
+}
+
+.tpk-day-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #141814;
+  margin: 4px 0 8px;
+  line-height: 1.3;
+}
+
+.tpk-day-card p {
+  font-size: 13.5px;
+  color: #4f564e;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.tpk-day-standards {
+  font-size: 12px;
+  color: #5c635b;
+  padding-top: 10px;
+  border-top: 1px solid #ece7dc;
+}
+
+.tpk-text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #1d4d35;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tpk-text-action:hover {
+  text-decoration: underline;
+}
+
+/* Segmented Filter Controls */
+.tpk-filter-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: #e9e4d8;
+  border-radius: 10px;
+}
+
+.tpk-filter-btn {
+  border: none;
+  background: transparent;
+  color: #464d45;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 13px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.tpk-filter-btn.active {
+  background: #ffffff;
+  color: #141814;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* Standards Table */
+.tpk-table-wrap {
+  background: #ffffff;
+  border: 1px solid #d9d2c4;
+  border-radius: 14px;
+  overflow-x: auto;
+}
+
+.tpk-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.tpk-table th {
+  padding: 14px 18px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #4a5149;
+  border-bottom: 1px solid #d9d2c4;
+  background: #faf8f3;
+  white-space: nowrap;
+}
+
+.tpk-table td {
+  padding: 16px 18px;
+  border-bottom: 1px solid #ece7dc;
+  vertical-align: top;
+  color: #262b25;
+}
+
+.tpk-table tr:last-child td {
+  border-bottom: none;
+}
+
+.tpk-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1d4d35;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpk-subcell {
+  font-size: 13px;
+  color: #555c54;
+  margin-top: 3px;
+}
+
+/* Privacy & IT Grid */
+.tpk-it-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.tpk-it-card {
+  background: #ffffff;
+  border: 1px solid #d9d2c4;
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.tpk-it-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: #141814;
+  margin: 0 0 8px;
+}
+
+.tpk-it-card p {
+  font-size: 14px;
+  color: #4b524a;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Partnership Outreach Split */
+.tpk-partner-split {
+  display: grid;
+  grid-template-columns: 0.95fr 1.25fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.tpk-partner-list {
+  display: grid;
+  gap: 16px;
+}
+
+.tpk-partner-item {
+  padding: 18px 20px;
+  background: #ffffff;
+  border: 1px solid #d9d2c4;
+  border-radius: 14px;
+}
+
+.tpk-partner-item h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #141814;
+  margin: 0 0 6px;
+}
+
+.tpk-partner-item p {
+  font-size: 14px;
+  color: #4b524a;
+  margin: 0;
+}
+
+.tpk-composer {
+  background: #ffffff;
+  border: 1px solid #d9d2c4;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.tpk-composer-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.tpk-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4a5149;
+  margin-bottom: 4px;
+}
+
+.tpk-field input,
+.tpk-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  border: 1px solid #ccc4b4;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: #1b1e1a;
+  background: #faf8f3;
+}
+
+.tpk-field input:focus,
+.tpk-field select:focus {
+  outline: 2px solid #1d4d35;
+  outline-offset: 1px;
+  background: #ffffff;
+}
+
+.tpk-email-preview {
+  background: #faf8f3;
+  border: 1px solid #e0d9cb;
+  border-radius: 10px;
+  padding: 16px;
+  font-size: 13.5px;
+  color: #252a24;
+  white-space: pre-wrap;
+  line-height: 1.55;
+  margin: 14px 0 18px;
+}
+
+.tpk-composer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Footer */
+.tpk-footer {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 24px 44px;
+  border-top: 1px solid #d9d2c4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: #555c54;
+}
+
+.tpk-footer a {
+  color: #1d4d35;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.tpk-footer a:hover {
+  text-decoration: underline;
+}
+
+/* Print-Only Principal One-Pager Header */
+.tpk-print-banner {
+  display: none;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .tpk-hero,
+  .tpk-partner-split {
+    grid-template-columns: 1fr;
+  }
+  .tpk-routine-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tpk-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tpk-it-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .tpk-nav {
+    display: none;
+  }
+  .tpk-topbar-inner {
+    padding: 10px 16px;
+  }
+  .tpk-main {
+    padding: 28px 16px 56px;
+  }
+  .tpk-routine-grid,
+  .tpk-composer-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Android / iOS TWA Safe-Area Polish */
+@supports (padding: env(safe-area-inset-top)) {
+  .tpk-topbar {
+    padding-top: env(safe-area-inset-top);
+  }
+  .tpk-shell {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* 1-Page Printable Principal & District Chair Adoption Brief */
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 0.45in;
+  }
+  .tpk-shell {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .tpk-topbar,
+  .tpk-hero-actions,
+  .tpk-filter-bar,
+  .tpk-text-action,
+  .tpk-composer,
+  .tpk-footer,
+  .tpk-no-print {
+    display: none !important;
+  }
+  .tpk-print-banner {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 2px solid #1d4d35;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+  .tpk-main {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  .tpk-hero {
+    grid-template-columns: 1.4fr 1fr;
+    gap: 18px;
+    padding-bottom: 14px;
+  }
+  .tpk-hero h1 {
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+  .tpk-hero-lead {
+    font-size: 11.5px;
+    margin-bottom: 0;
+  }
+  .tpk-hero-card {
+    padding: 12px 14px;
+    border-radius: 8px;
+    gap: 8px;
+  }
+  .tpk-hero-card-title {
+    font-size: 13px;
+  }
+  .tpk-checklist {
+    gap: 5px;
+  }
+  .tpk-checklist li {
+    font-size: 10.5px;
+  }
+  .tpk-metrics {
+    padding: 12px 0;
+    gap: 12px;
+  }
+  .tpk-metric-num {
+    font-size: 20px;
+  }
+  .tpk-metric-label,
+  .tpk-metric-note {
+    font-size: 10px;
+  }
+  .tpk-section {
+    padding: 12px 0;
+    break-inside: avoid;
+  }
+  .tpk-section-head {
+    margin-bottom: 10px;
+  }
+  .tpk-section-head h2 {
+    font-size: 15px;
+  }
+  .tpk-section-head p {
+    font-size: 11px;
+  }
+  .tpk-routine-grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .tpk-day-card {
+    padding: 8px 10px;
+    gap: 4px;
+    border-radius: 6px;
+  }
+  .tpk-day-card h3 {
+    font-size: 11px;
+  }
+  .tpk-day-card p,
+  .tpk-day-standards {
+    font-size: 9.5px;
+  }
+  .tpk-table th,
+  .tpk-table td {
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+  .tpk-it-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .tpk-it-card {
+    padding: 10px 12px;
+    border-radius: 6px;
+  }
+  .tpk-it-card h3 {
+    font-size: 11.5px;
+  }
+  .tpk-it-card p {
+    font-size: 10px;
+  }
+  .tpk-partner-split {
+    grid-template-columns: 1fr;
+  }
+  .tpk-partner-list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .tpk-partner-item {
+    padding: 10px 12px;
+    border-radius: 6px;
+  }
+  .tpk-partner-item h3 {
+    font-size: 11px;
+  }
+  .tpk-partner-item p {
+    font-size: 10px;
+  }
+}

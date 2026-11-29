@@ -12,6 +12,7 @@ const FootstepsOfHistory = lazy(() => import("./components/FootstepsOfHistory"))
 const BordersOddities = lazy(() => import("./components/BordersOddities"));
 const OnThisDayGeo = lazy(() => import("./components/OnThisDayGeo"));
 const ClassroomBellRinger = lazy(() => import("./components/ClassroomBellRinger"));
+const TeacherPartnerKit = lazy(() => import("./components/TeacherPartnerKit"));
 const PlaceThroughTime = lazy(() => import("./components/PlaceThroughTime"));
 const WorldQuiz = lazy(() => import("./components/WorldQuiz"));
 const FollowJourney = lazy(() => import("./components/FollowJourney"));
@@ -39,6 +40,7 @@ const routeView = () => {
     "footsteps",
     "borders",
     "today",
+    "teachers",
   ].includes(value)
     ? value
     : "home";
@@ -212,12 +214,27 @@ function App() {
         />
       </Suspense>
     );
+  if (view === "teachers")
+    return (
+      <Suspense fallback={<ViewFallback />}>
+        <TeacherPartnerKit
+          onHome={() => onNavigate("home")}
+          onClassroom={() => onNavigate("classroom")}
+          onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
+          onBorders={(slug = "") => onNavigate("borders", slug)}
+          onToday={() => onNavigate("today")}
+          onWhyHere={(city = "") => onNavigate("whyhere", city)}
+        />
+      </Suspense>
+    );
+
   if (view === "classroom")
     return (
       <Suspense fallback={<ViewFallback />}>
         <ClassroomBellRinger
           onHome={() => onNavigate("home")}
           onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
+          onTeachers={() => onNavigate("teachers")}
         />
       </Suspense>
     );
