@@ -130,6 +130,12 @@ export default function BordersOddities({ initialSlug = "", onHome, onClassroom 
           .ringPropagationSpeed(2.4)
           .ringRepeatPeriod(1100);
 
+        try {
+          const maxDpr = window.innerWidth < 768 ? 1.5 : 2;
+          g.renderer()?.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+        } catch {
+          // ignore
+        }
         const controls = g.controls();
         controls.enableDamping = true;
         controls.dampingFactor = 0.08;

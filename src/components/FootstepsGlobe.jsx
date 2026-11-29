@@ -152,6 +152,12 @@ export default function FootstepsGlobe({
             return btn;
           });
 
+        try {
+          const maxDpr = window.innerWidth < 768 ? 1.5 : 2;
+          g.renderer()?.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+        } catch {
+          // ignore
+        }
         const controls = g.controls();
         if (controls) {
           controls.enableDamping = true;

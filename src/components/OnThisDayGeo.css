@@ -170,3 +170,13 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Google Play TWA / Mobile Safe-Area Polish */
+@supports (padding: env(safe-area-inset-top)) {
+  .fsh-header, .bo-topbar, .otd-header, .cbr-header {
+    padding-top: env(safe-area-inset-top);
+  }
+  .fsh-page, .bo-page, .otd-page, .cbr-shell {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

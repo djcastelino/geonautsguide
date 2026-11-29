@@ -1,8 +1,7 @@
 import GeonautsFieldLab from "./GeonautsFieldLab";
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, Compass, Globe2, Headphones, Map, Search } from 'lucide-react';
 import LandmarkImage from './LandmarkImage';
-import footstepsData from '../data/footsteps365.json';
 import './ExpeditionHome.css';
 
 const startingPlaces = ['machu-picchu', 'petra', 'taj-mahal', 'dolomites', 'colosseum', 'trolltunga'];
@@ -12,7 +11,16 @@ const collections = ['All discoveries', 'Ancient worlds', 'Wild places', 'Human 
 export default function ExpeditionHome({ landmarks, featured, onExplore, onPlan, onChallenge,
   onClassroom, onLandmarkSelect, isLoading, onConnections, onWhyHere, onThroughTime, onJourney, onFootsteps, onBorders, onToday, onWorldQuiz, onAbout }) {
   const todayDoy = Math.max(1, Math.min(365, Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000)));
-  const todayFigure = footstepsData.find(f => f.dayOfYear === todayDoy) || footstepsData[0];
+  const [todayFigure, setTodayFigure] = useState(null);
+  useEffect(() => {
+    let active = true;
+    import('../data/footsteps365.json').then(mod => {
+      if (!active) return;
+      const list = mod.default || [];
+      setTodayFigure(list.find(f => f.dayOfYear === todayDoy) || list[0] || null);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [todayDoy]);
   const [collection, setCollection] = useState('All discoveries');
   const [query, setQuery] = useState('');
   const countries = new Set(landmarks.map(place => place.country)).size;

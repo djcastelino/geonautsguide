@@ -7,26 +7,54 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      workbox: { maximumFileSizeToCacheInBytes: 5 * 1024 * 1024 },
+      workbox: {
+        maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
+        globPatterns: ['index.html', 'assets/index-*.{js,css}', 'assets/react-vendor-*.js', 'icon-*.png'],
+        cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
+        navigateFallbackDenylist: [/^\/explore\//, /^\/api\//, /^\/\.well-known\//, /\.xml$/],
+        runtimeCaching: [
+          {
+            urlPattern: /\/images\/(footsteps|borders|home|connections|through-time)\/.*\.(webp|jpg|jpeg|png)$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'geonauts-images-v1',
+              expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 30 }
+            }
+          },
+          {
+            urlPattern: /\/textures\/.*\.(jpg|png)$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'geonauts-textures-v1',
+              expiration: { maxEntries: 6, maxAgeSeconds: 60 * 60 * 24 * 90 }
+            }
+          }
+        ]
+      },
       registerType: 'autoUpdate',
       includeAssets: ['icon-192.png', 'icon-512.png'],
       manifest: {
-        name: 'PathFinder - Walk Through History',
-        short_name: 'PathFinder',
-        description: 'Explore sacred routes and historic locations through immersive virtual experiences',
-        theme_color: '#000000',
-        background_color: '#ffffff',
+        name: 'Geonauts Guide — World Atlas & 3D Explorer',
+        short_name: 'Geonauts Guide',
+        description: 'Explore 365 Footsteps of History, 40 weird borders, 3D Earth trails, audio stories, and 700+ geography mysteries.',
+        theme_color: '#0b1612',
+        background_color: '#0b1612',
         display: 'standalone',
+        orientation: 'any',
         icons: [
           {
             src: 'icon-192.png',
             sizes: '192x192',
-            type: 'image/png'
+            type: 'image/png',
+            purpose: 'any maskable'
           },
           {
             src: 'icon-512.png',
             sizes: '512x512',
-            type: 'image/png'
+            type: 'image/png',
+            purpose: 'any maskable'
           }
         ]
       }
@@ -37,6 +65,13 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     assetsDir: 'assets',
-    copyPublicDir: true
+    copyPublicDir: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom']
+        }
+      }
+    }
   }
 })
