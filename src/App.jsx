@@ -12,6 +12,7 @@ const FootstepsOfHistory = lazy(() => import("./components/FootstepsOfHistory"))
 const BordersOddities = lazy(() => import("./components/BordersOddities"));
 const OnThisDayGeo = lazy(() => import("./components/OnThisDayGeo"));
 const ClassroomBellRinger = lazy(() => import("./components/ClassroomBellRinger"));
+const HometownEarthTwins = lazy(() => import("./components/HometownEarthTwins"));
 const TeacherPartnerKit = lazy(() => import("./components/TeacherPartnerKit"));
 const PlaceThroughTime = lazy(() => import("./components/PlaceThroughTime"));
 const WorldQuiz = lazy(() => import("./components/WorldQuiz"));
@@ -41,6 +42,7 @@ const routeView = () => {
     "borders",
     "today",
     "teachers",
+    "twins",
   ].includes(value)
     ? value
     : "home";
@@ -96,7 +98,7 @@ function App() {
     const url = new URL(window.location.href);
     if (next === "home") url.searchParams.delete("view");
     else url.searchParams.set("view", next);
-    if (["whyhere", "throughtime"].includes(next) && city)
+    if (["whyhere", "throughtime", "twins"].includes(next) && city)
       url.searchParams.set("city", city);
     else url.searchParams.delete("city");
     if (next === "footsteps" && city) url.searchParams.set("figure", city);
@@ -228,6 +230,18 @@ function App() {
       </Suspense>
     );
 
+  if (view === "twins")
+    return (
+      <Suspense fallback={<ViewFallback />}>
+        <HometownEarthTwins
+          key={whyCity || "default"}
+          initialCity={whyCity}
+          onHome={() => onNavigate("home")}
+          onClassroom={() => onNavigate("classroom")}
+          onWhyHere={(city = "") => onNavigate("whyhere", city)}
+        />
+      </Suspense>
+    );
   if (view === "classroom")
     return (
       <Suspense fallback={<ViewFallback />}>
@@ -235,6 +249,7 @@ function App() {
           onHome={() => onNavigate("home")}
           onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
           onTeachers={() => onNavigate("teachers")}
+          onEarthTwins={(city = "") => onNavigate("twins", city)}
         />
       </Suspense>
     );
@@ -314,6 +329,7 @@ function App() {
             onPlan={() => onNavigate("planner")}
             onChallenge={() => onNavigate("cityguess")}
             onClassroom={() => onNavigate("classroom")}
+            onEarthTwins={(city = "") => onNavigate("twins", city)}
             onLandmarkSelect={onLandmarkSelect}
             isLoading={isLoading}
           />

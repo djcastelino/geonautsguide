@@ -24,6 +24,7 @@ export function JournalHeader({ current, onNavigate }) {
           ["throughtime", "Through time"],
           ["planner", "Travel planner"],
           ["cityguess", "Daily City Guess"],
+          ["twins", "Earth Twins"],
           ["classroom", "Classroom"],
           ["about", "About"],
         ].map(([id, title]) => (

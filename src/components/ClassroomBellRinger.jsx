@@ -18,8 +18,11 @@ import {
   Play,
   Printer,
   RotateCcw,
+  Share2,
   Shuffle,
   Users,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import whyHereData from "../data/why-here.json";
 import connectionsData from "../data/connections.json";
@@ -211,7 +214,7 @@ function buildDeck() {
   return deck;
 }
 
-export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers }) {
+export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers, onEarthTwins }) {
   const allDeck = useMemo(() => buildDeck(), []);
   const params = new URLSearchParams(window.location.search);
   const todayWeekday = new Date().getDay();
@@ -254,8 +257,34 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers })
   const [secondsLeft, setSecondsLeft] = useState(300);
   const [running, setRunning] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [sharedPrompt, setSharedPrompt] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
   const [imgOk, setImgOk] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
+
+  const playDeskBell = () => {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      [880, 1318.5].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+        gain.gain.setValueAtTime(0.14, now + idx * 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9 + idx * 0.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.04);
+        osc.stop(now + 1.1);
+      });
+    } catch {
+      // ignore audio restrictions
+    }
+  };
 
   const item = filteredDeck[index % Math.max(1, filteredDeck.length)];
 
@@ -269,6 +298,7 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers })
     if (!running) return;
     if (secondsLeft <= 0) {
       setRunning(false);
+      if (soundOn) playDeskBell();
       return;
     }
     const id = setInterval(() => {
@@ -306,15 +336,23 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers })
   };
 
   const toggleFullscreen = async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-      } else {
+    if (document.fullscreenElement) {
+      try {
         await document.exitFullscreen();
+      } catch {
+        setFocusMode(false);
       }
-    } catch {
-      // ignore if blocked
+      return;
     }
+    if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+      try {
+        await document.documentElement.requestFullscreen();
+        return;
+      } catch {
+        // Fallback for Android TWA / iOS Safari
+      }
+    }
+    setFocusMode((prev) => !prev);
   };
 
   const formatTime = (sec) => {
@@ -340,13 +378,31 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers })
     }
   };
 
+  const shareWarmup = async () => {
+    const shareUrl = `https://www.geonautsguide.com/?view=classroom&topic=${encodeURIComponent(topic)}&idx=${index % filteredDeck.length}`;
+    const text = `5-Minute Geography Bell-Ringer (${item.location}): ${item.question}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${item.topicLabel} — Geonauts Guide`, text, url: shareUrl });
+        setSharedPrompt(true);
+        setTimeout(() => setSharedPrompt(false), 2400);
+        return;
+      } catch {
+        // user canceled or unsupported
+      }
+    }
+    await copyLessonLink();
+    setSharedPrompt(true);
+    setTimeout(() => setSharedPrompt(false), 2400);
+  };
+
   if (!item) return null;
 
   const isFootstepMystery = item.topic === "footsteps";
   const showVisualPanel = isFootstepMystery || (Boolean(item.image) && imgOk);
 
   return (
-    <div className="cbr-shell">
+    <div className={`cbr-shell ${focusMode || isFullscreen ? "cbr-focus-mode" : ""}`}>
       {/* Interactive Screen / Smartboard UI */}
       <div className="cbr-screen-only">
         <header className="cbr-header">
@@ -457,7 +513,9 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers })
                   <RotateCcw size={14} />
                 </button>
                 <button
-                  onClick={() => setTimerPreset(durationSec === 300 ? 180 : 300)}
+                  onClick={() => setTimerPreset(durationSec === 300 ? 180 : durationSec === 180 ? 60 : 300)}
+                  title="Cycle timer duration (1:00 / 3:00 / 5:00)"
+                  className="cbr-touch-btn"
                   style={{
                     padding: "6px 9px",
                     borderRadius: "8px",
@@ -469,13 +527,55 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers })
                     cursor: "pointer",
                   }}
                 >
-                  {durationSec === 300 ? "3:00" : "5:00"}
+                  {durationSec === 300 ? "3:00" : durationSec === 180 ? "1:00" : "5:00"}
+                </button>
+                <button
+                  onClick={() => setSoundOn((s) => !s)}
+                  title={soundOn ? "Mute desk bell chime" : "Enable desk bell chime"}
+                  aria-label={soundOn ? "Mute desk bell chime" : "Enable desk bell chime"}
+                  className="cbr-touch-btn"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    padding: "7px 8px",
+                    borderRadius: "8px",
+                    background: "transparent",
+                    border: "1px solid #DCD5C7",
+                    color: soundOn ? "#2D5A3D" : "#7A8177",
+                    cursor: "pointer",
+                  }}
+                >
+                  {soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
                 </button>
               </div>
 
               <button
+                onClick={shareWarmup}
+                title="Share Bell-Ringer to Classroom, WhatsApp, or Messages"
+                className="cbr-touch-btn"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "9px 13px",
+                  borderRadius: "10px",
+                  border: "1px solid #2D5A3D",
+                  background: "#2D5A3D",
+                  color: "#FFFFFF",
+                  fontWeight: 600,
+                  fontSize: "13px",
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {sharedPrompt ? <Check size={15} /> : <Share2 size={15} />}
+                {sharedPrompt ? "Shared" : "Share"}
+              </button>
+
+              <button
                 onClick={() => window.print()}
                 title="Print 1-page Student Warm-Up & Exit Ticket"
+                className="cbr-touch-btn cbr-desktop-only"
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
@@ -487,6 +587,7 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers })
                   fontWeight: 600,
                   fontSize: "13px",
                   cursor: "pointer",
+                  whiteSpace: "nowrap",
                 }}
               >
                 <Printer size={15} /> Print Exit Ticket
@@ -494,7 +595,8 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers })
 
               <button
                 onClick={toggleFullscreen}
-                title="Toggle Smartboard Fullscreen"
+                title="Toggle Smartboard Projector Mode"
+                className="cbr-touch-btn"
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
@@ -506,10 +608,11 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers })
                   fontWeight: 600,
                   fontSize: "13px",
                   cursor: "pointer",
+                  whiteSpace: "nowrap",
                 }}
               >
-                {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-                {isFullscreen ? "Exit Fullscreen" : "Projector"}
+                {isFullscreen || focusMode ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+                {isFullscreen || focusMode ? "Exit" : "Projector"}
               </button>
             </div>
           </div>
@@ -533,6 +636,15 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers })
                 <strong>{day.short}</strong> · {day.label}
               </button>
             ))}
+            {onEarthTwins && (
+              <button
+                type="button"
+                onClick={() => onEarthTwins("")}
+                className="cbr-day-btn cbr-twins-pill"
+              >
+                <Globe2 size={14} /> Hometown Earth Twins
+              </button>
+            )}
           </div>
 
           {/* Topic Filter & Mystery Controls */}

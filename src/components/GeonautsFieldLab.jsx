@@ -112,7 +112,7 @@ const SPATIAL_PARADOXES = [
   }
 ];
 
-export default function GeonautsFieldLab({ onOpenConnections, onOpenThroughTime, onOpenChallenge }) {
+export default function GeonautsFieldLab({ onOpenConnections, onOpenThroughTime, onOpenChallenge, onOpenEarthTwins, onOpenClassroom }) {
   const [activeTab, setActiveTab] = useState('twins');
   const [twinIdx, setTwinIdx] = useState(0);
   const [twinChoice, setTwinChoice] = useState(null);
@@ -148,7 +148,29 @@ export default function GeonautsFieldLab({ onOpenConnections, onOpenThroughTime,
           </p>
         </div>
 
-        <div className="fieldlab-tabs" role="tablist" aria-label="Cartography Lab Instruments">
+        {(onOpenEarthTwins || onOpenClassroom) && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '16px' }}>
+              {onOpenEarthTwins && (
+                <button
+                  type="button"
+                  className="fieldlab-next-btn"
+                  onClick={() => { trackUmami('earth_twins_launch_from_home'); onOpenEarthTwins(); }}
+                >
+                  <Globe2 size={16} /> Find Your Own Hometown’s Earth Twins <ArrowUpRight size={15} />
+                </button>
+              )}
+              {onOpenClassroom && (
+                <button
+                  type="button"
+                  className="fieldlab-secondary-btn"
+                  onClick={() => { trackUmami('classroom_launch_from_home'); onOpenClassroom(); }}
+                >
+                  <Compass size={15} /> 5-Min Classroom Bell-Ringer <ArrowUpRight size={15} />
+                </button>
+              )}
+            </div>
+          )}
+          <div className="fieldlab-tabs" role="tablist" aria-label="Cartography Lab Instruments">
           <button
             role="tab"
             aria-selected={activeTab === 'twins'}
