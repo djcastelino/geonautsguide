@@ -1224,7 +1224,17 @@ ${pinterestItems
   </channel>
 </rss>
 `;
-  const buildRss = (title, desc, items) => `<?xml version="1.0" encoding="UTF-8"?>
+  const withPinterestUtm = (url, campaign) => {
+    const sep = url.includes("?") ? "&" : "?";
+    return `${url}${sep}utm_source=pinterest&utm_medium=rss&utm_campaign=${encodeURIComponent(campaign)}`;
+  };
+  const imgMime = (url) => {
+    const clean = url.split("?")[0].toLowerCase();
+    if (clean.endsWith(".webp")) return "image/webp";
+    if (clean.endsWith(".png")) return "image/png";
+    return "image/jpeg";
+  };
+  const buildRss = (title, desc, items, campaign = "feed") => `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
     <title>${escXml(title)}</title>
@@ -1237,11 +1247,11 @@ ${items
   .map(
     (item, idx) => `    <item>
       <title>${escXml(item.title)}</title>
-      <link>${escXml(item.link)}</link>
+      <link>${escXml(withPinterestUtm(item.link, campaign))}</link>
       <guid isPermaLink="true">${escXml(item.link)}</guid>
       <description>${escXml(item.description)}</description>
       <pubDate>${new Date(Date.now() - idx * 3600 * 1000).toUTCString()}</pubDate>
-      <enclosure url="${escXml(item.image)}" type="${item.image.endsWith('.webp') ? 'image/webp' : 'image/jpeg'}" />
+      <enclosure url="${escXml(item.image)}" type="${imgMime(item.image)}" />
       <media:content url="${escXml(item.image)}" medium="image" />
     </item>`
   )
@@ -1250,7 +1260,8 @@ ${items
 </rss>`;
 
   const writeFeed = (fname, title, desc, items) => {
-    const xml = buildRss(title, desc, items);
+    const campaign = fname.replace(/^pinterest-/, "").replace(/\.xml$/, "") || "feed";
+    const xml = buildRss(title, desc, items, campaign);
     fs.writeFileSync(path.join(outRoot, fname), xml, "utf8");
     fs.writeFileSync(path.join(PUBLIC_DIR, fname), xml, "utf8");
   };
