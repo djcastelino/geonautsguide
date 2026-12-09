@@ -145,3 +145,38 @@ test('daily account quotas are distinguished and provider wait times stay privat
   await assert.rejects(route({ query: 'Rome to Florence' }), error =>
     /daily account allowance/.test(error.message) && !error.message.includes('private-id') && error.retryAfter === 7385);
 });
+
+test('Two-voice Claire & Andrew dialogue generates valid multi-voice Azure SSML and falls back cleanly', async () => {
+  process.env.AZURE_SPEECH_KEY = 'test-key';
+  process.env.AZURE_SPEECH_REGION = 'eastus';
+  globalThis.fetch = async (url, options) => {
+    assert.match(url, /^https:\/\/eastus\.tts\.speech\.microsoft\.com/);
+    assert.match(options.body, /voice name="en-US-AvaNeural"/);
+    assert.match(options.body, /voice name="en-US-AndrewNeural"/);
+    assert.match(options.body, /<break time="460ms"\/>/);
+    return new Response(new Uint8Array([73, 68, 51]));
+  };
+  const audio = await generateSpeech({
+    dialogue: [
+      { speaker: 'Claire', line: 'Welcome to Day 343!' },
+      { speaker: 'Andrew', line: 'Look at Mumbai Harbour.' },
+    ],
+    rate: 1,
+  });
+  assert.equal(audio.toString(), 'ID3');
+
+  process.env.DOCTORS_LIBRARY_API_URL = 'https://fallback.example.test/doctors-api';
+  globalThis.fetch = async (url, options) => {
+    if (String(url).includes('speech.microsoft.com')) return new Response('', { status: 500 });
+    assert.equal(url, 'https://fallback.example.test/doctors-api/tts');
+    assert.equal(JSON.parse(options.body).dialogue.length, 2);
+    return new Response(new Uint8Array([73, 68, 51]));
+  };
+  const fbAudio = await generateSpeech({
+    dialogue: [
+      { speaker: 'Claire', line: 'Test fallback.' },
+      { speaker: 'Andrew', line: 'Still works.' },
+    ],
+  });
+  assert.equal(fbAudio.toString(), 'ID3');
+});

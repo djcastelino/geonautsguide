@@ -615,11 +615,21 @@ function pageShell({
       showStatus('Preparing your audio briefing…');
       trackPlay();
       var summary = buildSummary();
+      var dlgEl = document.getElementById('geo-dialogue-json');
+      var speechPayload = { text: summary, voice: 'en-US-AndrewNeural', rate: 1 };
+      if (dlgEl) {
+        try {
+          var parsedDlg = JSON.parse(dlgEl.textContent || '[]');
+          if (Array.isArray(parsedDlg) && parsedDlg.length) {
+            speechPayload = { dialogue: parsedDlg, rate: 1 };
+          }
+        } catch (e) {}
+      }
       try {
         var res = await fetch('/api/speech', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: summary, voice: 'en-US-AndrewNeural', rate: 1 })
+          body: JSON.stringify(speechPayload)
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         var blob = await res.blob();
@@ -686,10 +696,13 @@ function main() {
   const journeys = readJson("journeys.json") || [];
   const footsteps = fs.existsSync(path.join(DATA_DIR, "footsteps365.json")) ? readJson("footsteps365.json") : [];
   const borders = fs.existsSync(path.join(DATA_DIR, "bordersOddities.json")) ? readJson("bordersOddities.json") : [];
+  const witwFile = path.join(PUBLIC_DIR, "data", "where-in-world-365.json");
+  const whereInWorld = fs.existsSync(witwFile) ? JSON.parse(fs.readFileSync(witwFile, "utf8")) : [];
 
   const sitemapUrls = [
     { loc: `${SITE}/`, priority: "1.0", changefreq: "daily" },
     { loc: `${SITE}/explore/`, priority: "0.95", changefreq: "weekly" },
+    { loc: `${SITE}/explore/where-in-the-world/`, priority: "0.95", changefreq: "daily" },
     { loc: `${SITE}/explore/classroom/`, priority: "0.95", changefreq: "weekly" },
     { loc: `${SITE}/explore/teachers/`, priority: "0.95", changefreq: "weekly" },
     { loc: `${SITE}/explore/footsteps/`, priority: "0.95", changefreq: "daily" },
@@ -1220,6 +1233,138 @@ function main() {
   }
 
 
+  // 5e. Where in the World? 365 Daily Real Photo Detective (/explore/where-in-the-world/<slug>/ + hub)
+  const whSlugSet = new Set(whLinks.map((x) => x.slug));
+  const ttSlugSet = new Set(ttLinks.map((x) => x.slug));
+  const witwLinks = whereInWorld.map((w) => ({ w, href: `/explore/where-in-the-world/${w.slug}/` }));
+  witwLinks.forEach(({ w, href }, idx) => {
+    const img = localImgExists(w.image) ? w.image : "/icon-512.png";
+    const title = `Where in the World? Day ${w.dayOfYear} (${w.dateLabel}): ${w.city}, ${w.country} | Geonauts Guide`;
+    const desc = `Can you identify this real street photograph from ${w.dateLabel} (Day ${w.dayOfYear}/365)? Try progressive photo zoom, 3 visual clues, a 3D globe pin drop, and Claire & Andrew podcast.`;
+    const hintsHtml = (w.hints || []).map((h, i) => `<li><strong>Clue ${i + 1}</strong><span>${esc(h)}</span></li>`).join("");
+    const vcHtml = (w.visualClues || []).map((v, i) => `<li><strong>Visual Clue #${i + 1}</strong><span>${esc(v)}</span></li>`).join("");
+    const turnsHtml = (w.podcastDialogue || [])
+      .map((t) => `<li style="padding:6px 0;"><strong>${esc(t.speaker)}:</strong> <span>${esc(t.line)}</span></li>`)
+      .join("");
+    const safeDlgJson = JSON.stringify(w.podcastDialogue || []).replace(/</g, "\u003c");
+    const bodyHtml = `
+      <figure class="hero-fig">
+        <img src="${esc(img)}" alt="Where in the World Day ${w.dayOfYear} (${esc(w.dateLabel)}) — real travel photograph in ${esc(w.city)}, ${esc(w.country)}" loading="eager" />
+        <figcaption>Day ${w.dayOfYear} of 365 · ${esc(w.dateLabel)} · Difficulty: ${esc(w.difficulty || "medium")} · Photo: ${esc(w.credit || "Wikimedia Commons")} (${esc(w.license || "Open License")})</figcaption>
+      </figure>
+      <article class="article-card">
+        <div class="meta-line">Day ${w.dayOfYear} / 365 · ${esc(w.dateLabel)} · ${esc(w.continent)} · ${esc(w.difficulty)}</div>
+        <h2>Play Detective: Progressive Clues</h2>
+        <p>Study the real photograph above carefully before opening the answer below. Ready to drop a pin on the 3D Earth or type your city guess? Launch the interactive zoom challenge above.</p>
+        <ol class="steps">${hintsHtml}</ol>
+        <details class="quiz-box">
+          <summary>Try Guessing First! Tap to reveal the city &amp; visual answer</summary>
+          <p style="margin-top:10px;"><strong>Answer: ${esc(w.city)}, ${esc(w.country)}</strong> (${esc(w.continent)})</p>
+          <p style="margin-top:6px;"><strong>Water &amp; Setting:</strong> ${esc(w.waterFeature || "")} · <strong>Population:</strong> ${esc(w.population || "")}</p>
+          <p style="margin-top:6px;"><strong>Signature Identity:</strong> ${esc(w.famousFor || "")}</p>
+        </details>
+      </article>
+      <article class="article-card">
+        <h2>3 Visual Clues Inside This Frame</h2>
+        <ol class="steps">${vcHtml}</ol>
+        <h2>Why ${esc(w.city)} Looks Like This</h2>
+        <p>${esc(w.whyHereNote || "")}</p>
+        ${w.funFact ? `<div class="takeaway"><strong>Fun Fact:</strong> ${esc(w.funFact)}</div>` : ""}
+      </article>
+      <article class="article-card">
+        <h2>Claire &amp; Andrew · 2-Voice Visual Detective Podcast</h2>
+        <p style="color:var(--muted);font-size:14px;">Press <strong>Listen to Quick Audio</strong> above (or in the bottom bar) to hear Claire &amp; Andrew host today’s breakdown.</p>
+        <ul style="list-style:none;padding:0;margin:10px 0 0;">${turnsHtml}</ul>
+        <script type="application/json" id="geo-dialogue-json">${safeDlgJson}</script>
+        <p style="margin-top:14px;font-size:12.5px;color:var(--muted);">
+          Authentic photo by ${esc(w.credit || "Wikimedia Commons")} ·
+          ${w.licenseUrl ? `<a href="${esc(w.licenseUrl)}" target="_blank" rel="noopener noreferrer">${esc(w.license || "License")}</a>` : esc(w.license || "Open License")}
+          ${w.sourceUrl ? ` · <a href="${esc(w.sourceUrl)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons Source ↗</a>` : ""}
+        </p>
+      </article>
+    `;
+    const related = [];
+    if (w.whyHereId && whSlugSet.has(slugify(w.whyHereId))) {
+      related.push({ href: `/explore/why-here/${slugify(w.whyHereId)}/`, title: `Why Was ${w.city} Built Here?`, meta: `${w.country} · Interactive Site & Situation` });
+    }
+    if (w.throughTimeId && ttSlugSet.has(slugify(w.throughTimeId))) {
+      related.push({ href: `/explore/through-time/${slugify(w.throughTimeId)}/`, title: `${w.city} Through Time`, meta: `${w.country} · Historical Transformation` });
+    }
+    for (let step = 1; step <= 4 && related.length < 6; step++) {
+      const nextItem = witwLinks[(idx + step) % witwLinks.length];
+      related.push({ href: nextItem.href, title: `Day ${nextItem.w.dayOfYear}: ${nextItem.w.city}, ${nextItem.w.country}`, meta: `${nextItem.w.dateLabel} · ${nextItem.w.difficulty}` });
+    }
+    related.push({ href: "/explore/where-in-the-world/", title: "365 Where in the World Archive", meta: "Browse Jan 1 – Dec 31 Photos" });
+    writeHtml(
+      outRoot,
+      href,
+      pageShell({
+        title,
+        description: desc.slice(0, 158),
+        canonicalPath: href,
+        image: img,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Quiz",
+              name: `Where in the World? Day ${w.dayOfYear} (${w.dateLabel})`,
+              about: { "@type": "Place", name: `${w.city}, ${w.country}`, geo: { "@type": "GeoCoordinates", latitude: w.lat, longitude: w.lng } },
+              url: `${SITE}${href}`,
+            },
+            {
+              "@type": "ImageObject",
+              contentUrl: absImg(img),
+              creditText: w.credit || "Wikimedia Commons",
+              license: w.licenseUrl || "https://creativecommons.org/licenses/by-sa/4.0/",
+            },
+          ],
+        },
+        eyebrow: `Where in the World? · Day ${w.dayOfYear} of 365 · ${w.dateLabel}`,
+        h1: `Where in the World? ${w.dateLabel} Mystery — ${w.city}, ${w.country}`,
+        lead: `Real street photography visual detective challenge: zoom out across 3 clues, drop a pin within 175 km on the 3D Earth, and hear Claire & Andrew decode ${w.city}.`,
+        bodyHtml,
+        ctaHref: `/?view=whereintheworld&day=${w.dayOfYear}`,
+        ctaLabel: `Play Day ${w.dayOfYear} Photo & 3D Globe Challenge`,
+        relatedLinks: related.slice(0, 6),
+      })
+    );
+    sitemapUrls.push({ loc: `${SITE}${href}`, priority: "0.85", changefreq: "monthly" });
+  });
+
+  if (witwLinks.length) {
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const groupsHtml = monthNames
+      .map((mName) => {
+        const subset = witwLinks.filter((x) => (x.w.dateLabel || "").startsWith(mName));
+        if (!subset.length) return "";
+        return `<article class="article-card"><h2>${mName} Daily Photo Challenges (${subset.length})</h2><div class="related-grid">${subset
+          .map(
+            (x) =>
+              `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">Day ${x.w.dayOfYear} · ${esc(x.w.dateLabel)} · ${esc(x.w.difficulty)}</span><strong>${esc(x.w.city)}, ${esc(x.w.country)}</strong></a>`
+          )
+          .join("")}</div></article>`;
+      })
+      .join("");
+    writeHtml(
+      outRoot,
+      "/explore/where-in-the-world/",
+      pageShell({
+        title: "Where in the World? 365 Daily Real Photo Geography Game & Archive | Geonauts Guide",
+        description: "Play a fresh real-world street photograph mystery every day of the year—progressive zoom, 3 visual detective clues, 3D Earth pin drop, and 2-voice Claire & Andrew podcasts.",
+        canonicalPath: "/explore/where-in-the-world/",
+        image: witwLinks.find((x) => x.w.dayOfYear === 343)?.w.image || witwLinks[0].w.image,
+        jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Where in the World 365 Daily Photo Archive", url: `${SITE}/explore/where-in-the-world/` },
+        eyebrow: "365 Daily Real Photos · Jan 1 – Dec 31",
+        h1: "Where in the World? 365-Day Photo Archive",
+        lead: "Every single day of the year unlocks an authentic open-licensed street photograph from a different world city—test your eye with 3 zoom levels, a 3D Earth pin drop, and a two-host detective podcast.",
+        bodyHtml: groupsHtml,
+        ctaHref: "/?view=whereintheworld",
+        ctaLabel: "Play Today’s Real Photo Challenge",
+      })
+    );
+  }
+
   // 5d. On This Day in Geography Hub (/explore/today/)
   writeHtml(
     outRoot,
@@ -1237,6 +1382,7 @@ function main() {
       ctaHref: "/?view=today",
       ctaLabel: "Open Today’s Interactive Dispatch",
       relatedLinks: [
+        { href: "/explore/where-in-the-world/", title: "Where in the World? 365 Real Photos", meta: "Daily Photo + 3D Globe Challenge" },
         { href: "/explore/footsteps/", title: "365 Footsteps of History (3D Globe)", meta: "Jan 1 – Dec 31 Calendar" },
         { href: "/explore/borders/", title: "40 Borders & Geographic Oddities", meta: "Enclaves, Time Zones & Tri-Points" },
         { href: "/explore/classroom/", title: "5-Minute Classroom Bell-Ringer", meta: "700+ Prompts · Printable Exit Tickets" },
@@ -1373,9 +1519,10 @@ function main() {
   // 7. Atlas Directory Hub (/explore/)
   const hubBody = `
     <article class="article-card">
-      <h2>Explore ${landmarks.length + whyHere.length + throughTime.length + connections.length + journeys.length + footsteps.length + borders.length} Geography &amp; History Stories</h2>
+      <h2>Explore ${landmarks.length + whyHere.length + throughTime.length + connections.length + journeys.length + footsteps.length + borders.length + whereInWorld.length} Geography &amp; History Stories</h2>
       <p>Every guide below is free to read, search, and project in class—or launch the interactive audio guide, Daily City Guess, and 5-Minute Classroom Bell-Ringer.</p>
       <div class="related-grid" style="margin-top:16px;">
+        <a class="related-card" href="/explore/where-in-the-world/"><span class="related-meta">NEW · 365 Real Photos + 3D Pin Drop</span><strong>Where in the World? Daily Game →</strong></a>
         <a class="related-card" href="/explore/footsteps/"><span class="related-meta">3D Globe · 365 Trailblazers</span><strong>365 Footsteps of History →</strong></a>
         <a class="related-card" href="/explore/borders/"><span class="related-meta">NEW · 40 Map Quirks</span><strong>Borders &amp; Geographic Oddities →</strong></a>
         <a class="related-card" href="/?view=classroom"><span class="related-meta">700+ Prompts · Printable Exit Tickets</span><strong>5-Minute Classroom Bell-Ringer →</strong></a>
@@ -1482,7 +1629,17 @@ ${pinterestItems
     if (clean.endsWith(".png")) return "image/png";
     return "image/jpeg";
   };
-  const buildRss = (title, desc, items, campaign = "feed") => `<?xml version="1.0" encoding="UTF-8"?>
+  const witwPins = witwLinks
+    .filter((x) => localImgExists(x.w.image))
+    .map((x) => ({
+      title: `Where in the World? ${x.w.dateLabel} (Day ${x.w.dayOfYear}/365) — Spot This City!`,
+      link: `${SITE}${x.href}`,
+      description: `Can you guess this city from a real street photo? Clue 1: ${((x.w.hints && x.w.hints[0]) || "").replace(/\.?$/, ".")} Zoom out across 3 clues, drop a pin on the 3D Earth, and listen to Claire & Andrew decode ${x.w.city}, ${x.w.country}.`,
+      image: absImg(x.w.image),
+    }));
+  pinterestItems.push(...witwPins.slice(0, 20));
+
+  const buildRss = (title, desc, items, campaign = "feed", limit = 180) => `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
     <title>${escXml(title)}</title>
@@ -1491,7 +1648,7 @@ ${pinterestItems
     <language>en-us</language>
     <lastBuildDate>${pubDate}</lastBuildDate>
 ${items
-  .slice(0, 180)
+  .slice(0, limit)
   .map(
     (item, idx) => `    <item>
       <title>${escXml(item.title)}</title>
@@ -1507,12 +1664,19 @@ ${items
   </channel>
 </rss>`;
 
-  const writeFeed = (fname, title, desc, items) => {
+  const writeFeed = (fname, title, desc, items, limit = 180) => {
     const campaign = fname.replace(/^pinterest-/, "").replace(/\.xml$/, "") || "feed";
-    const xml = buildRss(title, desc, items, campaign);
+    const xml = buildRss(title, desc, items, campaign, limit);
     fs.writeFileSync(path.join(outRoot, fname), xml, "utf8");
     fs.writeFileSync(path.join(PUBLIC_DIR, fname), xml, "utf8");
   };
+  writeFeed(
+    "pinterest-where-in-world.xml",
+    "Geonauts Guide — Where in the World? 365 Daily Real Photos",
+    "365 authentic daily street photographs from 365 world cities—progressive zoom, 3D globe pin drop, and 2-voice podcast episodes.",
+    witwPins,
+    365
+  );
 
   writeFeed(
     "pinterest-feed.xml",
@@ -1596,7 +1760,7 @@ ${items
     teacherPins
   );
 
-  console.log(`SEO_GENERATED: ${sitemapUrls.length} URLs in sitemap.xml | main=${Math.min(180, pinterestItems.length)} borders=${borderPins.length} footsteps=${footstepPins.length} cities=${cityPins.length} atlas=${atlasPins.length} teachers=${teacherPins.length} -> ${outRoot}`);
+  console.log(`SEO_GENERATED: ${sitemapUrls.length} URLs in sitemap.xml | main=${Math.min(180, pinterestItems.length)} witw=${witwPins.length} borders=${borderPins.length} footsteps=${footstepPins.length} cities=${cityPins.length} atlas=${atlasPins.length} teachers=${teacherPins.length} -> ${outRoot}`);
 }
 
 main();

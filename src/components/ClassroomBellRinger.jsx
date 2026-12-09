@@ -214,7 +214,7 @@ function buildDeck() {
   return deck;
 }
 
-export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers, onEarthTwins }) {
+export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers, onEarthTwins, onWhereInWorld }) {
   const allDeck = useMemo(() => buildDeck(), []);
   const params = new URLSearchParams(window.location.search);
   const todayWeekday = new Date().getDay();
@@ -643,6 +643,15 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers, o
                 className="cbr-day-btn cbr-twins-pill"
               >
                 <Globe2 size={14} /> Hometown Earth Twins
+              </button>
+            )}
+            {onWhereInWorld && (
+              <button
+                type="button"
+                onClick={() => onWhereInWorld()}
+                className="cbr-day-btn cbr-twins-pill"
+              >
+                <Eye size={14} /> Today’s Photo Mystery
               </button>
             )}
           </div>

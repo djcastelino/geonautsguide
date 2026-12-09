@@ -9,9 +9,18 @@ const homeImage = place => startingPlaces.includes(place.id) ? { ...place, image
 const collections = ['All discoveries', 'Ancient worlds', 'Wild places', 'Human wonders'];
 
 export default function ExpeditionHome({ landmarks, featured, onExplore, onPlan, onChallenge,
-  onClassroom, onEarthTwins, onLandmarkSelect, isLoading, onConnections, onWhyHere, onThroughTime, onJourney, onFootsteps, onBorders, onToday, onWorldQuiz, onAbout }) {
+  onClassroom, onEarthTwins, onLandmarkSelect, isLoading, onConnections, onWhyHere, onThroughTime, onJourney, onFootsteps, onBorders, onToday, onWorldQuiz, onWhereInWorld, onAbout }) {
   const todayDoy = Math.max(1, Math.min(365, Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000)));
   const [todayFigure, setTodayFigure] = useState(null);
+  const [todayPhoto, setTodayPhoto] = useState(null);
+  useEffect(() => {
+    let active = true;
+    fetch('/data/where-in-world-365.json').then(r => r.json()).then(list => {
+      if (!active || !Array.isArray(list)) return;
+      setTodayPhoto(list.find(p => p.dayOfYear === todayDoy) || list[0] || null);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [todayDoy]);
   useEffect(() => {
     let active = true;
     import('../data/footsteps365.json').then(mod => {
@@ -55,6 +64,7 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onPlan,
             <button onClick={onJourney}>Follow the Journey</button>
             <button onClick={onWorldQuiz}>How Cities Work</button>
             <button onClick={onPlan}>Travel planner</button>
+            <button onClick={onWhereInWorld}>Where in the World?</button>
             <button onClick={onChallenge}>Daily City Guess</button>
             <button onClick={() => onEarthTwins?.("")}>Earth Twins</button>
             <button onClick={onClassroom}>Classroom (5-Min)</button>
@@ -87,6 +97,33 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onPlan,
         <div className="expedition-daily-copy"><p className="expedition-eyebrow">01 / TODAY’S FIELD NOTE</p><h2 id="daily-title">One place.<br />A thousand<br /><em>new details.</em></h2><div className="expedition-daily-name"><span>{featured.city}, {featured.country}</span><h3>{featured.name}</h3><p>{featured.description.replace(/[.!?]$/, '')}. Discover the history, the people, and the details you might otherwise walk past.</p></div><button className="expedition-button expedition-button-lime" onClick={() => onLandmarkSelect(featured)} disabled={isLoading}><Headphones size={18} /> Open today’s audio guide <ArrowUpRight size={18} /></button><p className="expedition-fine-print">AI-powered storytelling. A little more context for your curiosity.</p></div>
       </section>
 
+      {todayPhoto && (
+      <section className="expedition-footsteps-banner" aria-labelledby="witw-home-title">
+        <div className="expedition-footsteps-media">
+          <img
+            src={todayPhoto.image}
+            alt="Real street photo mystery challenge"
+            loading="lazy"
+            style={{
+              transform: 'scale(1.85)',
+              transformOrigin: `${todayPhoto.focalPoint?.x ?? 50}% ${todayPhoto.focalPoint?.y ?? 52}%`,
+            }}
+            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+          />
+          <span className="expedition-footsteps-badge">365 REAL PHOTOS · {todayPhoto.dateLabel?.toUpperCase() || 'TODAY'}</span>
+        </div>
+        <div className="expedition-footsteps-copy">
+          <p className="expedition-eyebrow">WHERE IN THE WORLD? · DAY {todayPhoto.dayOfYear} OF 365</p>
+          <h2 id="witw-home-title">Can you spot this <em>real-world city?</em></h2>
+          <p className="expedition-footsteps-hook">Zoom out across 3 visual detective clues, drop your pin on the 3D Earth, and unlock Claire &amp; Andrew’s 2-voice podcast reveal.</p>
+          <p className="expedition-footsteps-stops">3-STAGE PHOTO ZOOM · 3D GLOBE PIN DROP · {todayPhoto.difficulty?.toUpperCase() || 'DAILY'} MYSTERY</p>
+          <div className="expedition-footsteps-actions">
+            <button className="expedition-button expedition-button-lime" onClick={onWhereInWorld}><Globe2 size={18} /> Play Today’s Photo Challenge <ArrowUpRight size={18} /></button>
+            <a className="expedition-footsteps-ghost" href="/explore/where-in-the-world/" style={{ textDecoration: 'none' }}>Browse all 365 photo mysteries</a>
+          </div>
+        </div>
+      </section>
+      )}
       {todayFigure && (
       <section className="expedition-footsteps-banner" aria-labelledby="footsteps-home-title">
         <div className="expedition-footsteps-media">
@@ -123,7 +160,7 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onPlan,
       </section>
 
       <section className="expedition-plan expedition-section" aria-labelledby="plan-title"><div><p className="expedition-eyebrow dark-eyebrow">03 / MAKE IT YOUR OWN</p><h2 id="plan-title">Less planning.<br /><em>More possibility.</em></h2><p>Bring your dates, your interests, and your sense of adventure.<br />We’ll help you connect the dots.</p><button className="expedition-button expedition-button-dark" onClick={onPlan}>Start planning your journey <ArrowUpRight size={18} /></button></div><div className="expedition-route-art" aria-hidden="true"><svg viewBox="0 0 480 300" fill="none"><path d="M20 240C100 240 42 70 155 90S225 285 310 175 370 45 450 55" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 7" /><circle cx="20" cy="240" r="7" fill="currentColor" /><circle cx="155" cy="90" r="9" stroke="currentColor" /><circle cx="310" cy="175" r="9" stroke="currentColor" /><circle cx="450" cy="55" r="7" fill="currentColor" /></svg><span className="route-note route-note-one">A PLACE TO BEGIN</span><span className="route-note route-note-two">A WORTHWHILE DETOUR</span><Compass className="route-compass" size={76} strokeWidth={0.7} /></div></section>
-      <footer className="expedition-footer"><div className="expedition-footer-brand"><Compass size={24} strokeWidth={1.2} /> GEONAUTS GUIDE</div><p>Stay curious. Go a little further. <span className="expedition-about-links"><a href="/explore/">World Atlas (930+)</a><a href="/explore/footsteps/">365 Footsteps</a><a href="/explore/borders/">Borders &amp; Oddities</a><a href="/explore/today/">On This Day</a><a href="/?view=twins">Hometown Earth Twins</a><a href="/explore/classroom/">Classroom Bell-Ringer</a><a href="/explore/teachers/">School Partnerships</a><a href="?view=about">About & credits</a><a href="mailto:geonautsguide@gmail.com?subject=GeonautsGuide%20feedback">Feedback</a><a href="/privacy-policy.html">Privacy policy</a></span></p><span>© {new Date().getFullYear()} GEONAUTS GUIDE</span></footer>
+      <footer className="expedition-footer"><div className="expedition-footer-brand"><Compass size={24} strokeWidth={1.2} /> GEONAUTS GUIDE</div><p>Stay curious. Go a little further. <span className="expedition-about-links"><a href="/explore/where-in-the-world/">365 Where in the World?</a><a href="/explore/">World Atlas</a><a href="/explore/footsteps/">365 Footsteps</a><a href="/explore/borders/">Borders &amp; Oddities</a><a href="/explore/today/">On This Day</a><a href="/?view=twins">Hometown Earth Twins</a><a href="/explore/classroom/">Classroom Bell-Ringer</a><a href="/explore/teachers/">School Partnerships</a><a href="?view=about">About & credits</a><a href="mailto:geonautsguide@gmail.com?subject=GeonautsGuide%20feedback">Feedback</a><a href="/privacy-policy.html">Privacy policy</a></span></p><span>© {new Date().getFullYear()} GEONAUTS GUIDE</span></footer>
       {isLoading && <div className="expedition-loading" role="status"><Compass size={22} className="expedition-loading-icon" /> Finding the story behind this place…</div>}
     </div>
   );

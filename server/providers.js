@@ -41,7 +41,6 @@ export async function generateText(system, prompt, { json = false, maxTokens = 1
     }
     if (response.status === 429) {
       const seconds = Number(response.headers.get('retry-after'));
-      // Classify provider details without exposing its raw message or account identifiers.
       const detail = typeof problem.error?.message === 'string' ? problem.error.message : '';
       const daily = /tokens per day|requests per day|\bTPD\b|\bRPD\b/i.test(detail);
       const suggested = detail.match(/try again in\s+(?:(\d+(?:\.\d+)?)h)?(?:(\d+(?:\.\d+)?)m)?(?:(\d+(?:\.\d+)?)s)?/i);
@@ -70,11 +69,79 @@ export function escapeXml(text) {
   return text.replace(/[<>&"']/g, char => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[char]));
 }
 
+export function buildDialogueSsml(dialogue, rate = 1) {
+  const voiceMap = {
+    claire: 'en-US-AvaNeural',
+    andrew: 'en-US-AndrewNeural',
+  };
+  const blocks = dialogue.map((turn, idx) => {
+    const speaker = String(turn?.speaker || '').trim().toLowerCase();
+    const line = String(turn?.line || '').trim();
+    if (!line) throw new ServiceError('Invalid dialogue turn.', 400);
+    const voice = voiceMap[speaker] || (idx % 2 === 0 ? 'en-US-AvaNeural' : 'en-US-AndrewNeural');
+    const pause = idx < dialogue.length - 1 ? '<break time="460ms"/>' : '';
+    return `<voice name="${voice}"><prosody rate="${rate}">${escapeXml(line)}</prosody>${pause}</voice>`;
+  }).join('');
+  return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US">${blocks}</speak>`;
+}
+
 export async function generateSpeech(data) {
+  const rate = data?.rate ?? 1;
+  if (typeof rate !== 'number' || rate < 0.5 || rate > 2) throw new ServiceError('Invalid speaking rate.', 400);
+
+  // Two-voice Claire & Andrew podcast mode
+  if (Array.isArray(data?.dialogue)) {
+    const turns = data.dialogue
+      .filter(t => t && typeof t.line === 'string' && t.line.trim())
+      .slice(0, 12);
+    if (!turns.length) throw new ServiceError('Missing dialogue turns.', 400);
+    const totalChars = turns.reduce((acc, t) => acc + t.line.length, 0);
+    if (totalChars > 6000) throw new ServiceError('Dialogue is too long.', 400);
+
+    const key = process.env.AZURE_SPEECH_KEY || process.env.VITE_AZURE_SPEECH_KEY;
+    const region = process.env.AZURE_SPEECH_REGION || process.env.VITE_AZURE_SPEECH_REGION;
+    if (key && region && /^[a-z0-9-]+$/.test(region)) {
+      try {
+        const ssml = buildDialogueSsml(turns, rate);
+        const az = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+          method: 'POST',
+          headers: {
+            'Ocp-Apim-Subscription-Key': key,
+            'Content-Type': 'application/ssml+xml',
+            'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
+          },
+          body: ssml,
+          signal: AbortSignal.timeout(45000),
+        });
+        if (az.ok) {
+          const buf = Buffer.from(await az.arrayBuffer());
+          if (buf.length > 0) return buf;
+        }
+      } catch {
+        // fall through to Edge-TTS fallback server
+      }
+    }
+
+    const fallbackBase = (process.env.DOCTORS_LIBRARY_API_URL || 'https://reels.192-227-172-231.sslip.io/doctors-api').replace(/\/$/, '');
+    try {
+      const fb = await fetch(`${fallbackBase}/tts`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dialogue: turns, rate }),
+        signal: AbortSignal.timeout(55000),
+      });
+      if (fb.ok) {
+        const buf = Buffer.from(await fb.arrayBuffer());
+        if (buf.length > 0) return buf;
+      }
+    } catch {
+      throw new ServiceError('The podcast speech service could not be reached.', 504);
+    }
+    throw new ServiceError('Podcast speech generation failed.', 502);
+  }
+
   const text = required(data, 'text', 20000);
   const voice = required(data, 'voice', 100);
-  const rate = data.rate ?? 1;
-  if (typeof rate !== 'number' || rate < 0.5 || rate > 2) throw new ServiceError('Invalid speaking rate.', 400);
   let response;
   if (data.provider === 'google') {
     if (!/^en-(US|GB)-Neural2-[A-J]$/.test(voice)) throw new ServiceError('Invalid voice.', 400);
