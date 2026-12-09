@@ -337,6 +337,111 @@ function pageShell({
       white-space: nowrap;
     }
     .cta-btn:hover { background: var(--accent-dark); text-decoration: none; }
+    .hero-launch {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EEF5F0 100%);
+      border: 1px solid #C3DACB;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin: 0 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(27, 30, 26, 0.05);
+    }
+    .hero-launch-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1.5px solid var(--accent);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14.5px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .audio-btn:hover { background: var(--accent-soft); }
+    .audio-btn.is-playing { background: var(--accent-soft); border-color: var(--accent-dark); color: var(--accent-dark); }
+    .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      color: var(--accent-dark);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 11px 15px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+    .ghost-btn:hover { border-color: var(--accent); background: var(--surface); text-decoration: none; }
+    .audio-status {
+      display: none;
+      font-size: 13.5px;
+      color: var(--accent-dark);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #C3DACB;
+      border-radius: 10px;
+      padding: 9px 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .audio-status.visible { display: flex; }
+    .sticky-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(246, 244, 238, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 18px rgba(27, 30, 26, 0.08);
+    }
+    .sticky-dock-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sticky-dock-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sticky-dock-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .sticky-dock .audio-btn { padding: 8px 12px; font-size: 13px; }
+    .sticky-dock .cta-btn { padding: 9px 14px; font-size: 13.5px; }
     .compare-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -347,6 +452,9 @@ function pageShell({
       .compare-grid { grid-template-columns: 1fr; }
       .nav { display: none; }
       .article-card { padding: 20px; }
+      .sticky-dock-label { display: none; }
+      .sticky-dock-inner { justify-content: center; }
+      .hero-actions .cta-btn, .hero-actions .audio-btn { width: 100%; justify-content: center; }
     }
     .related { margin-top: 40px; }
     .related h2 {
@@ -377,7 +485,7 @@ function pageShell({
     footer {
       max-width: 1080px;
       margin: 0 auto;
-      padding: 24px 20px 44px;
+      padding: 24px 20px 88px;
       border-top: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
@@ -398,23 +506,163 @@ function pageShell({
         <a href="/?view=whyhere">Why Here?</a>
         <a href="/?view=classroom">Classroom Bell-Ringer</a>
       </nav>
-      <a class="cta-nav" href="${esc(ctaHref || "/")}">${esc(ctaLabel || "Open Interactive App")}</a>
+      <a class="cta-nav" href="${esc(ctaHref || "/")}" data-umami-event="explore_launch_globe" data-umami-event-pos="topbar">${esc(ctaLabel || "Open Interactive App")}</a>
     </div>
   </header>
   <main>
     <p class="eyebrow">${esc(eyebrow)}</p>
     <h1>${esc(h1)}</h1>
     <p class="lead">${esc(lead)}</p>
+    <section class="hero-launch" aria-label="Interactive actions">
+      <div class="hero-launch-kicker">Interactive 3D Earth Edition · Free · No Login</div>
+      <div class="hero-actions">
+        <a class="cta-btn" href="${esc(ctaHref || "/")}" data-umami-event="explore_launch_globe" data-umami-event-pos="hero" data-umami-event-page="${esc(canonicalPath)}">🌍 ${esc(ctaLabel || "Launch Interactive 3D Globe")} →</a>
+        <button type="button" class="audio-btn" id="geo-listen-btn">🎧 Listen to Quick Audio</button>
+        <a class="ghost-btn" href="/?view=cityguess" data-umami-event="explore_to_cityguess" data-umami-event-pos="hero">🎯 Play Daily City Guess</a>
+      </div>
+      <div class="audio-status" id="geo-audio-status" role="status" aria-live="polite">
+        <span id="geo-audio-msg">Preparing audio story…</span>
+        <a href="${esc(ctaHref || "/")}" style="font-weight:700;" data-umami-event="explore_launch_globe" data-umami-event-pos="after_audio">Explore on 3D Globe →</a>
+      </div>
+    </section>
     ${bodyHtml}
     <div class="cta-box">
       <div>
-        <strong>Explore interactively on Geonauts Guide</strong>
-        <div style="font-size:14px;color:var(--muted);margin-top:3px;">Audio stories, daily 6-clue City Guess, and 5-minute Classroom Bell-Ringers—free, no login required.</div>
+        <strong>Continue in the Interactive 3D Atlas</strong>
+        <div style="font-size:14px;color:var(--muted);margin-top:3px;">Spin the 3D Earth, hear full landmark audio tours, and play today’s 6-clue City Guess—free, no login required.</div>
       </div>
-      <a class="cta-btn" href="${esc(ctaHref || "/")}">${esc(ctaLabel || "Launch Interactive Guide")} →</a>
+      <a class="cta-btn" href="${esc(ctaHref || "/")}" data-umami-event="explore_launch_globe" data-umami-event-pos="bottom">${esc(ctaLabel || "Launch Interactive Guide")} →</a>
     </div>
     ${relatedHtml}
   </main>
+  <div class="sticky-dock" role="region" aria-label="Quick app launch">
+    <div class="sticky-dock-inner">
+      <span class="sticky-dock-label">${esc(h1)}</span>
+      <div class="sticky-dock-actions">
+        <button type="button" class="audio-btn" id="geo-dock-audio-btn">🎧 Audio</button>
+        <a class="cta-btn" href="${esc(ctaHref || "/")}" data-umami-event="explore_launch_globe" data-umami-event-pos="dock">🌍 ${esc(ctaLabel || "Open 3D Globe")} →</a>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function() {
+    var listenBtn = document.getElementById('geo-listen-btn');
+    var dockBtn = document.getElementById('geo-dock-audio-btn');
+    var statusEl = document.getElementById('geo-audio-status');
+    var msgEl = document.getElementById('geo-audio-msg');
+    if (!listenBtn) return;
+    var audio = null;
+    var audioUrl = null;
+    var loading = false;
+    var speakingFallback = false;
+
+    function buildSummary() {
+      var h1 = (document.querySelector('main h1') || {}).textContent || '';
+      var lead = (document.querySelector('main .lead') || {}).textContent || '';
+      var take = (document.querySelector('.takeaway') || {}).textContent || '';
+      var firstP = (document.querySelector('.article-card p') || {}).textContent || '';
+      var parts = [h1, lead, take || firstP].filter(Boolean).join('. ');
+      return parts.replace(/\s+/g, ' ').trim().slice(0, 680);
+    }
+
+    function setLabels(playing, label) {
+      var mainText = playing ? '⏸ Pause Audio Story' : '🎧 Listen to Quick Audio';
+      var dockText = playing ? '⏸ Pause' : '🎧 Audio';
+      listenBtn.textContent = label || mainText;
+      if (dockBtn) dockBtn.textContent = dockText;
+      listenBtn.classList.toggle('is-playing', playing);
+      if (dockBtn) dockBtn.classList.toggle('is-playing', playing);
+    }
+
+    function showStatus(text) {
+      if (!statusEl || !msgEl) return;
+      msgEl.textContent = text;
+      statusEl.classList.add('visible');
+    }
+
+    function trackPlay() {
+      try {
+        if (window.umami && typeof window.umami.track === 'function') {
+          window.umami.track('explore_audio_played', { path: window.location.pathname });
+        }
+      } catch (e) {}
+    }
+
+    async function toggleAudio() {
+      if (loading) return;
+      if (speakingFallback && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        speakingFallback = false;
+        setLabels(false);
+        showStatus('Audio paused.');
+        return;
+      }
+      if (audio) {
+        if (!audio.paused) {
+          audio.pause();
+          setLabels(false);
+          showStatus('Audio paused.');
+        } else {
+          audio.play();
+          setLabels(true);
+          showStatus('Playing quick geographic audio briefing…');
+        }
+        return;
+      }
+
+      loading = true;
+      setLabels(false, '⏳ Loading Audio…');
+      showStatus('Preparing your audio briefing…');
+      trackPlay();
+      var summary = buildSummary();
+      try {
+        var res = await fetch('/api/speech', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: summary, voice: 'en-US-AndrewNeural', rate: 1 })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var blob = await res.blob();
+        audioUrl = URL.createObjectURL(blob);
+        audio = new Audio(audioUrl);
+        audio.onended = function() {
+          setLabels(false);
+          showStatus('Audio finished! Want to spin the interactive 3D globe next?');
+        };
+        audio.onerror = function() {
+          setLabels(false);
+          showStatus('Tap Open Interactive 3D Globe to hear full landmark tours.');
+        };
+        await audio.play();
+        setLabels(true);
+        showStatus('Playing quick geographic audio briefing…');
+      } catch (err) {
+        if ('speechSynthesis' in window) {
+          var u = new SpeechSynthesisUtterance(summary);
+          u.rate = 1.0;
+          u.onend = function() {
+            speakingFallback = false;
+            setLabels(false);
+            showStatus('Audio finished! Explore the full 3D globe next.');
+          };
+          speakingFallback = true;
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(u);
+          setLabels(true);
+          showStatus('Playing audio briefing…');
+        } else {
+          setLabels(false);
+          showStatus('Open the Interactive 3D Globe to hear full audio tours.');
+        }
+      } finally {
+        loading = false;
+      }
+    }
+
+    listenBtn.addEventListener('click', toggleAudio);
+    if (dockBtn) dockBtn.addEventListener('click', toggleAudio);
+  })();
+  </script>
   <footer>
     <span>© ${new Date().getFullYear()} Geonauts Guide · Interactive World Geography</span>
     <span>
