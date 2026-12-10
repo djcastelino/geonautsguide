@@ -3,6 +3,7 @@ import { Compass } from "lucide-react";
 import ExpeditionHome from "./components/ExpeditionHome";
 import { JournalHeader, JournalFooter } from "./components/JournalShell";
 import NotificationBanner from "./components/NotificationBanner";
+import MobileNavBar from "./components/MobileNavBar";
 import { fetchWikipediaSummary, generateNarration } from "./services/api";
 import landmarksData from "./data/landmarks.json";
 import { trackUmami } from "./utils/analytics";
@@ -88,6 +89,7 @@ function App() {
   const [error, setError] = useState(null);
   const [selectedLandmark, setSelectedLandmark] = useState(null);
   const [narrationData, setNarrationData] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const generation = useRef(0);
 
   const dayOfYear = Math.floor(
@@ -125,6 +127,7 @@ function App() {
     setNarrationData(null);
     setError(null);
     setIsLoading(false);
+    setDrawerOpen(false);
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
@@ -143,6 +146,7 @@ function App() {
       setNarrationData(null);
       setIsLoading(false);
       setError(null);
+      setDrawerOpen(false);
     };
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
@@ -191,202 +195,212 @@ function App() {
     }
   };
 
-  if (view === "footsteps")
-    return (
-      <Suspense fallback={<ViewFallback />}>
-        <FootstepsOfHistory
-          key={footstepsFigure || "today"}
-          initialFigureSlug={footstepsFigure}
-          onHome={() => onNavigate("home")}
-        />
-      </Suspense>
-    );
-  if (view === "borders")
-    return (
-      <Suspense fallback={<ViewFallback />}>
-        <BordersOddities
-          key={borderSlug || "today"}
-          initialSlug={borderSlug}
-          onHome={() => onNavigate("home")}
-          onClassroom={() => onNavigate("classroom")}
-        />
-      </Suspense>
-    );
-  if (view === "today")
-    return (
-      <Suspense fallback={<ViewFallback />}>
-        <OnThisDayGeo
-          onHome={() => onNavigate("home")}
-          onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
-          onBorders={(slug = "") => onNavigate("borders", slug)}
-          onClassroom={() => onNavigate("classroom")}
-          onLandmarkSelect={onLandmarkSelect}
-          onWhyHere={(city = "") => onNavigate("whyhere", city)}
-        />
-      </Suspense>
-    );
-  if (view === "teachers")
-    return (
-      <Suspense fallback={<ViewFallback />}>
-        <TeacherPartnerKit
-          onHome={() => onNavigate("home")}
-          onClassroom={() => onNavigate("classroom")}
-          onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
-          onBorders={(slug = "") => onNavigate("borders", slug)}
-          onToday={() => onNavigate("today")}
-          onWhyHere={(city = "") => onNavigate("whyhere", city)}
-        />
-      </Suspense>
-    );
-
-  if (view === "twins")
-    return (
-      <Suspense fallback={<ViewFallback />}>
-        <HometownEarthTwins
-          key={whyCity || "default"}
-          initialCity={whyCity}
-          onHome={() => onNavigate("home")}
-          onClassroom={() => onNavigate("classroom")}
-          onWhyHere={(city = "") => onNavigate("whyhere", city)}
-        />
-      </Suspense>
-    );
-  if (view === "classroom")
-    return (
-      <Suspense fallback={<ViewFallback />}>
-        <ClassroomBellRinger
-          onHome={() => onNavigate("home")}
-          onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
-          onTeachers={() => onNavigate("teachers")}
-          onEarthTwins={(city = "") => onNavigate("twins", city)}
-          onWhereInWorld={() => onNavigate("whereintheworld")}
-        />
-      </Suspense>
-    );
-  if (view === "worldquiz")
-    return (
-      <Suspense fallback={<ViewFallback />}>
-        <WorldQuiz onHome={() => onNavigate("home")} />
-      </Suspense>
-    );
-  if (view === "journey")
-    return (
-      <Suspense fallback={<ViewFallback />}>
-        <FollowJourney onHome={() => onNavigate("home")} />
-      </Suspense>
-    );
-  if (view === "throughtime")
-    return (
-      <Suspense fallback={<ViewFallback />}>
-        <PlaceThroughTime
-          key={whyCity}
-          initialCity={whyCity}
-          onHome={() => onNavigate("home")}
-          onWhyHere={(city) => onNavigate("whyhere", city)}
-        />
-      </Suspense>
-    );
-  if (view === "whyhere")
-    return (
-      <Suspense fallback={<ViewFallback />}>
-        <WhyHere
-          key={whyCity}
-          initialCity={whyCity}
-          onHome={() => onNavigate("home")}
-          onChallenge={() => onNavigate("cityguess")}
-            onWhereInWorld={() => onNavigate("whereintheworld")}
-          onClassroom={() => onNavigate("classroom")}
-        />
-      </Suspense>
-    );
-  if (view === "connections")
-    return (
-      <Suspense fallback={<ViewFallback />}>
-        <PlanetConnections onHome={() => onNavigate("home")} />
-      </Suspense>
-    );
-
-  return (
-    <div className="journal-app">
-      {view !== "home" && (
-        <JournalHeader
-          current={view === "detail" ? "grid" : view}
-          onNavigate={onNavigate}
-        />
-      )}
-      {error && (
-        <div className="journal-error journal-global-error" role="alert">
-          <span>{error}</span>
-          <button onClick={() => setError(null)} aria-label="Dismiss error">
-            ×
-          </button>
-        </div>
-      )}
-      <main>
-        {view === "home" && (
-          <ExpeditionHome
-            landmarks={landmarksData.landmarks}
-            featured={featured}
-            onExplore={() => onNavigate("grid")}
-            onConnections={() => onNavigate("connections")}
-            onWhyHere={() => onNavigate("whyhere")}
-            onThroughTime={() => onNavigate("throughtime")}
-            onWorldQuiz={() => onNavigate("worldquiz")}
-            onJourney={() => onNavigate("journey")}
+  const renderView = () => {
+    if (view === "footsteps")
+      return (
+        <Suspense fallback={<ViewFallback />}>
+          <FootstepsOfHistory
+            key={footstepsFigure || "today"}
+            initialFigureSlug={footstepsFigure}
+            onHome={() => onNavigate("home")}
+          />
+        </Suspense>
+      );
+    if (view === "borders")
+      return (
+        <Suspense fallback={<ViewFallback />}>
+          <BordersOddities
+            key={borderSlug || "today"}
+            initialSlug={borderSlug}
+            onHome={() => onNavigate("home")}
+            onClassroom={() => onNavigate("classroom")}
+          />
+        </Suspense>
+      );
+    if (view === "today")
+      return (
+        <Suspense fallback={<ViewFallback />}>
+          <OnThisDayGeo
+            onHome={() => onNavigate("home")}
+            onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
+            onBorders={(slug = "") => onNavigate("borders", slug)}
+            onClassroom={() => onNavigate("classroom")}
+            onLandmarkSelect={onLandmarkSelect}
+            onWhyHere={(city = "") => onNavigate("whyhere", city)}
+          />
+        </Suspense>
+      );
+    if (view === "teachers")
+      return (
+        <Suspense fallback={<ViewFallback />}>
+          <TeacherPartnerKit
+            onHome={() => onNavigate("home")}
+            onClassroom={() => onNavigate("classroom")}
             onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
             onBorders={(slug = "") => onNavigate("borders", slug)}
             onToday={() => onNavigate("today")}
-            onAbout={() => onNavigate("about")}
-            onPlan={() => onNavigate("planner")}
+            onWhyHere={(city = "") => onNavigate("whyhere", city)}
+          />
+        </Suspense>
+      );
+    if (view === "twins")
+      return (
+        <Suspense fallback={<ViewFallback />}>
+          <HometownEarthTwins
+            key={whyCity || "default"}
+            initialCity={whyCity}
+            onHome={() => onNavigate("home")}
+            onClassroom={() => onNavigate("classroom")}
+            onWhyHere={(city = "") => onNavigate("whyhere", city)}
+          />
+        </Suspense>
+      );
+    if (view === "classroom")
+      return (
+        <Suspense fallback={<ViewFallback />}>
+          <ClassroomBellRinger
+            onHome={() => onNavigate("home")}
+            onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
+            onTeachers={() => onNavigate("teachers")}
+            onEarthTwins={(city = "") => onNavigate("twins", city)}
+            onWhereInWorld={() => onNavigate("whereintheworld")}
+          />
+        </Suspense>
+      );
+    if (view === "worldquiz")
+      return (
+        <Suspense fallback={<ViewFallback />}>
+          <WorldQuiz onHome={() => onNavigate("home")} />
+        </Suspense>
+      );
+    if (view === "journey")
+      return (
+        <Suspense fallback={<ViewFallback />}>
+          <FollowJourney onHome={() => onNavigate("home")} />
+        </Suspense>
+      );
+    if (view === "throughtime")
+      return (
+        <Suspense fallback={<ViewFallback />}>
+          <PlaceThroughTime
+            key={whyCity}
+            initialCity={whyCity}
+            onHome={() => onNavigate("home")}
+            onWhyHere={(city) => onNavigate("whyhere", city)}
+          />
+        </Suspense>
+      );
+    if (view === "whyhere")
+      return (
+        <Suspense fallback={<ViewFallback />}>
+          <WhyHere
+            key={whyCity}
+            initialCity={whyCity}
+            onHome={() => onNavigate("home")}
             onChallenge={() => onNavigate("cityguess")}
             onWhereInWorld={() => onNavigate("whereintheworld")}
             onClassroom={() => onNavigate("classroom")}
-            onEarthTwins={(city = "") => onNavigate("twins", city)}
-            onLandmarkSelect={onLandmarkSelect}
-            isLoading={isLoading}
+          />
+        </Suspense>
+      );
+    if (view === "connections")
+      return (
+        <Suspense fallback={<ViewFallback />}>
+          <PlanetConnections onHome={() => onNavigate("home")} />
+        </Suspense>
+      );
+
+    return (
+      <div className="journal-app">
+        {view !== "home" && (
+          <JournalHeader
+            current={view === "detail" ? "grid" : view}
+            onNavigate={onNavigate}
+            onOpenMenu={() => setDrawerOpen(true)}
           />
         )}
-        {view !== "home" && (
-          <Suspense fallback={<ViewFallback />}>
-            {view === "grid" && (
-              <LandmarkGrid
-                landmarks={landmarksData.landmarks}
-                onLandmarkSelect={onLandmarkSelect}
-                isLoading={isLoading}
-              />
-            )}
-            {view === "about" && <About />}
-            {view === "planner" && <TripPlanner />}
-            {view === "cityguess" && (
-              <CityGuess onWhyHere={(city) => onNavigate("whyhere", city)} />
-            )}
-            {view === "whereintheworld" && (
-              <WhereInTheWorld onNavigate={onNavigate} />
-            )}
-            {view === "detail" && selectedLandmark && narrationData && (
-              <LandmarkDetail
-                landmark={selectedLandmark}
-                narration={narrationData.narration}
-                onBack={() => onNavigate("grid")}
-                isDailyChallenge={selectedLandmark.id === featured.id}
-              />
-            )}
-          </Suspense>
+        {error && (
+          <div className="journal-error journal-global-error" role="alert">
+            <span>{error}</span>
+            <button onClick={() => setError(null)} aria-label="Dismiss error">
+              ×
+            </button>
+          </div>
         )}
-      </main>
-      {view !== "home" && (
-        <>
-          <JournalFooter />
-          <NotificationBanner />
-        </>
-      )}
-      {isLoading && view !== "home" && (
-        <div className="journal-loading-toast" role="status">
-          <Compass size={20} className="journal-spin" /> Finding the story
-          behind this place…
-        </div>
-      )}
-    </div>
+        <main>
+          {view === "home" && (
+            <ExpeditionHome
+              landmarks={landmarksData.landmarks}
+              featured={featured}
+              onExplore={() => onNavigate("grid")}
+              onConnections={() => onNavigate("connections")}
+              onThroughTime={() => onNavigate("throughtime")}
+              onPlan={() => onNavigate("planner")}
+              onChallenge={() => onNavigate("cityguess")}
+              onWhereInWorld={() => onNavigate("whereintheworld")}
+              onClassroom={() => onNavigate("classroom")}
+              onEarthTwins={(city = "") => onNavigate("twins", city)}
+              onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
+              onLandmarkSelect={onLandmarkSelect}
+              isLoading={isLoading}
+              onOpenMenu={() => setDrawerOpen(true)}
+            />
+          )}
+          {view !== "home" && (
+            <Suspense fallback={<ViewFallback />}>
+              {view === "grid" && (
+                <LandmarkGrid
+                  landmarks={landmarksData.landmarks}
+                  onLandmarkSelect={onLandmarkSelect}
+                  isLoading={isLoading}
+                />
+              )}
+              {view === "about" && <About />}
+              {view === "planner" && <TripPlanner />}
+              {view === "cityguess" && (
+                <CityGuess onWhyHere={(city) => onNavigate("whyhere", city)} />
+              )}
+              {view === "whereintheworld" && (
+                <WhereInTheWorld onNavigate={onNavigate} />
+              )}
+              {view === "detail" && selectedLandmark && narrationData && (
+                <LandmarkDetail
+                  landmark={selectedLandmark}
+                  narration={narrationData.narration}
+                  onBack={() => onNavigate("grid")}
+                  isDailyChallenge={selectedLandmark.id === featured.id}
+                />
+              )}
+            </Suspense>
+          )}
+        </main>
+        {view !== "home" && (
+          <>
+            <JournalFooter />
+            <NotificationBanner />
+          </>
+        )}
+        {isLoading && view !== "home" && (
+          <div className="journal-loading-toast" role="status">
+            <Compass size={20} className="journal-spin" /> Finding the story
+            behind this place…
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <>
+      {renderView()}
+      <MobileNavBar
+        current={view === "detail" ? "grid" : view}
+        drawerOpen={drawerOpen}
+        onOpenDrawer={() => setDrawerOpen(true)}
+        onCloseDrawer={() => setDrawerOpen(false)}
+        onNavigate={onNavigate}
+      />
+    </>
   );
 }
 

@@ -61,7 +61,7 @@ function NotificationBanner() {
   }
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 p-3 sm:p-4 animate-slide-up">
+    <div className="gn-notif-shell fixed bottom-0 left-0 right-0 z-50 p-3 sm:p-4 animate-slide-up">
       <div className="journal-reminder max-w-2xl mx-auto p-4 text-white">
         <div className="flex items-start gap-3">
           <div className="flex-shrink-0 text-2xl">🔔</div>

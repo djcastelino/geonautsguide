@@ -48,12 +48,12 @@
   background:linear-gradient(90deg,rgba(13,30,24,.74),rgba(18,36,30,.14) 75%),linear-gradient(0deg,rgba(13,30,24,.62),transparent 35%,transparent 80%,rgba(13,30,24,.34));
 }
 .expedition-nav {
-  height:112px;
+  height:92px;
   margin:0 5.2%;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:30px;
+  gap:24px;
   border-bottom:1px solid #ffffff40;
 }
 .expedition-brand {
@@ -66,6 +66,8 @@
   font-weight:650;
   letter-spacing:2.3px;
   line-height:1.2;
+  white-space:nowrap;
+  flex-shrink:0;
 }
 .brand-guide {
   display:block;
@@ -76,18 +78,49 @@
 }
 .expedition-nav nav {
   display:flex;
-  gap:36px;
+  align-items:center;
+  gap:28px;
 }
 .expedition-nav nav button {
-  font-size:12px;
+  font-size:12.5px;
+  font-weight:500;
   color:#fff;
   background:none;
   border:0;
   padding:12px 0;
+  white-space:nowrap;
 }
 .expedition-nav nav button:hover {
   text-decoration:underline;
   text-underline-offset:7px;
+}
+.expedition-mobile-actions {
+  display:none;
+  align-items:center;
+  gap:10px;
+  flex-shrink:0;
+}
+.expedition-mobile-photo-btn {
+  min-height:44px;
+  padding:0 13px;
+  border-radius:8px;
+  border:1px solid rgba(214,237,156,.58);
+  background:rgba(14,31,25,.55);
+  color:#d6ed9c;
+  font-size:12px;
+  font-weight:600;
+  white-space:nowrap;
+}
+.expedition-mobile-menu-btn {
+  width:44px;
+  height:44px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.35);
+  background:rgba(14,31,25,.55);
+  color:#fff;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
 }
 .expedition-nav-plan {
   display:flex;
@@ -978,31 +1011,36 @@
     scroll-behavior:auto!important;
   }
 }
-@media(max-width:640px) {
+@media(max-width:960px) {
   .expedition-nav {
-    position:relative;
-    height:117px;
-    align-items:flex-start;
-    padding-top:24px;
+    height:68px;
+    margin:0 4.5%;
+    gap:12px;
   }
-  .expedition-nav nav {
-    position:absolute;
+  .expedition-brand {
+    font-size:15px;
+    gap:9px;
+    letter-spacing:1.8px;
+  }
+  .brand-guide {
+    font-size:8.5px;
+    letter-spacing:5px;
+    margin-top:3px;
+  }
+  .expedition-nav-links,
+  .expedition-nav-plan {
+    display:none !important;
+  }
+  .expedition-mobile-actions {
     display:flex;
-    left:0;
-    right:0;
-    bottom:13px;
-    gap:8px;
-    justify-content:space-between;
   }
-  .expedition-nav nav button {
-    font-size:10px;
-    padding:6px 0;
-  }
+}
+@media(max-width:640px) {
   .expedition-hero-content {
-    margin-top:44px;
+    margin-top:52px;
   }
   .expedition-hero {
-    min-height:760px;
+    min-height:720px;
   }
 }
 

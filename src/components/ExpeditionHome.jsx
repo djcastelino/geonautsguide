@@ -1,6 +1,6 @@
 import GeonautsFieldLab from "./GeonautsFieldLab";
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, Compass, Globe2, Headphones, Map, Search } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Compass, Globe2, Headphones, Map, Menu, Search } from 'lucide-react';
 import LandmarkImage from './LandmarkImage';
 import './ExpeditionHome.css';
 
@@ -9,7 +9,7 @@ const homeImage = place => startingPlaces.includes(place.id) ? { ...place, image
 const collections = ['All discoveries', 'Ancient worlds', 'Wild places', 'Human wonders'];
 
 export default function ExpeditionHome({ landmarks, featured, onExplore, onPlan, onChallenge,
-  onClassroom, onEarthTwins, onLandmarkSelect, isLoading, onConnections, onWhyHere, onThroughTime, onJourney, onFootsteps, onBorders, onToday, onWorldQuiz, onWhereInWorld, onAbout }) {
+  onClassroom, onEarthTwins, onLandmarkSelect, isLoading, onConnections, onThroughTime, onFootsteps, onWhereInWorld, onOpenMenu }) {
   const todayDoy = Math.max(1, Math.min(365, Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000)));
   const [todayFigure, setTodayFigure] = useState(null);
   const [todayPhoto, setTodayPhoto] = useState(null);
@@ -51,26 +51,26 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onPlan,
         <img className="expedition-landscape" src="/images/home/dolomites.webp" alt="Sunlight across the jagged peaks and green valleys of the Dolomites" fetchPriority="high" />
         <div className="expedition-shade" />
         <header className="expedition-nav">
-          <a className="expedition-brand" href="#" aria-label="Geonauts Guide home"><Compass size={34} strokeWidth={1.25} /><span>GEONAUTS<span className="brand-guide">GUIDE</span></span></a>
-          <nav aria-label="Main navigation">
-            <button aria-current="page" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}>Home</button>
+          <a className="expedition-brand" href="#" aria-label="Geonauts Guide home"><Compass size={32} strokeWidth={1.25} /><span>GEONAUTS<span className="brand-guide">GUIDE</span></span></a>
+          <nav className="expedition-nav-links" aria-label="Main navigation">
+            <button onClick={onWhereInWorld}>365 Photos</button>
             <button onClick={browse}>Discover</button>
-            <button onClick={onConnections}>Connections</button>
-            <button onClick={onWhyHere}>Why Here?</button>
-            <button onClick={onThroughTime}>Through time</button>
-            <button onClick={() => onFootsteps?.('')}>365 Footsteps (3D)</button>
-            <button onClick={() => onBorders?.('')}>Borders &amp; Oddities</button>
-            <button onClick={onToday}>On This Day</button>
-            <button onClick={onJourney}>Follow the Journey</button>
-            <button onClick={onWorldQuiz}>How Cities Work</button>
-            <button onClick={onPlan}>Travel planner</button>
-            <button onClick={onWhereInWorld}>Where in the World?</button>
-            <button onClick={onChallenge}>Daily City Guess</button>
-            <button onClick={() => onEarthTwins?.("")}>Earth Twins</button>
-            <button onClick={onClassroom}>Classroom (5-Min)</button>
-            <button onClick={onAbout}>About</button>
+            <button onClick={() => onFootsteps?.('')}>365 Footsteps</button>
+            <button onClick={onClassroom}>Classroom</button>
+            <button type="button" onClick={() => onOpenMenu?.()}>All Guides</button>
           </nav>
           <button className="expedition-nav-plan" onClick={onPlan}>Plan a journey <ArrowUpRight size={16} /></button>
+          <div className="expedition-mobile-actions">
+            <button type="button" className="expedition-mobile-photo-btn" onClick={onWhereInWorld}>Today’s Photo</button>
+            <button
+              type="button"
+              className="expedition-mobile-menu-btn"
+              onClick={() => onOpenMenu?.()}
+              aria-label="Open all guides menu"
+            >
+              <Menu size={22} />
+            </button>
+          </div>
         </header>
         <div className="expedition-hero-content">
           <p className="expedition-eyebrow"><span className="expedition-dot" /> FOR THE ENDLESSLY CURIOUS</p>
