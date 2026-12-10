@@ -12,13 +12,13 @@
     "lng": 2.3522,
     "image": "/images/where-in-world/day-001.webp",
     "focalPoint": {
-      "x": 55,
-      "y": 58
+      "x": 50,
+      "y": 50
     },
-    "credit": "Yann Caradec from Paris, France",
-    "license": "CC BY-SA 2.0",
+    "credit": "Micha L. Rieser",
+    "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques,_Paris_ao%C3%BBt_2014_(2).jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paris_75005_Boulevard_Saint-Germain_no_034_Diptyque_parfumeur_20080525.jpg",
     "population": "2.1 million (12M metro)",
     "waterFeature": "River Seine",
     "famousFor": "Eiffel Tower, Louvre Museum, Notre-Dame Cathedral",
@@ -1209,13 +1209,13 @@
     "lng": -43.2056,
     "image": "/images/where-in-world/day-022.webp",
     "focalPoint": {
-      "x": 52,
-      "y": 61
+      "x": 50,
+      "y": 50
     },
-    "credit": "Rafael Rabello de Barros",
-    "license": "CC BY-SA 3.0",
+    "credit": "Wilfredo Rodríguez (Wilfredor)",
+    "license": "CC0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cidade_Maravilhosa.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Urca_and_the_bay,_Rio_de_Janeiro,_Brazil.jpg",
     "population": "6.7 million (13M metro)",
     "waterFeature": "Guanabara Bay, Atlantic Ocean",
     "famousFor": "Christ the Redeemer, Copacabana Beach, Carnival, Sugarloaf Mountain",
@@ -1722,13 +1722,13 @@
     "lng": 103.8333,
     "image": "/images/where-in-world/day-031.webp",
     "focalPoint": {
-      "x": 61,
-      "y": 52
+      "x": 50,
+      "y": 50
     },
-    "credit": "Bijay Chaurasia",
-    "license": "CC BY-SA 4.0",
+    "credit": "Fabio Achilli from Milano, Italy",
+    "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Singapore-3499.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:ION_Orchard_and_Orchard_Road,_Singapore_(42345667100).jpg",
     "population": "5.9 million",
     "waterFeature": "Strait of Malacca, Singapore Strait, Marina Bay",
     "famousFor": "Marina Bay Sands, Gardens by the Bay, Changi Airport, Hawker Centers",
@@ -2349,13 +2349,13 @@
     "lng": 11.2542,
     "image": "/images/where-in-world/day-042.webp",
     "focalPoint": {
-      "x": 56,
-      "y": 51
+      "x": 50,
+      "y": 50
     },
-    "credit": "Gary Campbell-Hall",
-    "license": "CC BY 2.0",
+    "credit": "sailko",
+    "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cattedrale_di_Santa_Maria_del_Fiore_%E2%80%93_Il_Duomo_di_Firenze.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mora_d'oltrarno,_veduta_dalla_torre.JPG",
     "population": "380,000 (1M metro)",
     "waterFeature": "Arno River",
     "famousFor": "Uffizi Gallery, Duomo, Michelangelo's David, Ponte Vecchio, Renaissance art",
@@ -3261,13 +3261,13 @@
     "lng": -118.25,
     "image": "/images/where-in-world/day-058.webp",
     "focalPoint": {
-      "x": 40,
-      "y": 61
+      "x": 50,
+      "y": 50
     },
-    "credit": "Gnaphron",
+    "credit": "Ken Lund from Reno, Nevada, USA",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hollywood_sign_(8485145044).jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Western_Avenue,_Los_Angeles,_California_(14516334634).jpg",
     "population": "4 million (13M metro)",
     "waterFeature": "Pacific Ocean, Los Angeles River",
     "famousFor": "Hollywood, Beverly Hills, Beaches, Entertainment industry",
@@ -3603,13 +3603,13 @@
     "lng": 13.405,
     "image": "/images/where-in-world/day-064.webp",
     "focalPoint": {
-      "x": 46,
-      "y": 49
+      "x": 50,
+      "y": 50
     },
-    "credit": "Thomas Wolf , www.foto-tw.de",
-    "license": "CC BY-SA 3.0",
+    "credit": "Paul Korecky",
+    "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_abends.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2018-08-09_DE_Berlin-Mitte_%26_Berlin-Friedrichshain-Kreuzberg,_Friedrichstra%C3%9Fe,_Checkpoint_Charlie_(49916579701).jpg",
     "population": "3.7 million (6M metro)",
     "waterFeature": "Spree River, Havel River",
     "famousFor": "Brandenburg Gate, Berlin Wall, Museum Island, Nightlife",
@@ -3774,13 +3774,13 @@
     "lng": 37.6178,
     "image": "/images/where-in-world/day-067.webp",
     "focalPoint": {
-      "x": 49,
-      "y": 52
+      "x": 50,
+      "y": 50
     },
-    "credit": "U.S. Department of State",
-    "license": "Public domain",
+    "credit": "Florstein (Telegram:WikiPhoto.Space)",
+    "license": "CC BY-SA 4.0",
     "licenseUrl": "",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Saint_Basil%27s_Cathedral_and_the_Red_Square.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Arbat_Street_in_MSK.jpg",
     "population": "12.5 million (17M metro)",
     "waterFeature": "Moskva River",
     "famousFor": "Red Square, Kremlin, St. Basil's Cathedral, Metro system",
@@ -5085,13 +5085,13 @@
     "lng": 35.4444,
     "image": "/images/where-in-world/day-090.webp",
     "focalPoint": {
-      "x": 56,
-      "y": 45
+      "x": 50,
+      "y": 50
     },
-    "credit": "Dudva",
-    "license": "CC BY-SA 4.0",
+    "credit": "Bernard Gagnon",
+    "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Al_Khazneh_(The_Treasury)_in_Petra.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Near_Al-Siq,_Petra.jpg",
     "population": "Ancient ruins (nearby town 30,000)",
     "waterFeature": "Wadi Musa",
     "famousFor": "The Treasury, Monastery, Siq canyon, Rock-cut architecture",
@@ -5142,13 +5142,13 @@
     "lng": 23.7281,
     "image": "/images/where-in-world/day-091.webp",
     "focalPoint": {
-      "x": 49,
-      "y": 58
+      "x": 50,
+      "y": 50
     },
-    "credit": "Giles Laurent",
+    "credit": "Jean Housen",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:1029_Acropolis_of_Athens_in_Greece_at_night_Photo_by_Giles_Laurent.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:20211101_081_athens.jpg",
     "population": "3.2 million (3.8M metro)",
     "waterFeature": "Aegean Sea, Saronic Gulf",
     "famousFor": "Acropolis, Parthenon, Ancient Agora, Temple of Zeus",
@@ -7023,13 +7023,13 @@
     "lng": 35.2256,
     "image": "/images/where-in-world/day-124.webp",
     "focalPoint": {
-      "x": 58,
-      "y": 55
+      "x": 50,
+      "y": 50
     },
-    "credit": "askii",
-    "license": "CC BY-SA 2.0",
+    "credit": "מקף־עברי",
+    "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dome_of_the_Rock_seen_from_the_Mount_of_Olives_(12395649153)_(cropped).jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ben_Yehuda_Street,_Jerusalem,_April_2025_01.jpg",
     "population": "920,000",
     "waterFeature": "Kidron Valley, historic water systems",
     "famousFor": "Western Wall, Dome of the Rock, Church of Holy Sepulchre, Old City",
@@ -17226,13 +17226,13 @@
     "lng": -72.5456,
     "image": "/images/where-in-world/day-303.webp",
     "focalPoint": {
-      "x": 53,
-      "y": 60
+      "x": 50,
+      "y": 50
     },
-    "credit": "Draceane",
+    "credit": "Laslovarga",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_2023_(012).jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ollanta,_Ollantaytambo,_Peru_-_Laslovarga_(5).jpg",
     "population": "",
     "waterFeature": "",
     "famousFor": "Reading an Inca settlement through its terraces.",
@@ -17340,13 +17340,13 @@
     "lng": 78.0421,
     "image": "/images/where-in-world/day-305.webp",
     "focalPoint": {
-      "x": 39,
+      "x": 50,
       "y": 50
     },
-    "credit": "Yann ( talk )",
-    "license": "CC BY-SA 4.0",
+    "credit": "juggadery",
+    "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Taj_Mahal,_Agra,_India.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Agra_3_-_Taj_Ganj_rooftop_panorama_(27666936847).jpg",
     "population": "",
     "waterFeature": "",
     "famousFor": "Taj Mahal",
@@ -17457,10 +17457,10 @@
       "x": 50,
       "y": 50
     },
-    "credit": "pictures Jettcom",
+    "credit": "ma luyao",
     "license": "CC BY 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:September_Badaling_China_-_Master_Asia_Photography_2014_The_Great_Wall_-_panoramio_(4).jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yanqing,_Beijing,_China_-_panoramio_(16).jpg",
     "population": "",
     "waterFeature": "",
     "famousFor": "Great Wall of China",
@@ -17511,13 +17511,13 @@
     "lng": -72.545,
     "image": "/images/where-in-world/day-308.webp",
     "focalPoint": {
-      "x": 42,
-      "y": 53
+      "x": 50,
+      "y": 50
     },
-    "credit": "Draceane",
+    "credit": "Arabsalam",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_2023_(012).jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Machu_Picchu_pueblo_Peru_97.jpg",
     "population": "",
     "waterFeature": "",
     "famousFor": "Machu Picchu",
@@ -17568,13 +17568,13 @@
     "lng": -74.0445,
     "image": "/images/where-in-world/day-309.webp",
     "focalPoint": {
-      "x": 59,
-      "y": 48
+      "x": 50,
+      "y": 50
     },
-    "credit": "Daniele Pieroni",
-    "license": "CC BY-SA 2.0",
+    "credit": "Derek Jensen (Tysto)",
+    "license": "Public domain",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Luchtfoto_van_Lower_Manhattan.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chinatown-manhattan-2004.jpg",
     "population": "",
     "waterFeature": "",
     "famousFor": "Statue of Liberty",
@@ -17625,13 +17625,13 @@
     "lng": 35.4444,
     "image": "/images/where-in-world/day-310.webp",
     "focalPoint": {
-      "x": 52,
-      "y": 61
+      "x": 50,
+      "y": 50
     },
-    "credit": "American Colony (Jerusalem). Photo Dept.",
-    "license": "Public domain",
+    "credit": "I would appreciate being notified if you use my work outside",
+    "license": "CC BY-SA 4.0",
     "licenseUrl": "",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Petra-Locomotive.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maan,_autobusov%C3%A9_n%C3%A1dra%C5%BE%C3%AD.jpg",
     "population": "",
     "waterFeature": "",
     "famousFor": "Petra",
@@ -17683,12 +17683,12 @@
     "image": "/images/where-in-world/day-311.webp",
     "focalPoint": {
       "x": 50,
-      "y": 48
+      "y": 50
     },
-    "credit": "Diego Delso",
+    "credit": "Rodw",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Stonehenge,_Condado_de_Wiltshire,_Inglaterra,_2014-08-12,_DD_09.JPG",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:15_High_Street,_Devizes_02.jpg",
     "population": "",
     "waterFeature": "",
     "famousFor": "Stonehenge",
@@ -17967,13 +17967,13 @@
     "lng": 2.1204,
     "image": "/images/where-in-world/day-316.webp",
     "focalPoint": {
-      "x": 58,
-      "y": 49
+      "x": 50,
+      "y": 50
     },
-    "credit": "Ron Cogswell",
-    "license": "CC BY 2.0",
+    "credit": "Sebring12Hrs",
+    "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buckingham_Fountain_Grant_Park_Chicago_(IL)_September_2014_(15265761358).jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Immeuble,_85_rue_de_la_Paroisse,_Versailles.jpg",
     "population": "",
     "waterFeature": "",
     "famousFor": "Palace of Versailles",
@@ -17987,7 +17987,7 @@
       "Urban Fingerprint: Notice the street scale, building density, and local transit of Versailles (distinct historic character).",
       "Signature Identity: Connect the visual clues in this frame to Palace of Versailles in France."
     ],
-    "whyHereNote": "Versailles is a commune in the department of Yvelines, Île-de-France. It is known for the Château de Versailles and the Gardens of Versailles, the latter of which is designated a UNESCO World Heritage Site. Located in the western suburbs of the French capital, 17.1 km (10.6 mi) from the centre of Paris, Versailles is a wealthy suburb of Paris with a service-based economy and is a major tourist destination.",
+    "whyHereNote": "Versailles is an affluent French city southwest of Paris, known as much for its grand 17th-century avenues, Place d'Armes, and market squares around Rue de la Paroisse as for its royal chateau.",
     "funFact": "Symbol of absolute monarchy. Hall of Mirrors is iconic.",
     "funFactSource": "Geonauts Landmarks",
     "whyHereId": "",
@@ -18024,13 +18024,13 @@
     "lng": 10.3966,
     "image": "/images/where-in-world/day-317.webp",
     "focalPoint": {
-      "x": 51,
-      "y": 62
+      "x": 50,
+      "y": 50
     },
-    "credit": "Arne Müseler",
-    "license": "CC BY-SA 3.0 de",
+    "credit": "Camelia.boban",
+    "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Italy_-_Pisa.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lungarno_(Pisa)_16.jpg",
     "population": "",
     "waterFeature": "",
     "famousFor": "Leaning Tower of Pisa",
@@ -18138,13 +18138,13 @@
     "lng": -109.3497,
     "image": "/images/where-in-world/day-319.webp",
     "focalPoint": {
-      "x": 61,
-      "y": 52
+      "x": 50,
+      "y": 50
     },
-    "credit": "kallerna",
-    "license": "CC BY-SA 4.0",
+    "credit": "Docrgd",
+    "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Easter_Island_5.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fishing_boats_in_Hanga_Roa_Harbor.jpg",
     "population": "",
     "waterFeature": "",
     "famousFor": "Moai Statues",
@@ -18595,12 +18595,12 @@
     "image": "/images/where-in-world/day-327.webp",
     "focalPoint": {
       "x": 50,
-      "y": 48
+      "y": 50
     },
-    "credit": "Dang Son",
-    "license": "CC0",
+    "credit": "663highland",
+    "license": "CC BY-SA 4.0",
     "licenseUrl": "",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:12-Chureito-pagoda-and-Mount-Fuji-Japan_(29677439878).jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:170505_Kawaguchiko_Station_Kawaguchiko_Yamanashi_pref_Japan01s3.jpg",
     "population": "",
     "waterFeature": "",
     "famousFor": "Mount Fuji",
@@ -19107,13 +19107,13 @@
     "lng": 12.4539,
     "image": "/images/where-in-world/day-336.webp",
     "focalPoint": {
-      "x": 38,
-      "y": 57
+      "x": 50,
+      "y": 50
     },
-    "credit": "valyag",
+    "credit": "Ulrich Peters",
     "license": "CC BY-SA 3.0",
     "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Saint_Peter%27s_Square_from_the_dome.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Via_Della_Conciliazione_(157833547).jpeg",
     "population": "",
     "waterFeature": "",
     "famousFor": "St. Peter's Basilica",
@@ -19393,12 +19393,12 @@
     "image": "/images/where-in-world/day-341.webp",
     "focalPoint": {
       "x": 50,
-      "y": 48
+      "y": 50
     },
-    "credit": "James St. John",
+    "credit": "Phillip Capper from Wellington, New Zealand",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Devil's_Throat_(Iguazu_Falls,_Iguazu_River,_Brazil-Argentina_border)_(40212811531).jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Confluence_of_the_Iguazu_and_Parana_rivers,_Puerto_Iguazu,_Misiones,_Argentina,_6th._Jan._2011_-_Flickr_-_PhillipC.jpg",
     "population": "",
     "waterFeature": "",
     "famousFor": "Iguazu Falls",
@@ -19566,10 +19566,10 @@
       "x": 50,
       "y": 50
     },
-    "credit": "Karine Hermes",
-    "license": "CC BY-SA 4.0",
+    "credit": "James Martins",
+    "license": "CC BY 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Teatro_Amazonas_Atualmente_01.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Centro,_Manaus_-_AM,_Brazil_-_panoramio.jpg",
     "population": "",
     "waterFeature": "",
     "famousFor": "Amazon Rainforest",
@@ -19734,13 +19734,13 @@
     "lng": 134.6939,
     "image": "/images/where-in-world/day-347.webp",
     "focalPoint": {
-      "x": 57,
-      "y": 56
+      "x": 50,
+      "y": 50
     },
-    "credit": "Bernard Gagnon",
-    "license": "CC BY-SA 3.0",
+    "credit": "名古屋太郎",
+    "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Himeji02.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:240726_Shinkansen_923_running_through_Himeji_city.jpg",
     "population": "",
     "waterFeature": "",
     "famousFor": "Himeji Castle",
@@ -20248,12 +20248,12 @@
     "image": "/images/where-in-world/day-356.webp",
     "focalPoint": {
       "x": 50,
-      "y": 48
+      "y": 50
     },
-    "credit": "Ahmed Amir",
-    "license": "CC BY-SA 4.0",
+    "credit": "Marc Ryckaert",
+    "license": "CC BY 3.0",
     "licenseUrl": "",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pyramids_of_Meroe_in_Bajrawiya,_Sudan_09.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aswan_Corniche_R01.jpg",
     "population": "",
     "waterFeature": "",
     "famousFor": "Nile River",

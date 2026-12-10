@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Share2,
   Sparkles,
+  ZoomIn,
   ZoomOut,
 } from "lucide-react";
 import land from "../data/connection-land.json";
@@ -125,6 +126,180 @@ function saveProgress(data) {
   } catch {
     // ignore storage limits
   }
+}
+
+function DetectivePhotoViewport({ src, alt, clueLevel, revealed, difficulty }) {
+  const boxRef = useRef(null);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [dragging, setDragging] = useState(false);
+  const dragRef = useRef(null);
+  const pinchRef = useRef(null);
+
+  const clampPan = (nx, ny, z) => {
+    const el = boxRef.current;
+    if (!el || z <= 1) return { x: 0, y: 0 };
+    const maxX = ((z - 1) * el.clientWidth) / 2;
+    const maxY = ((z - 1) * el.clientHeight) / 2;
+    return {
+      x: Math.max(-maxX, Math.min(maxX, nx)),
+      y: Math.max(-maxY, Math.min(maxY, ny)),
+    };
+  };
+
+  const applyZoom = (nextZ, focalPan = pan) => {
+    const z = Math.max(1, Math.min(4, Math.round(nextZ * 100) / 100));
+    setZoom(z);
+    setPan(z <= 1 ? { x: 0, y: 0 } : clampPan(focalPan.x * (z / Math.max(1, zoom)), focalPan.y * (z / Math.max(1, zoom)), z));
+  };
+
+  const onPointerDown = (e) => {
+    if (e.pointerType === "touch") return; // handled by touch events for clean pinch support
+    if (zoom <= 1) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    setDragging(true);
+    dragRef.current = { sx: e.clientX, sy: e.clientY, px: pan.x, py: pan.y };
+  };
+
+  const onPointerMove = (e) => {
+    if (!dragRef.current || e.pointerType === "touch") return;
+    const dx = e.clientX - dragRef.current.sx;
+    const dy = e.clientY - dragRef.current.sy;
+    setPan(clampPan(dragRef.current.px + dx, dragRef.current.py + dy, zoom));
+  };
+
+  const onPointerUp = () => {
+    dragRef.current = null;
+    setDragging(false);
+  };
+
+  const onTouchStart = (e) => {
+    if (e.touches.length === 2) {
+      const dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      pinchRef.current = { dist, startZoom: zoom };
+      dragRef.current = null;
+      setDragging(true);
+    } else if (e.touches.length === 1 && zoom > 1) {
+      dragRef.current = {
+        sx: e.touches[0].clientX,
+        sy: e.touches[0].clientY,
+        px: pan.x,
+        py: pan.y,
+      };
+      setDragging(true);
+    }
+  };
+
+  const onTouchMove = (e) => {
+    if (e.touches.length === 2 && pinchRef.current) {
+      e.preventDefault();
+      const dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      const nextZ = Math.max(1, Math.min(4, pinchRef.current.startZoom * (dist / pinchRef.current.dist)));
+      setZoom(Math.round(nextZ * 100) / 100);
+      setPan((p) => (nextZ <= 1 ? { x: 0, y: 0 } : clampPan(p.x, p.y, nextZ)));
+    } else if (e.touches.length === 1 && dragRef.current && zoom > 1) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - dragRef.current.sx;
+      const dy = e.touches[0].clientY - dragRef.current.sy;
+      setPan(clampPan(dragRef.current.px + dx, dragRef.current.py + dy, zoom));
+    }
+  };
+
+  const onTouchEnd = () => {
+    pinchRef.current = null;
+    dragRef.current = null;
+    setDragging(false);
+  };
+
+  const onWheel = (e) => {
+    if (!e.ctrlKey && zoom === 1 && e.deltaY > 0) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.35 : -0.35;
+    applyZoom(zoom + delta);
+  };
+
+  const handleDoubleClick = () => {
+    if (zoom > 1.2) applyZoom(1);
+    else applyZoom(2.5);
+  };
+
+  return (
+    <>
+      <div
+        ref={boxRef}
+        className={`witw-viewport ${zoom > 1 ? "is-zoomed" : ""} ${dragging ? "is-dragging" : ""}`}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        onWheel={onWheel}
+        onDoubleClick={handleDoubleClick}
+      >
+        <img
+          src={src}
+          alt={alt}
+          draggable={false}
+          style={{
+            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+            transformOrigin: "center center",
+            transition: dragging ? "none" : "transform 0.2s ease-out",
+          }}
+        />
+        <span className="witw-shot-badge">
+          <Eye size={13} />
+          {zoom > 1.05
+            ? `${zoom.toFixed(1)}× Zoom · Drag to inspect`
+            : "Full Scene · Pinch or + to zoom"}
+        </span>
+        <span className="witw-diff-badge">{difficulty}</span>
+      </div>
+
+      <div className="witw-photo-controls">
+        <div className="witw-zoom-steps">
+          <button
+            type="button"
+            className="witw-zoom-dot"
+            aria-label="Zoom out"
+            onClick={() => applyZoom(zoom - 0.6)}
+            disabled={zoom <= 1}
+          >
+            <ZoomOut size={13} />
+          </button>
+          {[1, 2, 3.5].map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              className={`witw-zoom-dot unlocked ${Math.abs(zoom - preset) < 0.25 ? "current" : ""}`}
+              onClick={() => applyZoom(preset)}
+            >
+              {preset === 1 ? "1× Full" : preset === 2 ? "2× Street" : "3.5× Detail"}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="witw-zoom-dot unlocked"
+            aria-label="Zoom in"
+            onClick={() => applyZoom(zoom + 0.6)}
+            disabled={zoom >= 4}
+          >
+            <ZoomIn size={13} />
+          </button>
+        </div>
+        <span className="witw-clue-meter">
+          {revealed ? "Solved View" : `Clues ${clueLevel}/3 unlocked`}
+        </span>
+      </div>
+    </>
+  );
 }
 
 function PinDropGlobe({ target, guesses, revealed, onDropPin }) {
@@ -640,7 +815,7 @@ export default function WhereInTheWorld({ onNavigate }) {
     const progress = readProgress();
     let streak = 0;
     for (let d = todayDoy; d >= 1; d--) {
-      if (progress[String(d)]?.won) streak += 1;
+      if (progress[String(d)]?.won || (d === todayDoy && won)) streak += 1;
       else if (d < todayDoy) break;
     }
     return streak;
@@ -658,10 +833,6 @@ export default function WhereInTheWorld({ onNavigate }) {
       </div>
     );
   }
-
-  const scaleVal = effectiveZoom === 1 ? 2.2 : effectiveZoom === 2 ? 1.45 : 1;
-  const fx = currentItem.focalPoint?.x ?? 50;
-  const fy = currentItem.focalPoint?.y ?? 52;
 
   return (
     <div className="witw-shell">
@@ -695,54 +866,14 @@ export default function WhereInTheWorld({ onNavigate }) {
 
         <div className="witw-grid">
           <div className="witw-photo-card">
-            <div className="witw-viewport">
-              <img
-                src={currentItem.image}
-                alt={revealed ? `${currentItem.city}, ${currentItem.country}` : "Real travel photograph visual detective challenge"}
-                style={{
-                  transform: `scale(${scaleVal})`,
-                  transformOrigin: `${fx}% ${fy}%`,
-                }}
-              />
-              <span className="witw-shot-badge">
-                <Eye size={13} />
-                {effectiveZoom === 1
-                  ? "Shot 1/3 · Tight Detail"
-                  : effectiveZoom === 2
-                  ? "Shot 2/3 · Street Context"
-                  : "Shot 3/3 · Full Photo"}
-              </span>
-              <span className="witw-diff-badge">{currentItem.difficulty}</span>
-            </div>
-
-            <div className="witw-photo-controls">
-              <div className="witw-zoom-steps">
-                {[1, 2, 3].map((lvl) => {
-                  const unlocked = revealed || lvl <= effectiveZoom;
-                  return (
-                    <button
-                      key={lvl}
-                      type="button"
-                      className={`witw-zoom-dot ${unlocked ? "unlocked" : ""} ${effectiveZoom === lvl ? "current" : ""}`}
-                      onClick={() => {
-                        if (unlocked) setZoomStage(lvl);
-                      }}
-                    >
-                      {lvl === 1 ? "1 · Zoomed" : lvl === 2 ? "2 · Wider" : "3 · Full"}
-                    </button>
-                  );
-                })}
-              </div>
-              {!revealed && effectiveZoom < 3 && (
-                <button
-                  type="button"
-                  className="witw-pill-btn"
-                  onClick={() => setZoomStage((z) => Math.min(3, z + 1))}
-                >
-                  <ZoomOut size={14} /> Zoom Out for Clue
-                </button>
-              )}
-            </div>
+            <DetectivePhotoViewport
+              key={currentItem.image}
+              src={currentItem.image}
+              alt={revealed ? `${currentItem.city}, ${currentItem.country}` : "Real travel photograph visual detective challenge"}
+              clueLevel={effectiveZoom}
+              revealed={revealed}
+              difficulty={currentItem.difficulty}
+            />
 
             {revealed && (
               <div className="witw-credit">
