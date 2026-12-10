@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Archive,
   ArrowUpRight,
-  Calendar,
   Camera,
   Check,
   Compass,
@@ -13,6 +11,7 @@ import {
   MapPin,
   Pause,
   Play,
+  RotateCcw,
   Share2,
   Sparkles,
   ZoomOut,
@@ -59,6 +58,52 @@ function compassBearing(lat1, lon1, lat2, lon2) {
   return dirs[Math.round(deg / 45) % 8];
 }
 
+function pointInRing(lon, lat, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0];
+    const yi = ring[i][1];
+    const xj = ring[j][0];
+    const yj = ring[j][1];
+    const intersect =
+      yi > lat !== yj > lat &&
+      lon < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-12) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function findCountryName(countries, lat, lng) {
+  if (!Array.isArray(countries) || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+    return "";
+  }
+  for (const feat of countries) {
+    const geom = feat?.geometry;
+    if (!geom) continue;
+    const polys =
+      geom.type === "MultiPolygon" ? geom.coordinates : [geom.coordinates];
+    for (const poly of polys) {
+      if (poly[0] && pointInRing(lng, lat, poly[0])) {
+        let inHole = false;
+        for (let h = 1; h < poly.length; h++) {
+          if (pointInRing(lng, lat, poly[h])) {
+            inHole = true;
+            break;
+          }
+        }
+        if (!inHole) return feat.properties?.name || "";
+      }
+    }
+  }
+  return "Open Ocean";
+}
+
+function formatCoordLabel(lat, lng) {
+  const ns = lat >= 0 ? "N" : "S";
+  const ew = lng >= 0 ? "E" : "W";
+  return `${Math.abs(lat).toFixed(1)}°${ns}, ${Math.abs(lng).toFixed(1)}°${ew}`;
+}
+
 function getTodayDoy() {
   const now = new Date();
   const start = new Date(now.getFullYear(), 0, 0);
@@ -85,14 +130,34 @@ function saveProgress(data) {
 function PinDropGlobe({ target, guesses, revealed, onDropPin }) {
   const containerRef = useRef(null);
   const globeRef = useRef(null);
+  const countriesRef = useRef([]);
   const onDropPinRef = useRef(onDropPin);
   const revealedRef = useRef(revealed);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [countries, setCountries] = useState([]);
+  const [aimPin, setAimPin] = useState(null);
 
   useEffect(() => {
     onDropPinRef.current = onDropPin;
     revealedRef.current = revealed;
   }, [onDropPin, revealed]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/data/world-countries-110m.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((geo) => {
+        if (!active || !geo?.features) return;
+        countriesRef.current = geo.features;
+        setCountries(geo.features);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const aimCountry = aimPin?.country || "";
 
   const pointsData = useMemo(() => {
     const pts = guesses
@@ -104,6 +169,15 @@ function PinDropGlobe({ target, guesses, revealed, onDropPin }) {
         label: `${i + 1}. ${g.label} (${g.distanceKm} km)`,
         size: g.win ? 0.55 : 0.42,
       }));
+    if (aimPin && !revealed) {
+      pts.push({
+        lat: aimPin.lat,
+        lng: aimPin.lng,
+        color: "#38bdf8",
+        label: `Aimed: ${aimPin.country || formatCoordLabel(aimPin.lat, aimPin.lng)}`,
+        size: 0.62,
+      });
+    }
     if (revealed && target && Number.isFinite(target.lat) && Number.isFinite(target.lng)) {
       pts.push({
         lat: target.lat,
@@ -114,7 +188,20 @@ function PinDropGlobe({ target, guesses, revealed, onDropPin }) {
       });
     }
     return pts;
-  }, [guesses, revealed, target]);
+  }, [guesses, aimPin, revealed, target]);
+
+  const ringsData = useMemo(() => {
+    if (!aimPin || revealed) return [];
+    return [
+      {
+        lat: aimPin.lat,
+        lng: aimPin.lng,
+        maxR: 6,
+        propagationSpeed: 2.2,
+        repeatPeriod: 1100,
+      },
+    ];
+  }, [aimPin, revealed]);
 
   const arcsData = useMemo(() => {
     if (!revealed || !target || !Number.isFinite(target.lat)) return [];
@@ -141,7 +228,17 @@ function PinDropGlobe({ target, guesses, revealed, onDropPin }) {
         if (cancelled || !containerRef.current) return;
         const Globe = mod.default;
         const width = containerRef.current.clientWidth || 380;
-        const height = 300;
+        const height = 315;
+        const handleAim = (lat, lng, explicitCountry = "") => {
+          if (revealedRef.current || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
+          const country =
+            explicitCountry || findCountryName(countriesRef.current, lat, lng);
+          if (globeRef.current) {
+            globeRef.current.controls().autoRotate = false;
+          }
+          setAimPin({ lat, lng, country });
+        };
+
         instance = Globe()(containerRef.current)
           .width(width)
           .height(height)
@@ -151,23 +248,42 @@ function PinDropGlobe({ target, guesses, revealed, onDropPin }) {
           .showAtmosphere(true)
           .atmosphereColor("#4fa87c")
           .atmosphereAltitude(0.14)
+          .polygonAltitude(0.004)
+          .polygonCapColor(() => "rgba(255, 255, 255, 0.01)")
+          .polygonSideColor(() => "rgba(0, 0, 0, 0)")
+          .polygonStrokeColor(() => "rgba(214, 237, 156, 0.5)")
+          .onPolygonClick((poly, _event, coords) => {
+            if (coords && Number.isFinite(coords.lat) && Number.isFinite(coords.lng)) {
+              handleAim(coords.lat, coords.lng, poly?.properties?.name || "");
+            }
+          })
           .pointAltitude("size")
           .pointRadius(0.65)
           .pointColor("color")
           .pointLabel("label")
+          .ringColor(() => "#38bdf8")
+          .ringMaxRadius("maxR")
+          .ringPropagationSpeed("propagationSpeed")
+          .ringRepeatPeriod("repeatPeriod")
           .arcColor("color")
           .arcDashLength(0.45)
           .arcDashGap(0.2)
           .arcDashAnimateTime(1400)
           .onGlobeClick(({ lat, lng }) => {
-            if (!revealedRef.current && Number.isFinite(lat) && Number.isFinite(lng)) {
-              onDropPinRef.current?.(lat, lng);
-            }
+            handleAim(lat, lng);
           });
 
-        instance.controls().autoRotate = !revealedRef.current;
-        instance.controls().autoRotateSpeed = 0.45;
-        instance.pointOfView({ lat: 20, lng: 12, altitude: 2.15 }, 0);
+        const controls = instance.controls();
+        controls.autoRotate = !revealedRef.current;
+        controls.autoRotateSpeed = 0.35;
+        controls.enablePan = false;
+        controls.minDistance = 125;
+        controls.maxDistance = 420;
+        controls.addEventListener("start", () => {
+          controls.autoRotate = false;
+        });
+
+        instance.pointOfView({ lat: 20, lng: 12, altitude: 2.1 }, 0);
         globeRef.current = instance;
       })
       .catch(() => {
@@ -185,12 +301,32 @@ function PinDropGlobe({ target, guesses, revealed, onDropPin }) {
 
   useEffect(() => {
     if (!globeRef.current) return;
-    globeRef.current.pointsData(pointsData).arcsData(arcsData);
+    globeRef.current
+      .polygonsData(countries)
+      .polygonCapColor((poly) =>
+        aimCountry && poly?.properties?.name === aimCountry
+          ? "rgba(56, 189, 248, 0.24)"
+          : "rgba(255, 255, 255, 0.01)"
+      )
+      .polygonStrokeColor((poly) =>
+        aimCountry && poly?.properties?.name === aimCountry
+          ? "#38bdf8"
+          : "rgba(214, 237, 156, 0.5)"
+      )
+      .pointsData(pointsData)
+      .ringsData(ringsData)
+      .arcsData(arcsData);
     if (revealed && target && Number.isFinite(target.lat)) {
       globeRef.current.pointOfView({ lat: target.lat, lng: target.lng, altitude: 1.55 }, 900);
       globeRef.current.controls().autoRotate = false;
     }
-  }, [pointsData, arcsData, revealed, target]);
+  }, [countries, aimCountry, pointsData, ringsData, arcsData, revealed, target]);
+
+  const confirmAimPin = () => {
+    if (!aimPin || revealed) return;
+    onDropPinRef.current?.(aimPin.lat, aimPin.lng, aimPin.country);
+    setAimPin(null);
+  };
 
   if (webglFailed) {
     return (
@@ -204,7 +340,8 @@ function PinDropGlobe({ target, guesses, revealed, onDropPin }) {
             const rect = e.currentTarget.getBoundingClientRect();
             const lng = ((e.clientX - rect.left) / rect.width) * 360 - 180;
             const lat = 90 - ((e.clientY - rect.top) / rect.height) * 180;
-            onDropPin?.(lat, lng);
+            const country = findCountryName(countriesRef.current, lat, lng);
+            setAimPin({ lat, lng, country });
           }}
         >
           <path d={landPath} fill="#1f4134" stroke="#3c6e59" strokeWidth="0.4" />
@@ -212,9 +349,21 @@ function PinDropGlobe({ target, guesses, revealed, onDropPin }) {
             <circle key={i} cx={p.lng} cy={-p.lat} r={p.win ? 4.2 : 3.2} fill={p.color} stroke="#0b1612" strokeWidth="0.8" />
           ))}
         </svg>
-        <div className="witw-globe-hint">
-          <span>Click map to drop a pin</span>
-          <span>Bullseye &lt; {BULLSEYE_KM} km</span>
+        <div className="witw-globe-confirm-bar">
+          {revealed ? (
+            <span className="witw-aim-status">Target pinned in lime · Within {BULLSEYE_KM} km = Win</span>
+          ) : aimPin ? (
+            <>
+              <span className="witw-aim-status">
+                Aimed: <strong>{aimPin.country || "Map"}</strong> ({formatCoordLabel(aimPin.lat, aimPin.lng)})
+              </span>
+              <button type="button" className="witw-confirm-pin-btn" onClick={confirmAimPin}>
+                <MapPin size={14} /> Drop Pin Here
+              </button>
+            </>
+          ) : (
+            <span className="witw-aim-status">Tap map to aim a pin · Within {BULLSEYE_KM} km = Win</span>
+          )}
         </div>
       </div>
     );
@@ -223,9 +372,33 @@ function PinDropGlobe({ target, guesses, revealed, onDropPin }) {
   return (
     <div className="witw-globe-box">
       <div ref={containerRef} className="witw-globe-canvas" aria-label="Interactive 3D Earth pin dropper" />
-      <div className="witw-globe-hint">
-        <span>{revealed ? "Target pinned in lime" : "Click anywhere on the 3D globe to drop your pin"}</span>
-        <span>Within {BULLSEYE_KM} km = Win</span>
+      <div className="witw-globe-confirm-bar">
+        {revealed ? (
+          <span className="witw-aim-status">Target pinned in lime · Within {BULLSEYE_KM} km = Win</span>
+        ) : aimPin ? (
+          <>
+            <span className="witw-aim-status">
+              Aimed: <strong>{aimPin.country || "Target"}</strong> ({formatCoordLabel(aimPin.lat, aimPin.lng)})
+            </span>
+            <button type="button" className="witw-confirm-pin-btn" onClick={confirmAimPin}>
+              <MapPin size={14} /> Drop Pin Here
+            </button>
+          </>
+        ) : (
+          <>
+            <span className="witw-aim-status">Drag to spin · Tap any country to aim pin</span>
+            <button
+              type="button"
+              className="witw-recenter-btn"
+              onClick={() => {
+                globeRef.current?.pointOfView({ lat: 20, lng: 12, altitude: 2.1 }, 600);
+              }}
+              aria-label="Reset globe view"
+            >
+              <RotateCcw size={13} /> Reset
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
@@ -234,64 +407,71 @@ function PinDropGlobe({ target, guesses, revealed, onDropPin }) {
 export default function WhereInTheWorld({ onNavigate }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const todayDoy = useMemo(() => getTodayDoy(), []);
   const [activeDay, setActiveDay] = useState(() => {
     const p = new URLSearchParams(window.location.search);
     const d = Number(p.get("day"));
-    return Number.isFinite(d) && d >= 1 && d <= 365 ? d : getTodayDoy();
+    // Prevent peeking at future days beyond today's calendar date
+    return Number.isFinite(d) && d >= 1 && d <= getTodayDoy() ? d : getTodayDoy();
   });
-  const [guesses, setGuesses] = useState([]);
-  const [zoomStage, setZoomStage] = useState(1); // 1 = tight, 2 = medium, 3 = full
+  const [placeSlugParam] = useState(
+    () => new URLSearchParams(window.location.search).get("place") || ""
+  );
+
+  const [zoomStage, setZoomStage] = useState(1);
+  const [inputMode, setInputMode] = useState("city");
   const [query, setQuery] = useState("");
-  const [inputMode, setInputMode] = useState("city"); // 'city' | 'globe'
-  const [showArchive, setShowArchive] = useState(false);
+  const [guesses, setGuesses] = useState([]);
+  const [won, setWon] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Podcast audio state
   const [audioLoading, setAudioLoading] = useState(false);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [audioError, setAudioError] = useState("");
   const audioRef = useRef(null);
-  const audioUrlRef = useRef(null);
+  const blobUrlRef = useRef(null);
 
   useEffect(() => {
-    let mounted = true;
+    let active = true;
     fetch("/data/where-in-world-365.json")
       .then((r) => r.json())
       .then((list) => {
-        if (!mounted || !Array.isArray(list)) return;
+        if (!active || !Array.isArray(list)) return;
         setItems(list);
-        const params = new URLSearchParams(window.location.search);
-        const slug = params.get("place");
-        if (slug) {
-          const found = list.find((x) => x.slug === slug);
-          if (found) setActiveDay(found.dayOfYear);
+        if (placeSlugParam) {
+          const match = list.find(
+            (x) => x.slug === placeSlugParam && x.dayOfYear <= todayDoy
+          );
+          if (match) setActiveDay(match.dayOfYear);
         }
+        setLoading(false);
       })
-      .catch(() => {})
-      .finally(() => {
-        if (mounted) setLoading(false);
+      .catch(() => {
+        if (active) setLoading(false);
       });
     return () => {
-      mounted = false;
+      active = false;
     };
-  }, []);
+  }, [placeSlugParam, todayDoy]);
 
   const currentItem = useMemo(() => {
     if (!items.length) return null;
-    return items.find((x) => x.dayOfYear === activeDay) || items[0];
+    return items.find((i) => i.dayOfYear === activeDay) || items[0];
   }, [items, activeDay]);
 
-  const currentDayId = currentItem?.dayOfYear ?? null;
-
-  // Load saved state when day switches
   useEffect(() => {
-    if (!currentDayId) return;
-    const saved = readProgress()[String(currentDayId)];
+    if (!currentItem) return;
+    const saved = readProgress()[String(currentItem.dayOfYear)];
     if (saved) {
-      setGuesses(saved.guesses || []);
-      setZoomStage(saved.zoomStage || 1);
+      setGuesses(Array.isArray(saved.guesses) ? saved.guesses : []);
+      setWon(Boolean(saved.won));
+      setRevealed(Boolean(saved.revealed));
+      setZoomStage(saved.revealed ? 3 : Math.min(3, (saved.guesses?.length || 0) + 1));
     } else {
       setGuesses([]);
+      setWon(false);
+      setRevealed(false);
       setZoomStage(1);
     }
     setQuery("");
@@ -299,143 +479,179 @@ export default function WhereInTheWorld({ onNavigate }) {
     setAudioError("");
     if (audioRef.current) {
       audioRef.current.pause();
-      audioRef.current = null;
+      setAudioPlaying(false);
     }
-    if (audioUrlRef.current) {
-      URL.revokeObjectURL(audioUrlRef.current);
-      audioUrlRef.current = null;
-    }
-    setAudioPlaying(false);
-  }, [currentDayId]);
+  }, [currentItem]);
 
-  const won = guesses.some((g) => g.win);
-  const lost = !won && guesses.length >= MAX_GUESSES;
-  const revealed = won || lost;
-  const effectiveZoom = revealed ? 3 : zoomStage;
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) audioRef.current.pause();
+      if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
+    };
+  }, []);
 
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q || !items.length) return [];
-    return items
-      .filter((it) => `${it.city} ${it.country}`.toLowerCase().includes(q))
-      .slice(0, 7);
+    const seen = new Set();
+    const matches = [];
+    for (const item of items) {
+      const key = `${item.city}|${item.country}`.toLowerCase();
+      if (seen.has(key)) continue;
+      if (
+        item.city.toLowerCase().includes(q) ||
+        item.country.toLowerCase().includes(q) ||
+        (item.continent || "").toLowerCase().includes(q)
+      ) {
+        seen.add(key);
+        matches.push(item);
+      }
+      if (matches.length >= 6) break;
+    }
+    return matches;
   }, [query, items]);
 
-  function recordGuess(nextGuess) {
+  const recordGuess = (guessObj) => {
     if (!currentItem || revealed) return;
-    const nextGuesses = [...guesses, nextGuess];
-    const nextWon = nextGuess.win;
-    const nextZoom = nextWon || nextGuesses.length >= MAX_GUESSES ? 3 : Math.min(3, Math.max(zoomStage, nextGuesses.length + 1));
-    setGuesses(nextGuesses);
-    setZoomStage(nextZoom);
-    const store = readProgress();
-    store[String(currentItem.dayOfYear)] = {
-      guesses: nextGuesses,
-      zoomStage: nextZoom,
-      won: nextWon,
-    };
-    saveProgress(store);
-    trackUmami("where_in_world_guess", {
-      day: currentItem.dayOfYear,
-      won: nextWon,
-      attempt: nextGuesses.length,
-    });
-  }
+    const nextGuesses = [...guesses, guessObj];
+    const solved = guessObj.win;
+    const done = solved || nextGuesses.length >= MAX_GUESSES;
 
-  function submitCityGuess(pickedItem) {
+    setGuesses(nextGuesses);
+    if (solved) setWon(true);
+    if (done) setRevealed(true);
+    setZoomStage((z) => (done ? 3 : Math.min(3, Math.max(z, nextGuesses.length + 1))));
+
+    const all = readProgress();
+    all[String(currentItem.dayOfYear)] = {
+      guesses: nextGuesses,
+      won: solved,
+      revealed: done,
+      updatedAt: new Date().toISOString(),
+    };
+    saveProgress(all);
+    trackUmami("witw_guess", {
+      day: currentItem.dayOfYear,
+      city: currentItem.city,
+      attempt: nextGuesses.length,
+      won: solved,
+      mode: guessObj.type,
+    });
+  };
+
+  const submitCityGuess = (pickedItem) => {
     if (!currentItem || revealed) return;
-    const target =
+    const candidate =
       pickedItem ||
-      items.find((x) => `${x.city}, ${x.country}`.toLowerCase() === query.trim().toLowerCase()) ||
-      items.find((x) => x.city.toLowerCase() === query.trim().toLowerCase());
-    if (!target) return;
-    const isExact = target.slug === currentItem.slug;
-    const dist =
-      Number.isFinite(target.lat) && Number.isFinite(currentItem.lat)
-        ? haversineKm(target.lat, target.lng, currentItem.lat, currentItem.lng)
-        : isExact
-        ? 0
-        : 9999;
-    const dir = isExact ? "" : compassBearing(target.lat, target.lng, currentItem.lat, currentItem.lng);
+      items.find((i) => i.city.toLowerCase() === query.trim().toLowerCase()) ||
+      suggestions[0];
+    if (!candidate) return;
+
+    const km = haversineKm(candidate.lat, candidate.lng, currentItem.lat, currentItem.lng);
+    const sameCity =
+      candidate.slug === currentItem.slug ||
+      candidate.city.toLowerCase() === currentItem.city.toLowerCase() ||
+      km <= 60;
+    const bearing = sameCity
+      ? ""
+      : compassBearing(candidate.lat, candidate.lng, currentItem.lat, currentItem.lng);
+
     recordGuess({
       type: "city",
-      label: `${target.city}, ${target.country}`,
-      lat: target.lat,
-      lng: target.lng,
-      distanceKm: dist,
-      bearing: dir,
-      win: isExact || dist <= BULLSEYE_KM,
+      label: `${candidate.city}, ${candidate.country}`,
+      lat: candidate.lat,
+      lng: candidate.lng,
+      distanceKm: sameCity ? 0 : km,
+      bearing,
+      win: sameCity,
     });
     setQuery("");
-  }
+  };
 
-  function handleDropPin(lat, lng) {
+  const handleDropPin = (lat, lng, countryHint = "") => {
     if (!currentItem || revealed) return;
-    const dist = haversineKm(lat, lng, currentItem.lat, currentItem.lng);
-    const dir = compassBearing(lat, lng, currentItem.lat, currentItem.lng);
+    const km = haversineKm(lat, lng, currentItem.lat, currentItem.lng);
+    const hit = km <= BULLSEYE_KM;
+    const bearing = hit ? "" : compassBearing(lat, lng, currentItem.lat, currentItem.lng);
+    const tag = countryHint && countryHint !== "Open Ocean"
+      ? `${countryHint} (${formatCoordLabel(lat, lng)})`
+      : `Pin (${formatCoordLabel(lat, lng)})`;
     recordGuess({
-      type: "pin",
-      label: `Pin (${lat.toFixed(1)}°, ${lng.toFixed(1)}°)`,
+      type: "globe",
+      label: tag,
       lat,
       lng,
-      distanceKm: dist,
-      bearing: dir,
-      win: dist <= BULLSEYE_KM,
+      distanceKm: km,
+      bearing,
+      win: hit,
     });
-  }
+  };
 
-  async function togglePodcast() {
-    if (!currentItem?.podcastDialogue?.length) return;
+  const togglePodcast = async () => {
+    if (!currentItem) return;
     if (audioPlaying && audioRef.current) {
       audioRef.current.pause();
       setAudioPlaying(false);
       return;
     }
-    if (audioRef.current && audioUrlRef.current) {
-      audioRef.current.play().catch(() => {});
-      setAudioPlaying(true);
-      return;
+    if (audioRef.current && blobUrlRef.current) {
+      try {
+        await audioRef.current.play();
+        setAudioPlaying(true);
+        return;
+      } catch {
+        // re-synthesize if stale
+      }
     }
+    const dialogue = currentItem.podcastDialogue || [];
+    if (!dialogue.length) return;
     setAudioLoading(true);
     setAudioError("");
     try {
-      const blob = await createDialogueBlob(currentItem.podcastDialogue, 1.0);
+      const blob = await createDialogueBlob(dialogue);
+      if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
       const url = URL.createObjectURL(blob);
-      audioUrlRef.current = url;
+      blobUrlRef.current = url;
       const audio = new Audio(url);
-      audio.onended = () => setAudioPlaying(false);
-      audio.onerror = () => {
-        setAudioPlaying(false);
-        setAudioError("Could not play audio on this browser.");
-      };
       audioRef.current = audio;
+      audio.onended = () => setAudioPlaying(false);
       await audio.play();
       setAudioPlaying(true);
-      trackUmami("where_in_world_podcast_played", { day: currentItem.dayOfYear });
-    } catch (err) {
-      setAudioError(err?.message || "Podcast voice service temporarily busy.");
+      trackUmami("witw_podcast_played", { day: currentItem.dayOfYear, city: currentItem.city });
+    } catch (e) {
+      setAudioError(e?.message || "Could not load 2-voice podcast.");
     } finally {
       setAudioLoading(false);
     }
-  }
+  };
 
-  function copyShareCard() {
+  const copyShareCard = () => {
     if (!currentItem) return;
-    const boxes = guesses.map((g) => (g.win ? "📍" : g.distanceKm < 1200 ? "🟨" : "🟦")).join("");
-    const best = guesses.length ? Math.min(...guesses.map((g) => g.distanceKm)) : 0;
-    const line1 = `🌍 Geonauts Where in the World · ${currentItem.dateLabel} (Day ${currentItem.dayOfYear}/365)`;
-    const line2 = won ? `Solved in ${guesses.length}/${MAX_GUESSES} · Closest: ${best} km` : `Stumped (${MAX_GUESSES}/${MAX_GUESSES}) · Closest: ${best} km`;
-    const shareUrl = `https://www.geonautsguide.com/?view=whereintheworld&day=${currentItem.dayOfYear}`;
-    navigator.clipboard?.writeText(`${line1}\n${line2}\n${boxes}\n${shareUrl}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2400);
-    trackUmami("where_in_world_shared", { day: currentItem.dayOfYear });
-  }
+    const boxes = guesses.map((g) => (g.win ? "🟩" : g.distanceKm < 900 ? "🟨" : "🟧")).join("");
+    const score = won ? `${guesses.length}/${MAX_GUESSES}` : `X/${MAX_GUESSES}`;
+    const text = `Geonauts Where in the World? · ${currentItem.dateLabel} · ${score}\n${boxes}\nPlay today's real-photo mystery: https://www.geonautsguide.com/?view=whereintheworld`;
+    navigator.clipboard?.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2600);
+    });
+  };
+
+  const streakCount = useMemo(() => {
+    const progress = readProgress();
+    let streak = 0;
+    for (let d = todayDoy; d >= 1; d--) {
+      if (progress[String(d)]?.won) streak += 1;
+      else if (d < todayDoy) break;
+    }
+    return streak;
+  }, [todayDoy, won]);
+
+  const effectiveZoom = revealed ? 3 : zoomStage;
 
   if (loading || !currentItem) {
     return (
-      <div className="witw-shell" style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "80vh" }}>
-        <div style={{ textAlign: "center" }}>
+      <div className="witw-shell">
+        <div className="witw-main" style={{ textAlign: "center", paddingTop: 90 }}>
           <Compass size={32} color="#c8e64a" className="journal-spin" />
           <p style={{ marginTop: 12, color: "#cfe0d3" }}>Loading today’s real-world photo…</p>
         </div>
@@ -454,7 +670,8 @@ export default function WhereInTheWorld({ onNavigate }) {
           <div>
             <p className="witw-kicker">
               <Camera size={14} />
-              WHERE IN THE WORLD? · DAY {currentItem.dayOfYear} OF 365 · {currentItem.dateLabel.toUpperCase()}
+              WHERE IN THE WORLD? · TODAY’S PHOTO · {currentItem.dateLabel.toUpperCase()}
+              {streakCount > 0 ? ` · STREAK ${streakCount}` : ""}
             </p>
             <h1 className="witw-title">
               Spot the city from a <em>real street photo.</em>
@@ -472,12 +689,6 @@ export default function WhereInTheWorld({ onNavigate }) {
               onClick={() => setInputMode("globe")}
             >
               <Globe2 size={14} /> Drop 3D Globe Pin
-            </button>
-            <button
-              className={`witw-pill-btn ${showArchive ? "active" : ""}`}
-              onClick={() => setShowArchive((s) => !s)}
-            >
-              <Archive size={14} /> 365 Archive
             </button>
           </div>
         </div>
@@ -620,11 +831,11 @@ export default function WhereInTheWorld({ onNavigate }) {
                 </div>
               ))}
               {!revealed && (
-                <div style={{ fontSize: 12, color: "#9bb1a3", display: "flex", justifyContent: "space-between" }}>
+                <div style={{ fontSize: 12, color: "#9bb1a3", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <span>Attempts remaining: {MAX_GUESSES - guesses.length}</span>
                   <button
                     type="button"
-                    style={{ background: "none", border: "none", color: "#dfeb99", cursor: "pointer", padding: 0, fontSize: 12 }}
+                    style={{ background: "none", border: "none", color: "#9bb1a3", cursor: "pointer", textDecoration: "underline", fontSize: 12 }}
                     onClick={() => {
                       recordGuess({
                         type: "skip",
@@ -733,65 +944,9 @@ export default function WhereInTheWorld({ onNavigate }) {
                   See {currentItem.city} Through Time <ArrowUpRight size={15} />
                 </button>
               )}
-              <a
-                className="witw-ghost-btn"
-                href={`/explore/where-in-the-world/${currentItem.slug}/`}
-              >
-                Open SEO Detective Page <ArrowUpRight size={15} />
-              </a>
-              <button
-                type="button"
-                className="witw-ghost-btn"
-                onClick={() => {
-                  const nextD = (currentItem.dayOfYear % 365) + 1;
-                  const u = new URL(window.location.href);
-                  u.searchParams.set("day", String(nextD));
-                  u.searchParams.delete("place");
-                  window.history.replaceState({}, "", u);
-                  setActiveDay(nextD);
-                }}
-              >
-                <Calendar size={15} /> Try Next Day
-              </button>
-            </div>
-          </section>
-        )}
-
-        {showArchive && (
-          <section className="witw-archive-drawer">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 style={{ margin: 0, fontFamily: "'Lora', Georgia, serif" }}>
-                365-Day Where in the World Photo Archive
-              </h3>
-              <span style={{ fontSize: 12, color: "#9bb1a3" }}>Pick any calendar day to play</span>
-            </div>
-            <div className="witw-archive-grid">
-              {items.map((it) => (
-                <button
-                  type="button"
-                  key={it.dayOfYear}
-                  className={`witw-archive-tile ${it.dayOfYear === currentItem.dayOfYear ? "active" : ""}`}
-                  onClick={() => {
-                    const u = new URL(window.location.href);
-                    u.searchParams.set("day", String(it.dayOfYear));
-                    u.searchParams.delete("place");
-                    window.history.replaceState({}, "", u);
-                    setActiveDay(it.dayOfYear);
-                    setShowArchive(false);
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                >
-                  <img src={it.image} alt="" loading="lazy" />
-                  <div>
-                    <div style={{ fontSize: 11, color: "#dfeb99", fontWeight: 700 }}>
-                      Day {it.dayOfYear} · {it.dateLabel}
-                    </div>
-                    <div style={{ fontSize: 12.5, color: "#dce8df" }}>
-                      {readProgress()[String(it.dayOfYear)]?.won ? `${it.city} ✓` : "Play Mystery"}
-                    </div>
-                  </div>
-                </button>
-              ))}
+              <span className="witw-tomorrow-note">
+                New real-world photo mystery unlocks tomorrow
+              </span>
             </div>
           </section>
         )}

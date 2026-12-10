@@ -110,16 +110,15 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onPlan,
             }}
             onError={(e) => { e.currentTarget.style.display = 'none'; }}
           />
-          <span className="expedition-footsteps-badge">365 REAL PHOTOS · {todayPhoto.dateLabel?.toUpperCase() || 'TODAY'}</span>
+          <span className="expedition-footsteps-badge">TODAY’S REAL PHOTO · {todayPhoto.dateLabel?.toUpperCase() || 'DAILY'}</span>
         </div>
         <div className="expedition-footsteps-copy">
-          <p className="expedition-eyebrow">WHERE IN THE WORLD? · DAY {todayPhoto.dayOfYear} OF 365</p>
+          <p className="expedition-eyebrow">WHERE IN THE WORLD? · DAILY MYSTERY</p>
           <h2 id="witw-home-title">Can you spot this <em>real-world city?</em></h2>
           <p className="expedition-footsteps-hook">Zoom out across 3 visual detective clues, drop your pin on the 3D Earth, and unlock Claire &amp; Andrew’s 2-voice podcast reveal.</p>
           <p className="expedition-footsteps-stops">3-STAGE PHOTO ZOOM · 3D GLOBE PIN DROP · {todayPhoto.difficulty?.toUpperCase() || 'DAILY'} MYSTERY</p>
           <div className="expedition-footsteps-actions">
             <button className="expedition-button expedition-button-lime" onClick={onWhereInWorld}><Globe2 size={18} /> Play Today’s Photo Challenge <ArrowUpRight size={18} /></button>
-            <a className="expedition-footsteps-ghost" href="/explore/where-in-the-world/" style={{ textDecoration: 'none' }}>Browse all 365 photo mysteries</a>
           </div>
         </div>
       </section>
