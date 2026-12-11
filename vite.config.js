@@ -16,10 +16,18 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/explore\//, /^\/api\//, /^\/\.well-known\//, /\.xml$/],
         runtimeCaching: [
           {
-            urlPattern: /\/images\/(footsteps|borders|home|connections|through-time|where-in-world)\/.*\.(webp|jpg|jpeg|png)$/,
+            urlPattern: /\/images\/where-in-world\/.*\.(webp|jpg|jpeg|png)(\?.*)?$/,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'geonauts-witw-v2',
+              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 7 }
+            }
+          },
+          {
+            urlPattern: /\/images\/(footsteps|borders|home|connections|through-time)\/.*\.(webp|jpg|jpeg|png)$/,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'geonauts-images-v1',
+              cacheName: 'geonauts-images-v2',
               expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 30 }
             }
           },

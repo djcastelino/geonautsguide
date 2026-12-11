@@ -609,7 +609,7 @@ export default function WhereInTheWorld({ onNavigate }) {
 
   useEffect(() => {
     let active = true;
-    fetch("/data/where-in-world-365.json")
+    fetch("/data/where-in-world-365.json?v=20261211")
       .then((r) => r.json())
       .then((list) => {
         if (!active || !Array.isArray(list)) return;
@@ -868,7 +868,7 @@ export default function WhereInTheWorld({ onNavigate }) {
           <div className="witw-photo-card">
             <DetectivePhotoViewport
               key={currentItem.image}
-              src={currentItem.image}
+              src={`${currentItem.image}?v=20261211`}
               alt={revealed ? `${currentItem.city}, ${currentItem.country}` : "Real travel photograph visual detective challenge"}
               clueLevel={effectiveZoom}
               revealed={revealed}
