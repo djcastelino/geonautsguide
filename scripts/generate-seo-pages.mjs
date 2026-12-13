@@ -1312,12 +1312,44 @@ function main() {
               about: { "@type": "Place", name: `${w.city}, ${w.country}`, geo: { "@type": "GeoCoordinates", latitude: w.lat, longitude: w.lng } },
               url: `${SITE}${href}`,
             },
-            {
-              "@type": "ImageObject",
-              contentUrl: absImg(img),
-              creditText: w.credit || "Wikimedia Commons",
-              license: w.licenseUrl || "https://creativecommons.org/licenses/by-sa/4.0/",
-            },
+            (() => {
+              const rawCredit = (w.credit || "Wikimedia Commons").trim();
+              const licLabel = (w.license || "CC BY-SA 4.0").trim();
+              const licLower = licLabel.toLowerCase();
+              const fallbackLicUrl = licLower.includes("public domain")
+                ? "https://creativecommons.org/publicdomain/mark/1.0/"
+                : licLower.includes("cc0")
+                ? "https://creativecommons.org/publicdomain/zero/1.0/"
+                : licLower.includes("by-sa 3.0")
+                ? "https://creativecommons.org/licenses/by-sa/3.0/"
+                : licLower.includes("by 3.0")
+                ? "https://creativecommons.org/licenses/by/3.0/"
+                : licLower.includes("by 2.0")
+                ? "https://creativecommons.org/licenses/by/2.0/"
+                : "https://creativecommons.org/licenses/by-sa/4.0/";
+              const resolvedLic = (w.licenseUrl || "").trim() || fallbackLicUrl;
+              const srcUrl = (w.sourceUrl || "").trim();
+              const acquirePage = /^https?:\/\//i.test(srcUrl) && !/\.(webp|jpe?g|png|gif)(\?|$)/i.test(srcUrl)
+                ? srcUrl
+                : `${SITE}${href}`;
+              const isOrg = /wikimedia|geonauts|commons|nasa|archive|museum|program|wikipedia/i.test(rawCredit);
+              const notice = licLower.includes("public domain")
+                ? `Public domain (${rawCredit})`
+                : `© ${rawCredit} (${licLabel})`;
+              return {
+                "@type": "ImageObject",
+                contentUrl: absImg(img),
+                url: absImg(img),
+                creator: {
+                  "@type": isOrg ? "Organization" : "Person",
+                  name: rawCredit,
+                },
+                creditText: rawCredit,
+                copyrightNotice: notice,
+                license: resolvedLic,
+                acquireLicensePage: acquirePage,
+              };
+            })(),
           ],
         },
         eyebrow: `Where in the World? · Day ${w.dayOfYear} of 365 · ${w.dateLabel}`,
