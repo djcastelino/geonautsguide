@@ -4,7 +4,7 @@ import ExpeditionHome from "./components/ExpeditionHome";
 import { JournalHeader, JournalFooter } from "./components/JournalShell";
 import NotificationBanner from "./components/NotificationBanner";
 import MobileNavBar from "./components/MobileNavBar";
-import { fetchWikipediaSummary, generateNarration } from "./services/api";
+import { getLandmarkNarration } from "./services/api";
 import landmarksData from "./data/landmarks.json";
 import { trackUmami } from "./utils/analytics";
 import "./components/Journal.css";
@@ -161,25 +161,7 @@ function App() {
     setIsLoading(true);
     setError(null);
     try {
-      const wiki = await fetchWikipediaSummary(landmark.name);
-      const landmarkContext = Object.fromEntries(
-        [
-          "name",
-          "description",
-          "significance",
-          "year",
-          "category",
-          "country",
-          "city",
-          "height",
-        ].map((key) => [key === "name" ? "landmarkName" : key, landmark[key]])
-      );
-      const narration = await generateNarration(
-        landmark.name,
-        wiki?.extract || landmark.description,
-        landmark.name.replace(/ /g, "_"),
-        landmarkContext
-      );
+      const narration = await getLandmarkNarration(landmark);
       if (request !== generation.current) return;
       if (!narration?.narration)
         throw new Error("No narration was returned. Please try again.");

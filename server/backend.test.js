@@ -1,13 +1,14 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateText, generateSpeech } from './providers.js';
-import { narration, route, trip, tripInput, formatTrip } from './handlers.js';
+import { narration, route, trip, tripInput, formatTrip, clearNarrationCache } from './handlers.js';
 import { app } from './index.js';
 
 const originalFetch = globalThis.fetch;
 const originalEnv = { ...process.env };
 afterEach(() => {
   globalThis.fetch = originalFetch;
+  clearNarrationCache();
   for (const key of ['GROQ_API_KEY', 'AZURE_SPEECH_KEY', 'AZURE_SPEECH_REGION', 'GOOGLE_TTS_API_KEY']) {
     if (originalEnv[key] === undefined) delete process.env[key]; else process.env[key] = originalEnv[key];
   }
@@ -179,4 +180,53 @@ test('Two-voice Claire & Andrew dialogue generates valid multi-voice Azure SSML 
     ],
   });
   assert.equal(fbAudio.toString(), 'ID3');
+});
+
+test('GET /api/narration caches landmark narrations for CDN and serves repeat requests without re-calling AI', async () => {
+  process.env.GROQ_API_KEY = 'test-key';
+  let groqCalls = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://en.wikipedia.org/')) return Response.json({ title: 'Taj Mahal', extract: 'Marble mausoleum in Agra.' });
+    groqCalls++;
+    return completion('The Taj Mahal was built between 1632 and 1653 in Agra.');
+  };
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  const url = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const first = await originalFetch(url + '/api/narration?id=taj-mahal');
+    assert.equal(first.status, 200);
+    assert.match(first.headers.get('cache-control') || '', /s-maxage=86400/);
+    const firstBody = await first.json();
+    assert.equal(firstBody.narration, 'The Taj Mahal was built between 1632 and 1653 in Agra.');
+
+    const second = await originalFetch(url + '/api/narration?id=taj-mahal');
+    assert.equal(second.status, 200);
+    const secondBody = await second.json();
+    assert.equal(secondBody.cached, true);
+    assert.equal(groqCalls, 1);
+
+    const missing = await originalFetch(url + '/api/narration?id=does-not-exist');
+    assert.equal(missing.status, 404);
+  } finally { await new Promise(resolve => server.close(resolve)); }
+});
+
+test('GET /api/narration falls back to curated story when AI hits 429 rate limit', async () => {
+  process.env.GROQ_API_KEY = 'test-key';
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://en.wikipedia.org/')) return Response.json({ title: 'Taj Mahal', extract: 'An ivory-white marble mausoleum on the Yamuna river.' });
+    return new Response(JSON.stringify({ error: { code: 'rate_limit_exceeded' } }), { status: 429 });
+  };
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  const url = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const res = await originalFetch(url + '/api/narration?id=taj-mahal');
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('cache-control') || '', /s-maxage=300/);
+    const body = await res.json();
+    assert.equal(body.fallback, true);
+    assert.match(body.narration, /Taj Mahal/);
+    assert.match(body.narration, /Agra, India/);
+  } finally { await new Promise(resolve => server.close(resolve)); }
 });

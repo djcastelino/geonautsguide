@@ -11,6 +11,8 @@ import { createNarrationPlayback } from "../services/narrationPlayback";
 import { createSpeechBlob } from "../services/backend";
 import { useState, useRef, useEffect } from "react";
 
+const speechBlobCache = new Map();
+
 function LandmarkDetail({
   landmark,
   narration,
@@ -32,24 +34,84 @@ function LandmarkDetail({
   const activeRef = useRef(true);
   const busyRef = useRef(false);
   const [audioError, setAudioError] = useState("");
+  const [usingBrowserVoice, setUsingBrowserVoice] = useState(false);
   const [musicEnabled, setMusicEnabled] = useState(false);
   const musicEnabledRef = useRef(false);
   const [musicError, setMusicError] = useState("");
 
+  const stopBrowserVoice = () => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setUsingBrowserVoice(false);
+  };
+
+  const handleBrowserVoicePlay = () => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      setAudioError("Your browser does not support built-in speech playback.");
+      return;
+    }
+    playbackRef.current?.stop();
+    window.speechSynthesis.cancel();
+    setAudioError("");
+    const utterance = new SpeechSynthesisUtterance(narration);
+    utterance.rate = 0.98;
+    utterance.onstart = () => {
+      if (!activeRef.current) return;
+      setUsingBrowserVoice(true);
+      setIsPlaying(true);
+      setIsPaused(false);
+      setAudioEnded(false);
+    };
+    utterance.onend = () => {
+      if (!activeRef.current) return;
+      setUsingBrowserVoice(false);
+      setIsPlaying(false);
+      setIsPaused(false);
+      setAudioEnded(true);
+    };
+    utterance.onerror = () => {
+      if (!activeRef.current) return;
+      setUsingBrowserVoice(false);
+      setIsPlaying(false);
+      setIsPaused(false);
+    };
+    window.speechSynthesis.speak(utterance);
+  };
+
   const handlePlayAudio = async () => {
     if (busyRef.current) return;
+    if (usingBrowserVoice && typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.resume();
+      setIsPlaying(true);
+      setIsPaused(false);
+      return;
+    }
     busyRef.current = true;
     setAudioError("");
     setIsGeneratingAudio(true);
     try {
       if (!playbackRef.current) {
-        const blob = await createSpeechBlob(
-          narration,
-          "en-US-AndrewMultilingualNeural",
-        );
-        if (!activeRef.current) return;
-        audioUrlRef.current = URL.createObjectURL(blob);
-        const audio = new Audio(audioUrlRef.current);
+        let audioSrc = landmark?.audioUrl || "";
+        if (!audioSrc) {
+          const cacheKey = `${landmark?.id || landmark?.name || ""}:${narration.length}:${narration.slice(0, 64)}`;
+          let blob = speechBlobCache.get(cacheKey);
+          if (!blob) {
+            blob = await createSpeechBlob(
+              narration,
+              "en-US-AndrewMultilingualNeural",
+            );
+            if (speechBlobCache.size >= 24) {
+              const firstKey = speechBlobCache.keys().next().value;
+              if (firstKey !== undefined) speechBlobCache.delete(firstKey);
+            }
+            speechBlobCache.set(cacheKey, blob);
+          }
+          if (!activeRef.current) return;
+          audioUrlRef.current = URL.createObjectURL(blob);
+          audioSrc = audioUrlRef.current;
+        }
+        const audio = new Audio(audioSrc);
         audioRef.current = audio;
         playbackRef.current = createNarrationPlayback(
           audio,
@@ -108,12 +170,21 @@ function LandmarkDetail({
   };
 
   const handlePauseAudio = () => {
+    if (usingBrowserVoice && typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.pause();
+      setIsPlaying(false);
+      setIsPaused(true);
+      return;
+    }
     playbackRef.current?.pause();
     setIsPlaying(false);
     setIsPaused(true);
   };
 
   const handleStopAudio = () => {
+    if (usingBrowserVoice) {
+      stopBrowserVoice();
+    }
     playbackRef.current?.stop();
     setIsPlaying(false);
     setIsPaused(false);
@@ -135,6 +206,7 @@ function LandmarkDetail({
     backgroundMusicRef.current = music;
     return () => {
       activeRef.current = false;
+      stopBrowserVoice();
       playbackRef.current?.dispose();
       music.pause();
       music.src = "";
@@ -287,9 +359,18 @@ function LandmarkDetail({
             ))}
           </div>
           {audioError && (
-            <p role="alert" className="journal-player-error">
-              {audioError}
-            </p>
+            <div role="alert" className="journal-player-error">
+              <p>{audioError}</p>
+              {typeof window !== "undefined" && "speechSynthesis" in window && (
+                <button
+                  type="button"
+                  className="journal-player-stop"
+                  onClick={handleBrowserVoicePlay}
+                >
+                  Listen with device voice instead
+                </button>
+              )}
+            </div>
           )}
           {musicError && (
             <p role="status" className="journal-player-error">

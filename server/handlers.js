@@ -5,6 +5,113 @@ const prompts = JSON.parse(readFileSync(new URL('./prompts.json', import.meta.ur
 const landmarkData = JSON.parse(readFileSync(new URL('../src/data/landmarks.json', import.meta.url), 'utf8'));
 const landmarks = Array.isArray(landmarkData) ? landmarkData : landmarkData.landmarks;
 
+let staticNarrations = {};
+try {
+  staticNarrations = JSON.parse(readFileSync(new URL('../src/data/landmark-narrations.json', import.meta.url), 'utf8'));
+} catch {
+  staticNarrations = {};
+}
+
+const NARRATION_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const NARRATION_CACHE_MAX = 256;
+const narrationCache = new Map();
+
+export function clearNarrationCache() {
+  narrationCache.clear();
+}
+
+function normalizeKey(value) {
+  return String(value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function findLandmark(data) {
+  const id = typeof data?.locationId === 'string' ? data.locationId.trim() : '';
+  const title = typeof data?.locationTitle === 'string' ? data.locationTitle.trim().toLowerCase() : '';
+  return (
+    landmarks.find(item => item.id === id) ||
+    landmarks.find(item => item.name.toLowerCase() === title) ||
+    null
+  );
+}
+
+function ensureSentence(text) {
+  const clean = String(text || '').trim().replace(/\s+/g, ' ');
+  if (!clean) return '';
+  return /[.!?]$/.test(clean) ? clean : `${clean}.`;
+}
+
+export function buildFallbackNarration(data, context = null) {
+  const landmark = findLandmark(data);
+  const title = data.locationTitle || landmark?.name || 'This landmark';
+  const city = data.city || landmark?.city || '';
+  const country = data.country || landmark?.country || '';
+  const place = [city, country].filter(Boolean).join(', ');
+  const year = data.year || landmark?.year || '';
+  const height = data.height || landmark?.height || '';
+  const description = (data.description || landmark?.description || '').trim();
+  const significance = (data.significance || landmark?.significance || '').trim();
+  const didYouKnow = Array.isArray(landmark?.didYouKnow) ? landmark.didYouKnow.filter(Boolean) : [];
+  const explorerNotes = landmark?.explorerNotes || null;
+  const wikiExtract = (context?.extract || data.wikiContext || '').trim();
+
+  const paragraphs = [];
+  const introParts = [];
+  if (place) {
+    const cleanDesc = description ? description.charAt(0).toLowerCase() + description.slice(1).replace(/[.!?]+$/, '') : '';
+    introParts.push(`${title} is located in ${place}${cleanDesc ? ` and is known as ${cleanDesc}` : ''}.`);
+  } else if (description) {
+    const cleanDesc = description.charAt(0).toLowerCase() + description.slice(1).replace(/[.!?]+$/, '');
+    introParts.push(`${title} is ${cleanDesc}.`);
+  } else {
+    introParts.push(`${title} is one of the world's notable landmarks.`);
+  }
+  if (year && height) {
+    introParts.push(`Its history traces to ${year}, with a scale of ${height}.`);
+  } else if (year) {
+    introParts.push(`Its history traces to ${year}.`);
+  } else if (height) {
+    introParts.push(`It reaches a scale of ${height}.`);
+  }
+  if (significance) introParts.push(ensureSentence(significance));
+  paragraphs.push(introParts.join(' '));
+
+  if (wikiExtract && !paragraphs[0].toLowerCase().includes(wikiExtract.slice(0, 40).toLowerCase())) {
+    paragraphs.push(ensureSentence(wikiExtract));
+  }
+
+  if (didYouKnow.length) {
+    paragraphs.push(`A few notable details about ${title}: ${didYouKnow.slice(0, 3).map(ensureSentence).join(' ')}`);
+  }
+
+  if (explorerNotes?.bestTimeToVisit || explorerNotes?.travelTip) {
+    const tips = [
+      explorerNotes.bestTimeToVisit ? `If you visit ${title}, the best time to go is ${explorerNotes.bestTimeToVisit.replace(/[.!?]+$/, '')}.` : '',
+      explorerNotes.travelTip ? ensureSentence(explorerNotes.travelTip) : '',
+    ].filter(Boolean).join(' ');
+    if (tips) paragraphs.push(tips);
+  }
+
+  return paragraphs.filter(Boolean).join('\n\n');
+}
+
+function getCachedNarration(cacheKey) {
+  const entry = narrationCache.get(cacheKey);
+  if (!entry) return null;
+  if (Date.now() - entry.cachedAt > NARRATION_CACHE_TTL_MS) {
+    narrationCache.delete(cacheKey);
+    return null;
+  }
+  return entry.value;
+}
+
+function setCachedNarration(cacheKey, value) {
+  if (narrationCache.size >= NARRATION_CACHE_MAX) {
+    const oldestKey = narrationCache.keys().next().value;
+    if (oldestKey !== undefined) narrationCache.delete(oldestKey);
+  }
+  narrationCache.set(cacheKey, { cachedAt: Date.now(), value });
+}
+
 async function wikipedia(title) {
   try {
     const response = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`, {
@@ -19,11 +126,81 @@ async function wikipedia(title) {
 
 export async function narration(data) {
   const title = required(data, 'locationTitle', 300);
+  const landmark = findLandmark(data);
+  const cacheKey = landmark?.id || normalizeKey(data.locationId || title);
+
+  if (cacheKey && typeof staticNarrations[cacheKey] === 'string' && staticNarrations[cacheKey].trim()) {
+    return {
+      success: true, pathId: data.pathId, locationId: data.locationId || cacheKey, locationTitle: title,
+      narration: staticNarrations[cacheKey].trim(), historicalContext: null, audioContent: null,
+      cached: true, timestamp: new Date().toISOString(),
+    };
+  }
+
+  const cached = cacheKey ? getCachedNarration(cacheKey) : null;
+  if (cached) {
+    return { ...cached, cached: true };
+  }
+
   const context = await wikipedia(typeof data.wikipediaPage === 'string' ? data.wikipediaPage.slice(0, 300) : title);
-  const narration = await generateText('You are a knowledgeable historical tour guide. Return only spoken narration, without stage directions.',
-    prompts.narration + '\n\nSUPPLIED DATA:\n' + JSON.stringify({ ...data, historicalContext: context }), { maxTokens: 1800 });
-  return { success: true, pathId: data.pathId, locationId: data.locationId, locationTitle: title,
-    narration, historicalContext: context, audioContent: null, timestamp: new Date().toISOString() };
+  try {
+    const narrationText = await generateText('You are a knowledgeable historical tour guide. Return only spoken narration, without stage directions.',
+      prompts.narration + '\n\nSUPPLIED DATA:\n' + JSON.stringify({ ...data, historicalContext: context }), { maxTokens: 1800 });
+    const result = {
+      success: true, pathId: data.pathId, locationId: data.locationId || cacheKey, locationTitle: title,
+      narration: narrationText, historicalContext: context, audioContent: null,
+      timestamp: new Date().toISOString(),
+    };
+    if (cacheKey) setCachedNarration(cacheKey, result);
+    return result;
+  } catch (error) {
+    const known = error instanceof ServiceError;
+    console.warn('Narration AI unavailable, serving curated fallback:', known ? error.message : 'Unexpected error');
+    return {
+      success: true, pathId: data.pathId, locationId: data.locationId || cacheKey, locationTitle: title,
+      narration: buildFallbackNarration(data, context), historicalContext: context, audioContent: null,
+      fallback: true, timestamp: new Date().toISOString(),
+    };
+  }
+}
+
+export async function landmarkNarration(req, res) {
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET, POST');
+    return res.status(405).json({ error: 'Use GET or POST for this endpoint.' });
+  }
+  const id = typeof req.query?.id === 'string' ? req.query.id.trim() : '';
+  const landmark = landmarks.find(item => item.id === id);
+  if (!landmark) return res.status(404).json({ error: 'Unknown landmark.' });
+  try {
+    const result = await narration({
+      pathId: 'monument-app',
+      locationId: landmark.id,
+      locationTitle: landmark.name,
+      wikipediaPage: landmark.wikipediaPage || landmark.name,
+      landmarkName: landmark.name,
+      description: landmark.description,
+      significance: landmark.significance,
+      year: landmark.year,
+      category: landmark.category,
+      country: landmark.country,
+      city: landmark.city,
+      height: landmark.height,
+    });
+    res.setHeader(
+      'Cache-Control',
+      result.fallback
+        ? 'public, max-age=60, s-maxage=300, stale-while-revalidate=600'
+        : 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800'
+    );
+    return res.json(result);
+  } catch (error) {
+    const known = error instanceof ServiceError;
+    console.error('Landmark narration failed:', known ? error.message : 'Unexpected server error');
+    return res.status(known ? error.status : 500).json({
+      error: known ? error.message : 'Unable to complete this request. Please try again.',
+    });
+  }
 }
 
 export async function route(data) {
