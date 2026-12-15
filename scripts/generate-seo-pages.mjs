@@ -708,6 +708,11 @@ function main() {
     { loc: `${SITE}/explore/footsteps/`, priority: "0.95", changefreq: "daily" },
     { loc: `${SITE}/explore/borders/`, priority: "0.95", changefreq: "weekly" },
     { loc: `${SITE}/explore/today/`, priority: "0.95", changefreq: "daily" },
+    { loc: `${SITE}/explore/landmarks/`, priority: "0.90", changefreq: "weekly" },
+    { loc: `${SITE}/explore/why-here/`, priority: "0.90", changefreq: "weekly" },
+    { loc: `${SITE}/explore/through-time/`, priority: "0.90", changefreq: "weekly" },
+    { loc: `${SITE}/explore/connections/`, priority: "0.90", changefreq: "weekly" },
+    { loc: `${SITE}/explore/journeys/`, priority: "0.90", changefreq: "weekly" },
   ];
   const pinterestItems = [];
 
@@ -1547,6 +1552,110 @@ function main() {
       ],
     })
   );
+
+  // 6c. Collection Hubs (/explore/through-time/, /explore/journeys/, /explore/landmarks/, /explore/why-here/, /explore/connections/)
+  const collectionHubs = [
+    {
+      path: "/explore/through-time/",
+      title: `Cities Through Time (${ttLinks.length} Historical & Modern Comparisons) | Geonauts Guide`,
+      description: `Compare ${ttLinks.length} world cities across centuries with dated archive views, modern photography, and turning-point timelines.`,
+      name: "Cities Through Time",
+      eyebrow: `A Place Through Time · ${ttLinks.length} Cities`,
+      h1: "Cities Through Time",
+      lead: "Compare historic archive views against modern skylines and trace the turning points that reshaped the world's great cities.",
+      ctaHref: "/?view=throughtime",
+      ctaLabel: "Open Cities Through Time Interactive Viewer",
+      heading: `All ${ttLinks.length} Cities Through Time`,
+      cardsHtml: ttLinks
+        .map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">${esc(x.item.country)}</span><strong>${esc(x.item.name)} Through Time</strong></a>`)
+        .join(""),
+    },
+    {
+      path: "/explore/journeys/",
+      title: `Follow the Journey (${jLinks.length} Historic & Geographic Routes) | Geonauts Guide`,
+      description: `Trace ${jLinks.length} iconic trade routes, migrations, expeditions, and cultural journeys across the globe.`,
+      name: "Follow the Journey",
+      eyebrow: `Follow the Journey · ${jLinks.length} Global Routes`,
+      h1: "Global Journeys & Historic Routes",
+      lead: "Follow ancient trade corridors, rivers, migrations, and cultural routes step by step across world geography.",
+      ctaHref: "/?view=journey",
+      ctaLabel: "Launch Follow the Journey Explorer",
+      heading: `All ${jLinks.length} Global Journeys`,
+      cardsHtml: jLinks
+        .map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">Follow the Journey</span><strong>${esc(x.item.name)}: ${esc(x.item.title)}</strong></a>`)
+        .join(""),
+    },
+    {
+      path: "/explore/landmarks/",
+      title: `World Landmarks (${lmLinks.length} Curated Places & Audio Guides) | Geonauts Guide`,
+      description: `Explore ${lmLinks.length} iconic natural and human-made landmarks worldwide with historical facts, architecture notes, and audio stories.`,
+      name: "World Landmarks",
+      eyebrow: `The Explorer's Collection · ${lmLinks.length} Places`,
+      h1: "World Landmarks & Audio Guides",
+      lead: "Ancient monuments, impossible landscapes, and architectural wonders—each paired with curated facts and spoken audio narration.",
+      ctaHref: "/?view=grid",
+      ctaLabel: "Browse All Landmarks in the App",
+      heading: `All ${lmLinks.length} World Landmarks`,
+      cardsHtml: lmLinks
+        .map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">${esc(x.lm.country || "World")} · ${esc(x.lm.category || "Landmark")}</span><strong>${esc(x.lm.name)}</strong></a>`)
+        .join(""),
+    },
+    {
+      path: "/explore/why-here/",
+      title: `Why Was This City Built Here? (${whLinks.length} Urban Geography Stories) | Geonauts Guide`,
+      description: `Discover the rivers, mountain passes, harbors, and trade routes that explain why ${whLinks.length} famous cities exist where they do.`,
+      name: "Why Was This Built Here?",
+      eyebrow: `Urban & Physical Geography · ${whLinks.length} Cities`,
+      h1: "Why Was This City Built Here?",
+      lead: "Every great city sits on a geographic advantage—from natural harbors and river bends to mountain passes and trade crossroads.",
+      ctaHref: "/?view=whyhere",
+      ctaLabel: "Play Why Was This Built Here?",
+      heading: `All ${whLinks.length} City Origin Stories`,
+      cardsHtml: whLinks
+        .map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">${esc(x.item.country)}</span><strong>${esc(x.item.name)} — ${esc(x.item.title)}</strong></a>`)
+        .join(""),
+    },
+    {
+      path: "/explore/connections/",
+      title: `Hidden Planet Connections (${connLinks.length} Cross-Continental Stories) | Geonauts Guide`,
+      description: `Explore ${connLinks.length} surprising cause-and-effect connections linking distant parts of Earth through wind, oceans, geology, and history.`,
+      name: "Hidden Planet Connections",
+      eyebrow: `Earth Systems & History · ${connLinks.length} Connections`,
+      h1: "Hidden Planet Connections",
+      lead: "Sahara dust feeding the Amazon, distant earthquakes reshaping far-off coasts, and surprising threads connecting opposite sides of the planet.",
+      ctaHref: "/?view=connections",
+      ctaLabel: "Explore Hidden Planet Connections",
+      heading: `All ${connLinks.length} Hidden Planet Connections`,
+      cardsHtml: connLinks
+        .map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">${esc(x.item.category || "Earth")}</span><strong>${esc(x.item.title)}</strong></a>`)
+        .join(""),
+    },
+  ];
+  collectionHubs.forEach((hub) => {
+    writeHtml(
+      outRoot,
+      hub.path,
+      pageShell({
+        title: hub.title,
+        description: hub.description,
+        canonicalPath: hub.path,
+        image: "/icon-512.png",
+        jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: hub.name, url: `${SITE}${hub.path}` },
+        eyebrow: hub.eyebrow,
+        h1: hub.h1,
+        lead: hub.lead,
+        bodyHtml: `<article class="article-card"><h2>${hub.heading}</h2><div class="related-grid">${hub.cardsHtml}</div></article>`,
+        ctaHref: hub.ctaHref,
+        ctaLabel: hub.ctaLabel,
+        relatedLinks: [
+          { href: "/explore/", title: "Complete World Atlas Directory", meta: "All Geography & History Stories" },
+          { href: "/explore/where-in-the-world/", title: "Where in the World? 365 Real Photos", meta: "Daily Photo + 3D Globe Challenge" },
+          { href: "/explore/footsteps/", title: "365 Footsteps of History", meta: "3D Spinning Globe Trails" },
+          { href: "/explore/borders/", title: "Borders & Geographic Oddities", meta: "40 Real Map Quirks" },
+        ],
+      })
+    );
+  });
 
   // 7. Atlas Directory Hub (/explore/)
   const hubBody = `

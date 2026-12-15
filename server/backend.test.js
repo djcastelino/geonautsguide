@@ -1,6 +1,6 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { generateText, generateSpeech } from './providers.js';
 import { narration, route, trip, tripInput, formatTrip, clearNarrationCache } from './handlers.js';
 import { app } from './index.js';
@@ -254,5 +254,24 @@ test('PWA navigateFallbackDenylist excludes static files like privacy-policy.htm
   }
   for (const spaPath of ['/', '/index.html']) {
     assert.equal(denied(spaPath), false, `Expected ${spaPath} to use SW index.html fallback`);
+  }
+});
+
+test('SEO page generator publishes index pages for all /explore/ collections', () => {
+  const seoScript = readFileSync(new URL('../scripts/generate-seo-pages.mjs', import.meta.url), 'utf8');
+  for (const hub of ['/explore/through-time/', '/explore/journeys/', '/explore/landmarks/', '/explore/why-here/', '/explore/connections/']) {
+    assert.ok(seoScript.includes(`"${hub}"`), `Expected ${hub} hub in generate-seo-pages.mjs`);
+  }
+  const distExplore = new URL('../dist/explore/', import.meta.url);
+  if (existsSync(distExplore)) {
+    for (const entry of readdirSync(distExplore, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        assert.equal(
+          existsSync(new URL(`../dist/explore/${entry.name}/index.html`, import.meta.url)),
+          true,
+          `Missing dist/explore/${entry.name}/index.html`
+        );
+      }
+    }
   }
 });
