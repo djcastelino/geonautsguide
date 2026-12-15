@@ -13,7 +13,12 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
-        navigateFallbackDenylist: [/^\/explore\//, /^\/api\//, /^\/\.well-known\//, /\.xml$/],
+        navigateFallbackDenylist: [
+          /^\/explore\//,
+          /^\/api\//,
+          /^\/\.well-known\//,
+          /^\/(?!index\.html$).*\.[a-z0-9]+$/i,
+        ],
         runtimeCaching: [
           {
             urlPattern: /\/images\/where-in-world\/.*\.(webp|jpg|jpeg|png)(\?.*)?$/,

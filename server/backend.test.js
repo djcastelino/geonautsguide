@@ -1,5 +1,6 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { generateText, generateSpeech } from './providers.js';
 import { narration, route, trip, tripInput, formatTrip, clearNarrationCache } from './handlers.js';
 import { app } from './index.js';
@@ -229,4 +230,29 @@ test('GET /api/narration falls back to curated story when AI hits 429 rate limit
     assert.match(body.narration, /Taj Mahal/);
     assert.match(body.narration, /Agra, India/);
   } finally { await new Promise(resolve => server.close(resolve)); }
+});
+
+test('PWA navigateFallbackDenylist excludes static files like privacy-policy.html and robots.txt', () => {
+  assert.equal(existsSync(new URL('../public/privacy-policy.html', import.meta.url)), true);
+  assert.equal(existsSync(new URL('../public/robots.txt', import.meta.url)), true);
+  const viteConfig = readFileSync(new URL('../vite.config.js', import.meta.url), 'utf8');
+  const match = viteConfig.match(/navigateFallbackDenylist:\s*\[([\s\S]*?)\n\s*\],/);
+  assert.ok(match, 'navigateFallbackDenylist should be configured in vite.config.js');
+  const regexes = match[1]
+    .split('\n')
+    .map(line => line.trim().replace(/,$/, ''))
+    .filter(Boolean)
+    .map(literal => {
+      const parsed = literal.match(/^\/(.+)\/([a-z]*)$/);
+      assert.ok(parsed, `Expected regex literal, got: ${literal}`);
+      return new RegExp(parsed[1], parsed[2]);
+    });
+  assert.ok(regexes.length >= 4);
+  const denied = path => regexes.some(rx => rx.test(path));
+  for (const staticPath of ['/privacy-policy.html', '/robots.txt', '/sitemap.xml', '/manifest.json', '/explore/borders/', '/api/narration']) {
+    assert.equal(denied(staticPath), true, `Expected ${staticPath} to bypass SW index.html fallback`);
+  }
+  for (const spaPath of ['/', '/index.html']) {
+    assert.equal(denied(spaPath), false, `Expected ${spaPath} to use SW index.html fallback`);
+  }
 });
