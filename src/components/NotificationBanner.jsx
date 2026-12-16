@@ -7,6 +7,7 @@ function NotificationBanner() {
   const [notificationStatus, setNotificationStatus] = useState("default"); // 'default', 'granted', 'denied'
 
   useEffect(() => {
+    if (typeof Notification === "undefined") return;
     // Check if user has already made a decision
     const hasDecided = localStorage.getItem("notification_decision");
     const permission = Notification.permission;
@@ -16,9 +17,10 @@ function NotificationBanner() {
     // Show banner only if user hasn't decided yet
     if (!hasDecided && permission === "default") {
       // Show banner after 1.5 seconds delay (less intrusive)
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         setShowBanner(true);
       }, 1500);
+      return () => clearTimeout(timer);
     }
   }, []);
 
@@ -61,43 +63,31 @@ function NotificationBanner() {
   }
 
   return (
-    <div className="gn-notif-shell fixed bottom-0 left-0 right-0 z-50 p-3 sm:p-4 animate-slide-up">
-      <div className="journal-reminder max-w-2xl mx-auto p-4 text-white">
-        <div className="flex items-start gap-3">
-          <div className="flex-shrink-0 text-2xl">🔔</div>
+    <div className="gn-notif-shell">
+      <div className="journal-reminder">
+        <div className="journal-reminder-row">
+          <div className="journal-reminder-icon" aria-hidden="true">🔔</div>
 
-          <div className="flex-1">
-            <h3 className="text-base font-bold mb-1">
-              Daily Landmark Discoveries
-            </h3>
-            <p className="text-white/90 text-sm mb-3">
-              Get notified at 9 AM with today's featured landmark & fascinating
+          <div className="journal-reminder-body">
+            <h3>Daily Landmark Discoveries</h3>
+            <p>
+              Get notified at 9 AM with today&apos;s featured landmark &amp; fascinating
               facts!
             </p>
 
-            <div className="flex gap-2">
+            <div className="journal-reminder-actions">
               <button
                 onClick={handleEnableNotifications}
                 disabled={isLoading}
-                className="journal-reminder-enable flex-1 bg-white text-green-950 font-semibold py-2 px-4 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm"
+                className="journal-reminder-enable"
               >
-                {isLoading ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-green-950"></div>
-                    Enabling...
-                  </>
-                ) : (
-                  <>
-                    <span>✨</span>
-                    Enable
-                  </>
-                )}
+                {isLoading ? "Enabling..." : "✨ Enable"}
               </button>
 
               <button
                 onClick={handleDismiss}
                 disabled={isLoading}
-                className="journal-reminder-later bg-white/20 hover:bg-white/30 text-white font-medium py-2 px-4 rounded-lg transition-colors disabled:opacity-50 text-sm"
+                className="journal-reminder-later"
               >
                 Later
               </button>
@@ -106,7 +96,7 @@ function NotificationBanner() {
 
           <button
             onClick={handleDismiss}
-            className="flex-shrink-0 text-white/80 hover:text-white text-xl leading-none -mt-1"
+            className="journal-reminder-close"
             aria-label="Close"
           >
             ×

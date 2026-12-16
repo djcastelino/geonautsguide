@@ -99,6 +99,14 @@ function pageShell({
 }) {
   const canonical = `${SITE}${canonicalPath}`;
   const ogImg = absImg(image);
+  const cleanTitle = String(title || "Geonauts Guide")
+    .replace(/\s*[|—-]\s*Geonauts Guide\s*$/i, "")
+    .trim();
+  const rawDesc = String(description || "").replace(/\s+/g, " ").trim();
+  const cleanDesc =
+    rawDesc.length <= 158
+      ? rawDesc
+      : rawDesc.slice(0, 155).replace(/\s+\S*$/, "") + "…";
   const relatedHtml = relatedLinks.length
     ? `<section class="related" aria-label="Keep exploring">
         <h2>Keep Exploring</h2>
@@ -121,18 +129,21 @@ function pageShell({
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${esc(title)} | Geonauts Guide</title>
-  <meta name="description" content="${esc(description)}" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <meta name="theme-color" content="#0b1612" />
+  <title>${esc(cleanTitle)} | Geonauts Guide</title>
+  <meta name="description" content="${esc(cleanDesc)}" />
   <link rel="canonical" href="${esc(canonical)}" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Geonauts Guide" />
   <meta property="og:url" content="${esc(canonical)}" />
-  <meta property="og:title" content="${esc(title)}" />
-  <meta property="og:description" content="${esc(description)}" />
+  <meta property="og:title" content="${esc(cleanTitle)}" />
+  <meta property="og:description" content="${esc(cleanDesc)}" />
   <meta property="og:image" content="${esc(ogImg)}" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="${esc(title)}" />
-  <meta name="twitter:description" content="${esc(description)}" />
+  <meta name="twitter:title" content="${esc(cleanTitle)}" />
+  <meta name="twitter:description" content="${esc(cleanDesc)}" />
   <meta name="twitter:image" content="${esc(ogImg)}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

@@ -17,7 +17,23 @@ function ImageWithRecovery({ landmark, ...props }) {
     } catch { setUnavailable(true); }
   };
   return unavailable
-    ? <div className={`${props.className || ''} flex items-center justify-center bg-slate-200 text-slate-600`} role="img" aria-label={`${landmark.name}: photograph unavailable`}>Photograph unavailable</div>
+    ? (
+      <div
+        className={props.className || ''}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: '#e2e8f0',
+          color: '#475569',
+          fontSize: '12px',
+        }}
+        role="img"
+        aria-label={`${landmark.name}: photograph unavailable`}
+      >
+        Photograph unavailable
+      </div>
+    )
     : <img {...props} src={source} alt={landmark.name} onError={recover} />;
 }
 
