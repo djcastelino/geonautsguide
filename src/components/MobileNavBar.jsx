@@ -17,10 +17,12 @@ import {
   Menu,
   Network,
   Route,
+  Smartphone,
   Sparkles,
   Users,
   X,
 } from "lucide-react";
+import { GOOGLE_PLAY_URL } from "../constants/links";
 import "./MobileNavBar.css";
 
 const DRAWER_SECTIONS = [
@@ -285,6 +287,30 @@ export default function MobileNavBar({
                   </div>
                 </section>
               ))}
+
+              <section className="gn-drawer-group">
+                <p className="gn-drawer-group-label">Mobile App</p>
+                <div className="gn-drawer-list">
+                  <a
+                    href={GOOGLE_PLAY_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="gn-drawer-item"
+                    onClick={onCloseDrawer}
+                  >
+                    <span className="gn-drawer-icon">
+                      <Smartphone size={18} />
+                    </span>
+                    <span className="gn-drawer-copy">
+                      <span className="gn-drawer-title">Get on Google Play</span>
+                      <span className="gn-drawer-subtitle">
+                        Free Android app · Offline-ready
+                      </span>
+                    </span>
+                    <ChevronRight size={16} className="gn-drawer-arrow" />
+                  </a>
+                </div>
+              </section>
             </div>
           </aside>
         </div>

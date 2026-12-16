@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { trackUmami } from "../utils/analytics";
 import "./TeacherPartnerKit.css";
+import { GOOGLE_PLAY_URL } from "../constants/links";
 
 const WEEKLY_ROUTINE = [
   {
@@ -326,7 +327,17 @@ ${school}`,
               </li>
               <li>
                 <CheckCircle2 size={17} />
-                <span>Works on Chromebooks, SmartBoards, iPads &amp; Google Play Android</span>
+                <span>
+                  Works on Chromebooks, SmartBoards, iPads &amp;{" "}
+                  <a
+                    href={GOOGLE_PLAY_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: "inherit", textDecoration: "underline" }}
+                  >
+                    Google Play Android
+                  </a>
+                </span>
               </li>
             </ul>
           </aside>
@@ -498,7 +509,16 @@ ${school}`,
               <h3>Fast on School Chromebooks &amp; Tablets</h3>
               <p>
                 Lightweight progressive web app with on-demand 3D Earth loading so older school
-                Chromebooks stay responsive. Also available free on Google Play for Android school
+                Chromebooks stay responsive. Also available free on{" "}
+                <a
+                  href={GOOGLE_PLAY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: "inherit", textDecoration: "underline" }}
+                >
+                  Google Play
+                </a>{" "}
+                for Android school
                 tablets.
               </p>
             </article>

@@ -680,6 +680,7 @@ function pageShell({
       <a href="/explore/teachers/">Teacher &amp; School Kit</a> ·
       <a href="/explore/classroom/">Bell-Ringer</a> ·
       <a href="/?view=cityguess">Daily City Guess</a> ·
+      <a href="https://play.google.com/store/apps/details?id=com.geonautsguide.twa" target="_blank" rel="noopener noreferrer">Google Play App</a> ·
       <a href="/privacy-policy.html">Privacy</a>
     </span>
   </footer>
@@ -1535,7 +1536,7 @@ function main() {
             <li><strong>Thursday · How Cities Work (C3 D2.Geo.6 · APHG Unit 6)</strong><span>Compare urban climate adaptations, transit systems, and human-environment design across continents.</span></li>
             <li><strong>Friday · Full Mix &amp; Printable Exit Ticket (C3 D2.Geo.1–7)</strong><span>Run a fast class vote across 700+ mysteries and print a 1-page spoiler-free student evidence worksheet.</span></li>
           </ol>
-          <div class="takeaway">Zero student accounts, zero PII, zero ads, and zero paywalls—ready for Chromebooks, SmartBoards, iPads, and the Google Play Android app on Day 1.</div>
+          <div class="takeaway">Zero student accounts, zero PII, zero ads, and zero paywalls—ready for Chromebooks, SmartBoards, iPads, and the <a href="https://play.google.com/store/apps/details?id=com.geonautsguide.twa" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">Google Play Android app</a> on Day 1.</div>
         </article>
         <article class="article-card">
           <h2>School &amp; District Partnership Benefits (100% Free)</h2>

@@ -1,4 +1,5 @@
 import { ArrowUpRight, Compass, Menu } from "lucide-react";
+import { GOOGLE_PLAY_URL } from "../constants/links";
 
 const DESKTOP_PRIMARY_LINKS = [
   ["home", "Home"],
@@ -90,6 +91,9 @@ export function JournalFooter() {
           <a href="/explore/borders/">Borders &amp; Oddities</a>
           <a href="/explore/today/">On This Day</a>
           <a href="/explore/classroom/">For Teachers</a>
+          <a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer">
+            Google Play App
+          </a>
           <a href="?view=about">About & credits</a>
           <a href="mailto:geonautsguide@gmail.com?subject=GeonautsGuide%20feedback">
             Feedback
