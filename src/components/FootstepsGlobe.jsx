@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Compass } from "lucide-react";
 import land from "../data/connection-land.json";
 
 const landPath = land.features
@@ -55,7 +56,13 @@ export default function FootstepsGlobe({
 }) {
   const containerRef = useRef(null);
   const globeRef = useRef(null);
+  const onSelectStopRef = useRef(onSelectStop);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [globeReady, setGlobeReady] = useState(false);
+
+  useEffect(() => {
+    onSelectStopRef.current = onSelectStop;
+  }, [onSelectStop]);
 
   const arcsData = useMemo(() => {
     const arcs = [];
@@ -147,7 +154,7 @@ export default function FootstepsGlobe({
             btn.innerHTML = `<span class="fsh-pin-num">${d.order}</span><span class="fsh-pin-text"><strong>${label}</strong><em>${d.year || ""}</em></span>`;
             btn.onclick = (ev) => {
               ev.stopPropagation();
-              if (onSelectStop) onSelectStop(d._idx);
+              onSelectStopRef.current?.(d._idx);
             };
             return btn;
           });
@@ -169,6 +176,7 @@ export default function FootstepsGlobe({
         }
 
         globeRef.current = g;
+        setGlobeReady(true);
 
         resizeObs = new ResizeObserver((entries) => {
           const entry = entries[0];
@@ -187,20 +195,23 @@ export default function FootstepsGlobe({
     initGlobe();
     return () => {
       cancelled = true;
+      setGlobeReady(false);
       if (resizeObs) resizeObs.disconnect();
       if (globeRef.current) {
         try {
           globeRef.current._destructor?.();
-        } catch {}
+        } catch {
+          // ignore
+        }
         globeRef.current = null;
       }
     };
   }, []);
 
-  // Update arcs, rings, pins & fly camera smoothly when stops or activeIdx changes
+  // Update arcs, rings, pins & fly camera smoothly when globe initializes or stops/activeIdx change
   useEffect(() => {
     const g = globeRef.current;
-    if (!g || !stops.length) return;
+    if (!globeReady || !g || !stops.length) return;
     const enriched = stops.map((s, idx) => ({ ...s, _idx: idx, _isActive: idx === activeIdx }));
     g.arcsData(arcsData);
     g.ringsData(ringsData);
@@ -209,16 +220,16 @@ export default function FootstepsGlobe({
 
     const target = stops[activeIdx] || stops[0];
     if (target) {
-      g.pointOfView({ lat: target.lat, lng: target.lng, altitude: 1.85 }, 1100);
+      g.pointOfView({ lat: target.lat, lng: target.lng, altitude: 1.85 }, 900);
     }
-  }, [stops, activeIdx, arcsData, ringsData, mysteryMode]);
+  }, [globeReady, stops, activeIdx, arcsData, ringsData, mysteryMode]);
 
   useEffect(() => {
     const g = globeRef.current;
-    if (!g) return;
+    if (!globeReady || !g) return;
     const controls = g.controls();
     if (controls) controls.autoRotate = Boolean(autoSpin);
-  }, [autoSpin]);
+  }, [globeReady, autoSpin]);
 
   if (webglFailed) {
     return (
@@ -231,5 +242,15 @@ export default function FootstepsGlobe({
     );
   }
 
-  return <div className="fsh-globe-canvas" ref={containerRef} aria-label="Interactive 3D Earth Globe" />;
+  return (
+    <div className="fsh-globe-canvas" aria-label="Interactive 3D Earth Globe">
+      <div ref={containerRef} style={{ width: "100%", height: "100%" }} />
+      {!globeReady && (
+        <div className="fsh-globe-loading" role="status" aria-live="polite">
+          <Compass size={26} className="fsh-globe-loading-icon" />
+          <span>Centering 3D Earth…</span>
+        </div>
+      )}
+    </div>
+  );
 }

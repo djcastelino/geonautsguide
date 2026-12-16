@@ -40,6 +40,7 @@ export default function BordersOddities({ initialSlug = "", onHome, onClassroom 
   const [query, setQuery] = useState("");
   const [autoSpin, setAutoSpin] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [globeReady, setGlobeReady] = useState(false);
   const [selectedChoice, setSelectedChoice] = useState(null);
 
   const initialItem = useMemo(() => {
@@ -81,18 +82,23 @@ export default function BordersOddities({ initialSlug = "", onHome, onClassroom 
     return `${active.title}. ${active.hook} ${steps} ${active.travelerNote}`;
   }, [active]);
 
-  const audio = useStoryAudio(narrationText, active?.title || "Border Oddity");
+  const audio = useStoryAudio();
 
   const selectOddity = (slug) => {
     setActiveSlug(slug);
     setSelectedChoice(null);
-    audio.stop();
+    audio.reset();
     const url = new URL(window.location.href);
     url.searchParams.set("view", "borders");
     url.searchParams.set("oddity", slug);
     window.history.replaceState({}, "", url);
     trackUmami("border_oddity_opened", { slug });
   };
+
+  const selectOddityRef = useRef(selectOddity);
+  useEffect(() => {
+    selectOddityRef.current = selectOddity;
+  });
 
   // 3D Globe Setup
   const globeEl = useRef(null);
@@ -105,6 +111,12 @@ export default function BordersOddities({ initialSlug = "", onHome, onClassroom 
     async function initGlobe() {
       if (!globeEl.current) return;
       try {
+        const testCanvas = document.createElement("canvas");
+        const gl = testCanvas.getContext("webgl2") || testCanvas.getContext("webgl");
+        if (!gl) {
+          if (mounted) setWebglFailed(true);
+          return;
+        }
         const mod = await import("globe.gl");
         const Globe = mod.default;
         if (!mounted || !globeEl.current) return;
@@ -145,6 +157,7 @@ export default function BordersOddities({ initialSlug = "", onHome, onClassroom 
         controls.autoRotateSpeed = 0.45;
 
         globeRef.current = g;
+        setGlobeReady(true);
 
         ro = new ResizeObserver(() => {
           if (!globeEl.current || !globeRef.current) return;
@@ -161,6 +174,7 @@ export default function BordersOddities({ initialSlug = "", onHome, onClassroom 
     initGlobe();
     return () => {
       mounted = false;
+      setGlobeReady(false);
       if (ro) ro.disconnect();
       if (globeRef.current) {
         try {
@@ -175,7 +189,7 @@ export default function BordersOddities({ initialSlug = "", onHome, onClassroom 
 
   useEffect(() => {
     const g = globeRef.current;
-    if (!g || !active) return;
+    if (!globeReady || !g || !active) return;
 
     const pinItems = filtered.length ? filtered : bordersData;
     g.htmlElementsData(pinItems)
@@ -192,7 +206,7 @@ export default function BordersOddities({ initialSlug = "", onHome, onClassroom 
         }`;
         wrap.onclick = (e) => {
           e.stopPropagation();
-          selectOddity(d.slug);
+          selectOddityRef.current(d.slug);
         };
         return wrap;
       });
@@ -210,14 +224,14 @@ export default function BordersOddities({ initialSlug = "", onHome, onClassroom 
       : [];
     g.ringsData(rings);
     g.arcsData(arcs);
-    g.pointOfView({ lat: active.lat, lng: active.lng, altitude: 1.45 }, 1100);
-  }, [active, filtered]);
+    g.pointOfView({ lat: active.lat, lng: active.lng, altitude: 1.45 }, 900);
+  }, [globeReady, active, filtered]);
 
   useEffect(() => {
     const g = globeRef.current;
-    if (!g) return;
+    if (!globeReady || !g) return;
     g.controls().autoRotate = autoSpin;
-  }, [autoSpin]);
+  }, [globeReady, autoSpin]);
 
   const activeIdx = filtered.findIndex((x) => x.slug === active.slug);
   const goOffset = (delta) => {
@@ -338,7 +352,15 @@ export default function BordersOddities({ initialSlug = "", onHome, onClassroom 
                 <span>{formatCoord(active.lat, active.lng)}</span>
               </div>
             ) : (
-              <div ref={globeEl} style={{ width: "100%", height: "100%" }} />
+              <>
+                <div ref={globeEl} style={{ width: "100%", height: "100%" }} />
+                {!globeReady && (
+                  <div className="bo-globe-loading" role="status" aria-live="polite">
+                    <Compass size={26} className="bo-globe-loading-icon" />
+                    <span>Centering 3D Earth…</span>
+                  </div>
+                )}
+              </>
             )}
           </div>
 
@@ -379,14 +401,14 @@ export default function BordersOddities({ initialSlug = "", onHome, onClassroom 
                 {active.category} · {active.countries.join(" · ")} ({active.region})
               </span>
               <button
-                onClick={audio.toggle}
+                onClick={() => audio.toggle(narrationText)}
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
                   gap: "7px",
                   padding: "8px 14px",
                   borderRadius: "10px",
-                  background: audio.isPlaying ? "#191e1a" : "#2d5a3d",
+                  background: audio.state === "playing" ? "#191e1a" : "#2d5a3d",
                   color: "#ffffff",
                   border: "none",
                   fontWeight: 700,
@@ -394,8 +416,8 @@ export default function BordersOddities({ initialSlug = "", onHome, onClassroom 
                   cursor: "pointer",
                 }}
               >
-                {audio.isPlaying ? <Pause size={14} /> : audio.isLoading ? <Volume2 size={14} /> : <Headphones size={14} />}
-                {audio.isLoading ? "Loading audio…" : audio.isPlaying ? "Pause Audio Story" : "Listen to Audio Story"}
+                {audio.state === "playing" ? <Pause size={14} /> : audio.state === "loading" ? <Volume2 size={14} /> : <Headphones size={14} />}
+                {audio.state === "loading" ? "Loading audio…" : audio.state === "playing" ? "Pause Audio Story" : "Listen to Audio Story"}
               </button>
             </div>
 

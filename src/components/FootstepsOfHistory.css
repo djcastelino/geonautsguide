@@ -109,6 +109,34 @@
   height: 100%;
 }
 
+.fsh-globe-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(circle at center, rgba(21, 46, 38, 0.85), rgba(8, 17, 14, 0.96));
+  color: #e6efe8;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.fsh-globe-loading-icon {
+  color: #dfeb99;
+  animation: fsh-spin 3.2s linear infinite;
+}
+
+@keyframes fsh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .fsh-globe-pin {
   pointer-events: auto;
   display: inline-flex;

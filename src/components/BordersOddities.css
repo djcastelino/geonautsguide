@@ -143,6 +143,34 @@
   height: 490px;
 }
 
+.bo-globe-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(circle at center, rgba(21, 46, 38, 0.85), rgba(8, 17, 14, 0.96));
+  color: #e6efe8;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.bo-globe-loading-icon {
+  color: #c8e64a;
+  animation: bo-spin 3.2s linear infinite;
+}
+
+@keyframes bo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .bo-globe-overlay-top {
   position: absolute;
   top: 14px;
