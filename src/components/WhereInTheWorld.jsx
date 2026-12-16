@@ -845,7 +845,7 @@ export default function WhereInTheWorld({ onNavigate }) {
               {streakCount > 0 ? ` · STREAK ${streakCount}` : ""}
             </p>
             <h1 className="witw-title">
-              Spot the city from a <em>real street photo.</em>
+              Spot the place from a <em>real photo.</em>
             </h1>
           </div>
           <div className="witw-top-actions">

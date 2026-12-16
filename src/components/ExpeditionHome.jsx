@@ -102,7 +102,7 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onPlan,
         <div className="expedition-footsteps-media">
           <img
             src={todayPhoto.image}
-            alt="Real street photo mystery challenge"
+            alt="Real-world photo mystery challenge"
             loading="lazy"
             style={{
               transform: 'scale(1.85)',

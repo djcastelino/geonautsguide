@@ -32,7 +32,7 @@ const DRAWER_SECTIONS = [
       {
         id: "whereintheworld",
         label: "Where in the World?",
-        subtitle: "365 real street photo mysteries",
+        subtitle: "365 real-world photo mysteries",
         icon: Camera,
       },
       {

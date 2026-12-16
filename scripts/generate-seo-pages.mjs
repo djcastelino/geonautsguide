@@ -1261,7 +1261,7 @@ function main() {
   witwLinks.forEach(({ w, href }, idx) => {
     const img = localImgExists(w.image) ? w.image : "/icon-512.png";
     const title = `Where in the World? Day ${w.dayOfYear} (${w.dateLabel}): ${w.city}, ${w.country} | Geonauts Guide`;
-    const desc = `Can you identify this real street photograph from ${w.dateLabel} (Day ${w.dayOfYear}/365)? Try progressive photo zoom, 3 visual clues, a 3D globe pin drop, and Claire & Andrew podcast.`;
+    const desc = `Can you identify this real-world photograph from ${w.dateLabel} (Day ${w.dayOfYear}/365)? Try progressive photo zoom, 3 visual clues, a 3D globe pin drop, and Claire & Andrew podcast.`;
     const hintsHtml = (w.hints || []).map((h, i) => `<li><strong>Clue ${i + 1}</strong><span>${esc(h)}</span></li>`).join("");
     const vcHtml = (w.visualClues || []).map((v, i) => `<li><strong>Visual Clue #${i + 1}</strong><span>${esc(v)}</span></li>`).join("");
     const turnsHtml = (w.podcastDialogue || [])
@@ -1791,7 +1791,7 @@ ${pinterestItems
     .map((x) => ({
       title: `Where in the World? ${x.w.dateLabel} (Day ${x.w.dayOfYear}/365) — Spot This City!`,
       link: `${SITE}${x.href}`,
-      description: `Can you guess this city from a real street photo? Clue 1: ${((x.w.hints && x.w.hints[0]) || "").replace(/\.?$/, ".")} Zoom out across 3 clues, drop a pin on the 3D Earth, and listen to Claire & Andrew decode ${x.w.city}, ${x.w.country}.`,
+      description: `Can you guess this place from a real photo? Clue 1: ${((x.w.hints && x.w.hints[0]) || "").replace(/\.?$/, ".")} Zoom out across 3 clues, drop a pin on the 3D Earth, and listen to Claire & Andrew decode ${x.w.city}, ${x.w.country}.`,
       image: absImg(x.w.image),
     }));
   pinterestItems.push(...witwPins.slice(0, 20));
