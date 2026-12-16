@@ -1,0 +1,156 @@
+{
+  "name": "Geonauts Guide — Daily Shorts Publisher + Website Auto-Sync",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "trigger-daily",
+      "name": "Daily 9 AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "command": "QUEUE_DIR=\"/data/geonauts-queue\"\nNEXT=$(ls -1 \"$QUEUE_DIR\" 2>/dev/null | head -n 1)\nif [ -z \"$NEXT\" ]; then echo '{\"empty\":true}'; exit 0; fi\ncat \"$QUEUE_DIR/$NEXT/metadata.json\" | node -e 'const fs=require(\"fs\");const m=JSON.parse(fs.readFileSync(0,\"utf8\"));m.queueFolder=process.argv[1];m.videoPath=process.argv[1]+\"/video.mp4\";m.empty=false;console.log(JSON.stringify(m));' \"$QUEUE_DIR/$NEXT\""
+      },
+      "id": "pick-next-short",
+      "name": "Pick Next Queued Short",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [430, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.stdout || '{}';\nconst data = JSON.parse(raw);\nif (data.empty) return [];\nreturn [{ json: data }];"
+      },
+      "id": "parse-metadata",
+      "name": "Parse Metadata (Skip If Empty)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $json.videoPath }}",
+        "options": {}
+      },
+      "id": "read-video-file",
+      "name": "Load video.mp4 Binary",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [870, 300]
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $('Parse Metadata (Skip If Empty)').item.json.youtube.title }}",
+        "regionCode": "US",
+        "categoryId": "={{ $('Parse Metadata (Skip If Empty)').item.json.youtube.categoryId }}",
+        "options": {
+          "description": "={{ $('Parse Metadata (Skip If Empty)').item.json.youtube.description }}",
+          "privacyStatus": "={{ $('Parse Metadata (Skip If Empty)').item.json.youtube.privacyStatus }}",
+          "tags": "={{ $('Parse Metadata (Skip If Empty)').item.json.youtube.tags.join(',') }}",
+          "selfDeclaredMadeForKids": false
+        }
+      },
+      "id": "upload-youtube",
+      "name": "Upload to YouTube Shorts",
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [1100, 220],
+      "notes": "Connect your Geonauts Guide YouTube OAuth2 credential here."
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.github.com/repos/djcastelino/geonautsguide/contents/src/data/explainerVideos.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {}
+      },
+      "id": "github-get-json",
+      "name": "Fetch explainerVideos.json (GitHub)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1340, 220],
+      "notes": "Connect a GitHub Personal Access Token (contents:write on djcastelino/geonautsguide)."
+    },
+    {
+      "parameters": {
+        "jsCode": "const meta = $('Parse Metadata (Skip If Empty)').first().json;\nconst yt = $('Upload to YouTube Shorts').first().json;\nconst gh = $input.first().json;\n\nconst youtubeId = yt.id || yt.uploadId || '';\nif (!youtubeId) throw new Error('Missing YouTube video ID from upload step');\n\nconst existing = JSON.parse(Buffer.from(gh.content, 'base64').toString('utf8'));\nconst entry = {\n  ...meta.siteEntryTemplate,\n  youtubeId,\n  uploadDate: new Date().toISOString().slice(0, 10),\n};\nconst updated = [entry, ...existing.filter((x) => x.id !== entry.id)];\nconst newContentB64 = Buffer.from(JSON.stringify(updated, null, 2) + '\\n', 'utf8').toString('base64');\n\nreturn [{\n  json: {\n    sha: gh.sha,\n    content: newContentB64,\n    message: `Publish 60-Second Earth Short: ${entry.title} (${youtubeId})`,\n    youtubeId,\n    queueFolder: meta.queueFolder,\n    id: meta.id,\n  }\n}];"
+      },
+      "id": "prepare-github-commit",
+      "name": "Build Updated explainerVideos.json",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1580, 220]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "https://api.github.com/repos/djcastelino/geonautsguide/contents/src/data/explainerVideos.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: $json.message, content: $json.content, sha: $json.sha, branch: 'main' }) }}",
+        "options": {}
+      },
+      "id": "github-commit",
+      "name": "Commit to GitHub (Triggers Vercel)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1820, 220]
+    },
+    {
+      "parameters": {
+        "command": "mkdir -p /data/geonauts-published && mv \"{{ $('Build Updated explainerVideos.json').item.json.queueFolder }}\" \"/data/geonauts-published/{{ $('Build Updated explainerVideos.json').item.json.id }}\""
+      },
+      "id": "archive-queue-item",
+      "name": "Move Published Short to Archive",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [2060, 220]
+    }
+  ],
+  "connections": {
+    "Daily 9 AM Trigger": {
+      "main": [[{ "node": "Pick Next Queued Short", "type": "main", "index": 0 }]]
+    },
+    "Pick Next Queued Short": {
+      "main": [[{ "node": "Parse Metadata (Skip If Empty)", "type": "main", "index": 0 }]]
+    },
+    "Parse Metadata (Skip If Empty)": {
+      "main": [[{ "node": "Load video.mp4 Binary", "type": "main", "index": 0 }]]
+    },
+    "Load video.mp4 Binary": {
+      "main": [[{ "node": "Upload to YouTube Shorts", "type": "main", "index": 0 }]]
+    },
+    "Upload to YouTube Shorts": {
+      "main": [[{ "node": "Fetch explainerVideos.json (GitHub)", "type": "main", "index": 0 }]]
+    },
+    "Fetch explainerVideos.json (GitHub)": {
+      "main": [[{ "node": "Build Updated explainerVideos.json", "type": "main", "index": 0 }]]
+    },
+    "Build Updated explainerVideos.json": {
+      "main": [[{ "node": "Commit to GitHub (Triggers Vercel)", "type": "main", "index": 0 }]]
+    },
+    "Commit to GitHub (Triggers Vercel)": {
+      "main": [[{ "node": "Move Published Short to Archive", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

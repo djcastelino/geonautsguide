@@ -12,7 +12,8 @@
     "dev:server": "node --env-file-if-exists=.env.local --watch server/index.js",
     "test": "node --test server/*.test.js",
     "explainer": "node scripts/make-explainer.mjs",
-    "motion": "node scripts/render-motion-video.mjs"
+    "motion": "node scripts/render-motion-video.mjs",
+    "queue": "node scripts/export-publish-queue.mjs"
   },
   "dependencies": {
     "@googlemaps/js-api-loader": "^2.0.2",
