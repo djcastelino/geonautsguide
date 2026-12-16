@@ -141,6 +141,12 @@
   max-width:720px;
   animation:expedition-rise .9s ease-out both;
 }
+.expedition-hero-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:14px;
+}
 .expedition-eyebrow,.expedition-mono,.expedition-coordinate,.expedition-scroll,.expedition-edge-note,.expedition-place-number,.expedition-place-audio,.expedition-location>span,.expedition-daily-stamp,.route-note,.expedition-footer>span {
   font-family:'Courier New',monospace;
   font-size:10px;

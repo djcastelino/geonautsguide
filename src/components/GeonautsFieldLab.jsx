@@ -385,7 +385,7 @@ export default function GeonautsFieldLab({ onOpenConnections, onOpenThroughTime,
                     )}
                     {onOpenChallenge && (
                       <button className="fieldlab-secondary-btn" onClick={onOpenChallenge}>
-                        Play Daily City Guess Radar <Compass size={15} />
+                        Play Today’s Photo Challenge <Compass size={15} />
                       </button>
                     )}
                   </div>
