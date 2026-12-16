@@ -1,0 +1,203 @@
+{
+  "id": "GeonautsTrend0001",
+  "name": "GeonautsGuide — Daily Trending Earth Autopilot (YT + FB + IG + TikTok + SEO Page)",
+  "active": false,
+  "versionId": "a1b2c3d4-7070-4a1b-9c2d-000000000001",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "geotrend-manual",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [140, 180]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "geotrend-schedule",
+      "name": "Daily 8AM Trending Scan",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [140, 360]
+    },
+    {
+      "parameters": {
+        "command": "python3 /data/automation-hub/shared-tools/build-trending-earth.py"
+      },
+      "id": "geotrend-build",
+      "name": "1. Scan Trends, Score >=8 & Render 30fps Short ($0)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [390, 270]
+    },
+    {
+      "parameters": {
+        "jsCode": "const fs = require('fs');\nconst path = require('path');\nconst raw = ($input.first().json.stdout || '').trim();\nconst lastLine = raw.split('\\n').filter(Boolean).pop() || '{}';\nconst pkg = JSON.parse(lastLine);\nif (pkg.skip || !pkg.videoLocalFile) return [];\nconst buffer = fs.readFileSync(pkg.videoLocalFile);\nconst fileName = path.basename(pkg.videoLocalFile);\nconst binaryData = await this.helpers.prepareBinaryData(buffer, fileName, 'video/mp4');\nbinaryData.mimeType = 'video/mp4';\nbinaryData.fileExtension = 'mp4';\nbinaryData.fileName = fileName;\nreturn [{ json: pkg, binary: { data: binaryData } }];"
+      },
+      "id": "geotrend-load",
+      "name": "2. Load MP4 Binary (Skip If No 8+ Trend)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [650, 270]
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $('2. Load MP4 Binary (Skip If No 8+ Trend)').item.json.youtubeTitle }}",
+        "regionCode": "US",
+        "categoryId": "27",
+        "options": {
+          "description": "={{ $('2. Load MP4 Binary (Skip If No 8+ Trend)').item.json.youtubeDescription }}",
+          "privacyStatus": "public",
+          "selfDeclaredMadeForKids": false,
+          "tags": "={{ $('2. Load MP4 Binary (Skip If No 8+ Trend)').item.json.youtubeTags }}"
+        }
+      },
+      "id": "geotrend-youtube",
+      "name": "3. Upload Trending Short to YouTube (@GeonautsGuide)",
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [910, 270],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "GeoYTAuth0000001",
+          "name": "GeonautsGuide YouTube"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "python3 /data/automation-hub/shared-tools/publish-meta-reels.py geonautsGuide /tmp/geonauts-trending-payload.json"
+      },
+      "id": "geotrend-meta",
+      "name": "4. Publish to Instagram & Facebook (@geonautsguide)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1160, 270],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "command": "python3 /data/automation-hub/shared-tools/publish-tiktok-reel.py geonautsGuide /tmp/geonauts-trending-payload.json"
+      },
+      "id": "geotrend-tiktok",
+      "name": "4b. Send to TikTok Inbox (@geonautsguide)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1400, 270],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "command": "={{ 'python3 /data/automation-hub/shared-tools/sync-trending-earth.py \"' + $('2. Load MP4 Binary (Skip If No 8+ Trend)').item.json.metaPath + '\" \"' + ($('3. Upload Trending Short to YouTube (@GeonautsGuide)').item.json.uploadId || $('3. Upload Trending Short to YouTube (@GeonautsGuide)').item.json.id) + '\"' }}"
+      },
+      "id": "geotrend-sync",
+      "name": "5. Publish /explore/trending/ SEO Page & Homepage Video",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1650, 270]
+    },
+    {
+      "parameters": {
+        "sendTo": "djcastelino@gmail.com",
+        "subject": "={{ '🔥 Trending Earth Live (Score ' + $('2. Load MP4 Binary (Skip If No 8+ Trend)').item.json.geographyScore + '/10): ' + $('2. Load MP4 Binary (Skip If No 8+ Trend)').item.json.title }}",
+        "emailType": "text",
+        "message": "={{ 'Your $0 Autopilot Trending Earth Short & SEO page are LIVE!\\n\\n🔥 Topic: ' + $('2. Load MP4 Binary (Skip If No 8+ Trend)').item.json.title + ' (' + $('2. Load MP4 Binary (Skip If No 8+ Trend)').item.json.durationSec + 's)\\n▶️ YouTube Short: https://youtube.com/shorts/' + ($('3. Upload Trending Short to YouTube (@GeonautsGuide)').item.json.uploadId || $('3. Upload Trending Short to YouTube (@GeonautsGuide)').item.json.id) + '\\n🌐 Trending SEO Page: ' + $('2. Load MP4 Binary (Skip If No 8+ Trend)').item.json.exploreUrl + '\\n📸 IG & FB: ' + ($('4. Publish to Instagram & Facebook (@geonautsguide)').item.json.stdout || 'Check node') + '\\n🎵 TikTok: ' + ($('4b. Send to TikTok Inbox (@geonautsguide)').item.json.stdout || 'Check node') + '\\n⚙️ GitHub/Vercel Sync: ' + ($('5. Publish /explore/trending/ SEO Page & Homepage Video').item.json.stdout || 'Synced') }}",
+        "options": {}
+      },
+      "id": "geotrend-gmail",
+      "name": "6. Send Trending Summary Email (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1900, 270],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "S7gWOjfmEaZrpDMF",
+          "name": "Gmail account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ntfy/divine-geonauts-daily-7f9a",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Title",
+              "value": "={{ 'Trending Earth Live: ' + $('2. Load MP4 Binary (Skip If No 8+ Trend)').item.json.place }}"
+            },
+            {
+              "name": "Priority",
+              "value": "default"
+            },
+            {
+              "name": "Tags",
+              "value": "fire,earth_americas"
+            },
+            {
+              "name": "Click",
+              "value": "={{ $('2. Load MP4 Binary (Skip If No 8+ Trend)').item.json.exploreUrl }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain",
+        "body": "={{ $('2. Load MP4 Binary (Skip If No 8+ Trend)').item.json.title + ' is live on YT, IG, FB, TikTok & GeonautsGuide.com!' }}",
+        "options": {}
+      },
+      "id": "geotrend-ntfy",
+      "name": "7. Phone Push Notification (ntfy)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2140, 270],
+      "continueOnFail": true
+    }
+  ],
+  "connections": {
+    "Manual Test Trigger": {
+      "main": [[{ "node": "1. Scan Trends, Score >=8 & Render 30fps Short ($0)", "type": "main", "index": 0 }]]
+    },
+    "Daily 8AM Trending Scan": {
+      "main": [[{ "node": "1. Scan Trends, Score >=8 & Render 30fps Short ($0)", "type": "main", "index": 0 }]]
+    },
+    "1. Scan Trends, Score >=8 & Render 30fps Short ($0)": {
+      "main": [[{ "node": "2. Load MP4 Binary (Skip If No 8+ Trend)", "type": "main", "index": 0 }]]
+    },
+    "2. Load MP4 Binary (Skip If No 8+ Trend)": {
+      "main": [[{ "node": "3. Upload Trending Short to YouTube (@GeonautsGuide)", "type": "main", "index": 0 }]]
+    },
+    "3. Upload Trending Short to YouTube (@GeonautsGuide)": {
+      "main": [[{ "node": "4. Publish to Instagram & Facebook (@geonautsguide)", "type": "main", "index": 0 }]]
+    },
+    "4. Publish to Instagram & Facebook (@geonautsguide)": {
+      "main": [[{ "node": "4b. Send to TikTok Inbox (@geonautsguide)", "type": "main", "index": 0 }]]
+    },
+    "4b. Send to TikTok Inbox (@geonautsguide)": {
+      "main": [[{ "node": "5. Publish /explore/trending/ SEO Page & Homepage Video", "type": "main", "index": 0 }]]
+    },
+    "5. Publish /explore/trending/ SEO Page & Homepage Video": {
+      "main": [[{ "node": "6. Send Trending Summary Email (Gmail)", "type": "main", "index": 0 }]]
+    },
+    "6. Send Trending Summary Email (Gmail)": {
+      "main": [[{ "node": "7. Phone Push Notification (ntfy)", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

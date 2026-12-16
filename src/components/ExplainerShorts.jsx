@@ -52,7 +52,15 @@ export function ExplainerTheaterModal({ video, onClose, onNavigate }) {
 
         <div className="exp-modal-foot">
           {video.description && <p>{video.description}</p>}
-          {onNavigate && video.ctaView && (
+          {video.series === "trending" && video.slug ? (
+            <a
+              className="exp-cta-btn"
+              href={`/explore/trending/${encodeURIComponent(video.slug)}/`}
+              style={{ textDecoration: "none" }}
+            >
+              <Globe2 size={16} /> Read Trending Map Breakdown <ArrowUpRight size={16} />
+            </a>
+          ) : onNavigate && video.ctaView ? (
             <button
               type="button"
               className="exp-cta-btn"
@@ -63,7 +71,7 @@ export function ExplainerTheaterModal({ video, onClose, onNavigate }) {
             >
               <Globe2 size={16} /> Explore on Interactive 3D Globe <ArrowUpRight size={16} />
             </button>
-          )}
+          ) : null}
         </div>
       </div>
     </div>
@@ -183,6 +191,7 @@ export default function ExplainerShorts({ onHome, onNavigate, onOpenMenu }) {
             <div className="exp-filters" role="group" aria-label="Filter explainer series">
               {[
                 ["all", `All (${videos.length})`],
+                ["trending", "Trending News"],
                 ["borders", "Weird Borders"],
                 ["connections", "Planet Connections"],
                 ["whyhere", "Why Here?"],

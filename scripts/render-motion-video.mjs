@@ -20,7 +20,20 @@ const DATA_DIR = path.join(ROOT, "src", "data");
 const PUBLIC_DIR = path.join(ROOT, "public");
 const OUT_ROOT = path.join(ROOT, "explainers");
 const SITE = "https://www.geonautsguide.com";
-const CHROME_BIN = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+function resolveChromeBin() {
+  const candidates = [
+    process.env.CHROME_BIN,
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/chromium",
+    "/usr/bin/google-chrome",
+  ].filter(Boolean);
+  for (const c of candidates) {
+    if (fs.existsSync(c)) return c;
+  }
+  return "chromium-browser";
+}
+const CHROME_BIN = resolveChromeBin();
 
 function readJson(file) {
   return JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), "utf8"));
@@ -960,19 +973,22 @@ window.__seek(0);
 function findFlowClips(workDir) {
   const clipsDir = path.join(workDir, "clips");
   if (!fs.existsSync(clipsDir)) return [];
-  return fs
+  const all = fs
     .readdirSync(clipsDir)
-    .filter((f) => /\.(mp4|mov|webm)$/i.test(f) && !f.startsWith("."))
-    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-    .map((f) => path.join(clipsDir, f));
+    .filter((f) => !f.startsWith("."))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const videos = all.filter((f) => /\.(mp4|mov|webm)$/i.test(f));
+  if (videos.length) return videos.map((f) => path.join(clipsDir, f));
+  // Fallback: high-res editorial photos (e.g. free Wikimedia Commons) animated with smooth 30fps Ken Burns motion
+  return all.filter((f) => /\.(jpg|jpeg|png|webp)$/i.test(f)).map((f) => path.join(clipsDir, f));
+}
+
+function isImageClip(filePath) {
+  return /\.(jpg|jpeg|png|webp)$/i.test(filePath);
 }
 
 function buildFlowBackdrop({ clipFiles, beatsWithTiming, totalDuration, width, height, fps, outPath }) {
   const xfade = 0.35;
-  // Pick a beat-aligned clip sequence so every scene cut lands on a clean camera change
-  // With 3 Flow clips [drone, street/markers, countryside]:
-  // Beat 0 (map-zoom) -> clip 0, Beat 1 (puzzle) -> clip 2, Beat 2 (house) -> clip 0,
-  // Beat 3 (timeline hero window) -> clip 1 (street markers!), Beat 4 (outro) -> clip 2 (pullback)
   const beatClipFiles = beatsWithTiming.map((beat, idx) => {
     if (clipFiles.length >= beatsWithTiming.length) return clipFiles[idx];
     if (clipFiles.length === 3 && beatsWithTiming.length === 5) {
@@ -982,22 +998,34 @@ function buildFlowBackdrop({ clipFiles, beatsWithTiming, totalDuration, width, h
     return clipFiles[idx % clipFiles.length];
   });
 
-  const clipDurs = beatClipFiles.map((f) => probeDuration(f));
-  const inputs = beatClipFiles.flatMap((c) => ["-stream_loop", "-1", "-i", c]);
-
+  const inputs = [];
   const filterParts = [];
   const segDurs = [];
   for (let i = 0; i < beatsWithTiming.length; i++) {
+    const file = beatClipFiles[i];
     const beatDur = beatsWithTiming[i].end - beatsWithTiming[i].start;
     const isLast = i === beatsWithTiming.length - 1;
     const segDur = beatDur + (isLast ? 0.1 : xfade);
     segDurs.push(segDur);
-    // Gently stretch Veo clip speed (up to 1.28x slower) to fit beat cleanly without a loop jump cut
-    const srcDur = clipDurs[i] || 8;
-    const ptsFactor = srcDur < segDur && segDur / srcDur <= 1.28 ? (segDur / srcDur).toFixed(4) : "1.0000";
-    filterParts.push(
-      `[${i}:v]setpts=${ptsFactor}*PTS,scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=${fps},setsar=1,eq=brightness=-0.04:contrast=1.06:saturation=1.06,trim=duration=${segDur.toFixed(3)},setpts=PTS-STARTPTS,format=yuv420p[v${i}]`
-    );
+
+    if (isImageClip(file)) {
+      inputs.push("-loop", "1", "-t", segDur.toFixed(3), "-i", file);
+      const frames = Math.max(30, Math.ceil(segDur * fps));
+      // Smooth cinema slow-zoom & gentle pan across high-res photo at 30fps
+      const zoomDir = i % 2 === 0
+        ? `z='min(1.16,1.0+0.14*on/${frames})':x='iw/2-(iw/zoom/2)+(on/${frames}-0.5)*36':y='ih/2-(ih/zoom/2)'`
+        : `z='max(1.0,1.16-0.14*on/${frames})':x='iw/2-(iw/zoom/2)-(on/${frames}-0.5)*36':y='ih/2-(ih/zoom/2)'`;
+      filterParts.push(
+        `[${i}:v]scale=${Math.round(width * 1.25)}:${Math.round(height * 1.25)}:force_original_aspect_ratio=increase,crop=${Math.round(width * 1.25)}:${Math.round(height * 1.25)},zoompan=${zoomDir}:d=1:s=${width}x${height}:fps=${fps},setsar=1,eq=brightness=-0.05:contrast=1.06:saturation=1.06,trim=duration=${segDur.toFixed(3)},setpts=PTS-STARTPTS,format=yuv420p[v${i}]`
+      );
+    } else {
+      inputs.push("-stream_loop", "-1", "-i", file);
+      const srcDur = probeDuration(file) || 8;
+      const ptsFactor = srcDur < segDur && segDur / srcDur <= 1.28 ? (segDur / srcDur).toFixed(4) : "1.0000";
+      filterParts.push(
+        `[${i}:v]setpts=${ptsFactor}*PTS,scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=${fps},setsar=1,eq=brightness=-0.04:contrast=1.06:saturation=1.06,trim=duration=${segDur.toFixed(3)},setpts=PTS-STARTPTS,format=yuv420p[v${i}]`
+      );
+    }
   }
 
   let finalLabel = "[v0]";
@@ -1053,13 +1081,21 @@ async function connectCdp(port) {
 
 async function main() {
   const [, , series = "borders", slug = "baarle-nassau-baarle-hertog", variant = "vertical"] = process.argv;
-  const story = loadStoryData(series, slug);
+  let story = null;
+  let workDir = "";
+  if (series === "custom") {
+    const storyFile = path.resolve(slug);
+    story = JSON.parse(fs.readFileSync(storyFile, "utf8"));
+    workDir = story.workDir ? path.resolve(story.workDir) : path.dirname(storyFile);
+  } else {
+    story = loadStoryData(series, slug);
+    workDir = path.join(OUT_ROOT, `${series}-${slug}`);
+  }
   if (!story) {
     console.error(`Story not found: ${series} / ${slug}`);
     process.exit(1);
   }
 
-  const workDir = path.join(OUT_ROOT, `${series}-${slug}`);
   const audioDir = path.join(workDir, "motion-audio");
   fs.mkdirSync(audioDir, { recursive: true });
 
@@ -1134,6 +1170,7 @@ async function main() {
     [
       "--headless=new",
       "--disable-gpu",
+      "--disable-dev-shm-usage",
       "--no-sandbox",
       `--remote-debugging-port=${debugPort}`,
       `--window-size=${width},${height}`,

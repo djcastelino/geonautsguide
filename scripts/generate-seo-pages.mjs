@@ -772,6 +772,8 @@ function main() {
     (v) => v && typeof v.youtubeId === "string" && /^[A-Za-z0-9_-]{11}$/.test(v.youtubeId.trim())
   );
   const videoMap = new Map(publishedVideos.map((v) => [`${v.series}:${v.slug}`, v]));
+  const trendingFile = path.join(DATA_DIR, "trendingEarth.json");
+  const trendingStories = fs.existsSync(trendingFile) ? JSON.parse(fs.readFileSync(trendingFile, "utf8")) : [];
 
   const sitemapUrls = [
     { loc: `${SITE}/`, priority: "1.0", changefreq: "daily" },
@@ -1733,6 +1735,100 @@ function main() {
       })
     );
   });
+
+  if (trendingStories.length) {
+    sitemapUrls.push({ loc: `${SITE}/explore/trending/`, priority: "0.95", changefreq: "daily" });
+    trendingStories.forEach((story, idx) => {
+      const slug = slugify(story.slug || story.title);
+      const href = `/explore/trending/${slug}/`;
+      const vid = videoMap.get(`trending:${slug}`) || (story.youtubeId ? {
+        youtubeId: story.youtubeId,
+        title: story.title,
+        description: story.summary || story.whyTrending,
+        durationSec: story.durationSec || 45,
+        thumbnail: story.thumbnail || "/icon-512.png",
+        uploadDate: story.date || TODAY,
+      } : null);
+      const img = story.thumbnail || (vid?.youtubeId ? `https://i.ytimg.com/vi/${vid.youtubeId}/hqdefault.jpg` : "/icon-512.png");
+      const title = `${story.title} — Geography in the News`;
+      const desc = (story.summary || story.whyTrending || `The geography behind ${story.title}.`).slice(0, 158);
+      const factsHtml = Array.isArray(story.facts) && story.facts.length
+        ? `<ol class="steps">${story.facts.map((f) => `<li><strong>${esc(f.heading || f.title || "Key Factor")}</strong><span>${esc(f.text || f)}</span></li>`).join("")}</ol>`
+        : "";
+      const coordsLine = Number.isFinite(Number(story.lat)) && Number.isFinite(Number(story.lng))
+        ? `${Math.abs(Number(story.lat)).toFixed(2)}° ${Number(story.lat) >= 0 ? "N" : "S"} · ${Math.abs(Number(story.lng)).toFixed(2)}° ${Number(story.lng) >= 0 ? "E" : "W"}`
+        : "";
+      const bodyHtml = `
+        <article class="article-card">
+          <h2>Why It’s Trending (${esc(story.date || TODAY)})</h2>
+          <p>${esc(story.whyTrending || story.summary || "")}</p>
+          ${coordsLine ? `<div class="takeaway">Map Coordinates: ${esc(coordsLine)}${Array.isArray(story.countries) && story.countries.length ? ` · ${esc(story.countries.join(" × "))}` : ""}</div>` : ""}
+          ${factsHtml ? `<h2 style="margin-top:24px;">The Geography Behind the Headline</h2>${factsHtml}` : ""}
+          ${story.matchedUrl ? `<p style="margin-top:18px;"><strong>Go deeper:</strong> <a href="${esc(story.matchedUrl)}">Read our full interactive atlas guide →</a></p>` : ""}
+        </article>
+      `;
+      const related = trendingStories
+        .filter((_, i) => i !== idx)
+        .slice(0, 4)
+        .map((x) => ({ href: `/explore/trending/${slugify(x.slug || x.title)}/`, title: x.title, meta: `Trending Earth · ${x.date || TODAY}` }));
+      related.push(
+        { href: "/explore/videos/", title: "60-Second Earth Video Explainers", meta: "Watch All Shorts" },
+        { href: "/explore/borders/", title: "Weird Borders & Map Quirks", meta: "Interactive 3D Globe" }
+      );
+
+      writeHtml(
+        outRoot,
+        href,
+        pageShell({
+          title,
+          description: desc,
+          canonicalPath: href,
+          image: img,
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "NewsArticle",
+            headline: story.title,
+            description: desc,
+            datePublished: story.date || TODAY,
+            dateModified: story.date || TODAY,
+            image: img.startsWith("http") ? img : absImg(img),
+            mainEntityOfPage: `${SITE}${href}`,
+            author: { "@type": "Organization", name: "Geonauts Guide" },
+            publisher: { "@type": "Organization", name: "Geonauts Guide", logo: { "@type": "ImageObject", url: `${SITE}/icon-512.png` } },
+          },
+          eyebrow: `Trending Earth · ${story.date || TODAY}${story.region ? ` · ${story.region}` : ""}`,
+          h1: story.title,
+          lead: story.summary || story.whyTrending || "",
+          bodyHtml,
+          ctaHref: story.matchedUrl || "/?view=whereintheworld",
+          ctaLabel: story.matchedUrl ? "Open Full Interactive Guide" : "Explore Free 3D Earth",
+          relatedLinks: related.slice(0, 6),
+          video: vid,
+        })
+      );
+      sitemapUrls.push({ loc: `${SITE}${href}`, priority: "0.92", changefreq: "daily" });
+    });
+
+    writeHtml(
+      outRoot,
+      "/explore/trending/",
+      pageShell({
+        title: "Trending Earth: The Geography Behind Today’s News",
+        description: "Daily 60-second map explainers decoding the geography, history, and borders behind places and events making world headlines right now.",
+        canonicalPath: "/explore/trending/",
+        image: trendingStories[0].thumbnail || "/icon-512.png",
+        jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Trending Earth — Geography in the News", url: `${SITE}/explore/trending/` },
+        eyebrow: `Trending Earth · ${trendingStories.length} News Explainers`,
+        h1: "The Geography Behind Today’s News",
+        lead: "Every place in the headlines has a hidden map story. Watch our 60-second explainers and spin each location on our free 3D globe.",
+        bodyHtml: `<article class="article-card"><h2>Latest Trending Map Explainers</h2><div class="related-grid">${trendingStories
+          .map((s) => `<a class="related-card" href="/explore/trending/${esc(slugify(s.slug || s.title))}/"><span class="related-meta">${esc(s.date || TODAY)} · ${esc(s.region || "World News")}</span><strong>▶ ${esc(s.title)}</strong></a>`)
+          .join("")}</div></article>`,
+        ctaHref: "/?view=watch",
+        ctaLabel: "Open 60-Second Earth Screening Room",
+      })
+    );
+  }
 
   if (publishedVideos.length) {
     sitemapUrls.push({ loc: `${SITE}/explore/videos/`, priority: "0.90", changefreq: "weekly" });
