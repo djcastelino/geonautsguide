@@ -61,14 +61,37 @@ function formatCoord(lat, lng) {
   return `${Math.abs(lat).toFixed(2)}° ${ns} · ${Math.abs(lng).toFixed(2)}° ${ew}`;
 }
 
+function normalizePersonKey(name) {
+  return String(name || "")
+    .toLowerCase()
+    .replace(/[^a-z]+/g, "")
+    .replace(/(.)\1+/g, "$1");
+}
+
+function isConfusableName(a, b) {
+  const ka = normalizePersonKey(a);
+  const kb = normalizePersonKey(b);
+  return !ka || !kb || ka === kb || ka.startsWith(kb) || kb.startsWith(ka);
+}
+
 function deterministicChoices(target, all) {
   const pool = all.filter((x) => x.slug !== target.slug);
   const sameCat = pool.filter((x) => x.category === target.category);
-  const src = sameCat.length >= 3 ? sameCat : pool;
+  const src = sameCat.length >= 6 ? sameCat : pool;
   const seed = target.dayOfYear * 37;
   const picks = [];
-  for (let i = 0; i < 3; i++) {
-    picks.push(src[(seed + i * 19) % src.length]);
+  const used = new Set([target.slug]);
+  let cursor = seed % src.length;
+  let attempts = 0;
+  while (picks.length < 3 && attempts < src.length * 2) {
+    const cand = src[cursor % src.length];
+    const confusable = [target, ...picks].some((existing) => isConfusableName(existing.name, cand.name));
+    if (!used.has(cand.slug) && !confusable) {
+      used.add(cand.slug);
+      picks.push(cand);
+    }
+    cursor += 19;
+    attempts++;
   }
   const combined = [target, ...picks];
   // deterministic shuffle

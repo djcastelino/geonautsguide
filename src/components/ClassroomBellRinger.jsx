@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Clock,
   Compass,
-  Copy,
   Check,
   Eye,
   Globe2,
@@ -20,6 +19,7 @@ import {
   RotateCcw,
   Share2,
   Shuffle,
+  SlidersHorizontal,
   Users,
   Volume2,
   VolumeX,
@@ -41,6 +41,19 @@ const WEEKLY_ROUTINE = [
   { weekday: 5, short: "Fri", topic: "all", label: "Full Mix Challenge" },
 ];
 
+function normalizePersonKey(name) {
+  return String(name || "")
+    .toLowerCase()
+    .replace(/[^a-z]+/g, "")
+    .replace(/(.)\1+/g, "$1");
+}
+
+function isConfusableName(a, b) {
+  const ka = normalizePersonKey(a);
+  const kb = normalizePersonKey(b);
+  return !ka || !kb || ka === kb || ka.startsWith(kb) || kb.startsWith(ka);
+}
+
 function deterministicChoices(fig, allFigures) {
   const sameCat = allFigures.filter(
     (f) => f.slug !== fig.slug && f.category === fig.category
@@ -50,13 +63,16 @@ function deterministicChoices(fig, allFigures) {
   const picked = [];
   let cursor = seed % pool.length;
   const used = new Set([fig.slug]);
-  while (picked.length < 3 && used.size < pool.length + 1) {
+  let attempts = 0;
+  while (picked.length < 3 && attempts < pool.length * 2) {
     const cand = pool[cursor % pool.length];
-    if (!used.has(cand.slug)) {
+    const confusable = [fig.name, ...picked].some((existing) => isConfusableName(existing, cand.name));
+    if (!used.has(cand.slug) && !confusable) {
       used.add(cand.slug);
       picked.push(cand.name);
     }
     cursor += 13;
+    attempts++;
   }
   const insertAt = seed % 4;
   const options = [...picked];
@@ -256,8 +272,8 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers, o
   const [durationSec, setDurationSec] = useState(300);
   const [secondsLeft, setSecondsLeft] = useState(300);
   const [running, setRunning] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [sharedPrompt, setSharedPrompt] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
   const [imgOk, setImgOk] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -296,16 +312,18 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers, o
 
   useEffect(() => {
     if (!running) return;
-    if (secondsLeft <= 0) {
-      setRunning(false);
-      if (soundOn) playDeskBell();
-      return;
-    }
     const id = setInterval(() => {
-      setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
+      setSecondsLeft((s) => {
+        if (s <= 1) {
+          setRunning(false);
+          if (soundOn) playDeskBell();
+          return 0;
+        }
+        return s - 1;
+      });
     }, 1000);
     return () => clearInterval(id);
-  }, [running, secondsLeft]);
+  }, [running, soundOn]);
 
   const switchItem = (nextIdx) => {
     setIndex((nextIdx + filteredDeck.length) % filteredDeck.length);
@@ -367,17 +385,6 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers, o
 
   const totalVotes = votes.reduce((a, b) => a + b, 0);
 
-  const copyLessonLink = async () => {
-    const shareUrl = `https://www.geonautsguide.com/?view=classroom&topic=${encodeURIComponent(topic)}&idx=${index % filteredDeck.length}`;
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2600);
-    } catch {
-      setCopied(false);
-    }
-  };
-
   const shareWarmup = async () => {
     const shareUrl = `https://www.geonautsguide.com/?view=classroom&topic=${encodeURIComponent(topic)}&idx=${index % filteredDeck.length}`;
     const text = `5-Minute Geography Bell-Ringer (${item.location}): ${item.question}`;
@@ -391,9 +398,13 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers, o
         // user canceled or unsupported
       }
     }
-    await copyLessonLink();
-    setSharedPrompt(true);
-    setTimeout(() => setSharedPrompt(false), 2400);
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setSharedPrompt(true);
+      setTimeout(() => setSharedPrompt(false), 2400);
+    } catch {
+      // clipboard unavailable
+    }
   };
 
   if (!item) return null;
@@ -429,28 +440,6 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers, o
                 <Compass size={20} color="#2D5A3D" />
                 <span>5-Minute Classroom Bell-Ringer</span>
               </div>
-              {onTeachers && (
-                <button
-                  type="button"
-                  onClick={onTeachers}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    padding: "6px 12px",
-                    borderRadius: "8px",
-                    border: "1px solid #2D5A3D",
-                    background: "transparent",
-                    color: "#2D5A3D",
-                    fontWeight: 600,
-                    fontSize: "13px",
-                    cursor: "pointer",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  Standards &amp; School Kit
-                </button>
-              )}
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
@@ -619,101 +608,59 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers, o
         </header>
 
         <main style={{ maxWidth: "1240px", margin: "0 auto", padding: "20px 20px 56px" }}>
-          {/* Mon-Fri Teacher Weekly Routine */}
-          <div className="cbr-routine-bar" role="navigation" aria-label="Weekly Teacher Routine">
-            <span className="cbr-routine-label">
-              <Calendar size={13} style={{ verticalAlign: "-2px", marginRight: "5px" }} />
-              Weekly Routine:
-            </span>
-            {WEEKLY_ROUTINE.map((day) => (
-              <button
-                key={day.short}
-                onClick={() => switchTopic(day.topic)}
-                className={`cbr-day-btn ${topic === day.topic ? "is-active" : ""} ${
-                  todayWeekday === day.weekday ? "is-today" : ""
-                }`}
-              >
-                <strong>{day.short}</strong> · {day.label}
-              </button>
-            ))}
-            {onEarthTwins && (
-              <button
-                type="button"
-                onClick={() => onEarthTwins("")}
-                className="cbr-day-btn cbr-twins-pill"
-              >
-                <Globe2 size={14} /> Hometown Earth Twins
-              </button>
-            )}
-            {onWhereInWorld && (
-              <button
-                type="button"
-                onClick={() => onWhereInWorld()}
-                className="cbr-day-btn cbr-twins-pill"
-              >
-                <Eye size={14} /> Today’s Photo Mystery
-              </button>
-            )}
-          </div>
-
-          {/* Topic Filter & Mystery Controls */}
+          {/* Compact Top Action Bar (extra routine/topic controls tucked inside Settings) */}
           <div
             style={{
               display: "flex",
               flexWrap: "wrap",
               alignItems: "center",
               justifyContent: "space-between",
-              gap: "12px",
-              marginBottom: "18px",
+              gap: "10px",
+              marginBottom: showSettings ? "12px" : "18px",
             }}
           >
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-              {[
-                ["all", `All Mysteries (${allDeck.length})`],
-                ["whyhere", "Why Cities Exist"],
-                ["footsteps", "365 Footsteps (3D)"],
-                ["borders", "Borders & Oddities"],
-                ["connections", "Planet Connections"],
-                ["urban", "How Cities Work"],
-              ].map(([id, label]) => (
-                <button
-                  key={id}
-                  onClick={() => switchTopic(id)}
-                  style={{
-                    padding: "9px 14px",
-                    borderRadius: "10px",
-                    border: topic === id ? "1px solid #2D5A3D" : "1px solid #D3CCBE",
-                    background: topic === id ? "#2D5A3D" : "#FFFFFF",
-                    color: topic === id ? "#FFFFFF" : "#3E443B",
-                    fontWeight: 600,
-                    fontSize: "13.5px",
-                    cursor: "pointer",
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
               <button
-                onClick={copyLessonLink}
+                type="button"
+                aria-expanded={showSettings}
+                onClick={() => setShowSettings((prev) => !prev)}
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: "6px",
+                  gap: "7px",
                   padding: "9px 14px",
                   borderRadius: "10px",
-                  border: "1px solid #D3CCBE",
-                  background: "#FFFFFF",
+                  border: showSettings ? "1px solid #2D5A3D" : "1px solid #D3CCBE",
+                  background: showSettings ? "#2D5A3D" : "#FFFFFF",
+                  color: showSettings ? "#FFFFFF" : "#1B1E1A",
                   fontWeight: 600,
                   fontSize: "13.5px",
                   cursor: "pointer",
                 }}
               >
-                {copied ? <Check size={15} color="#2D5A3D" /> : <Copy size={15} />}
-                {copied ? "Lesson link copied!" : "Share lesson link"}
+                <SlidersHorizontal size={15} />
+                Settings &amp; Topics
               </button>
+              <span
+                style={{
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  color: "#53594F",
+                  padding: "4px 8px",
+                }}
+              >
+                {{
+                  all: `All Mysteries (${allDeck.length})`,
+                  whyhere: "Why Cities Exist",
+                  footsteps: "365 Footsteps (3D)",
+                  borders: "Borders & Oddities",
+                  connections: "Planet Connections",
+                  urban: "How Cities Work",
+                }[topic] || "All Mysteries"}
+              </span>
+            </div>
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
               <button
                 onClick={() => switchItem(Math.floor(Math.random() * filteredDeck.length))}
                 style={{
@@ -751,6 +698,87 @@ export default function ClassroomBellRinger({ onHome, onFootsteps, onTeachers, o
               </button>
             </div>
           </div>
+
+          {showSettings && (
+            <div
+              style={{
+                background: "#FFFFFF",
+                border: "1px solid #D9D2C4",
+                borderRadius: "16px",
+                padding: "16px 18px",
+                marginBottom: "18px",
+                display: "grid",
+                gap: "14px",
+              }}
+            >
+              {/* Mon-Fri Teacher Weekly Routine */}
+              <div className="cbr-routine-bar" role="navigation" aria-label="Weekly Teacher Routine" style={{ marginBottom: 0 }}>
+                <span className="cbr-routine-label">
+                  <Calendar size={13} style={{ verticalAlign: "-2px", marginRight: "5px" }} />
+                  Weekly Routine:
+                </span>
+                {WEEKLY_ROUTINE.map((day) => (
+                  <button
+                    key={day.short}
+                    onClick={() => switchTopic(day.topic)}
+                    className={`cbr-day-btn ${topic === day.topic ? "is-active" : ""} ${
+                      todayWeekday === day.weekday ? "is-today" : ""
+                    }`}
+                  >
+                    <strong>{day.short}</strong> · {day.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Topic Filters */}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                {[
+                  ["all", `All Mysteries (${allDeck.length})`],
+                  ["whyhere", "Why Cities Exist"],
+                  ["footsteps", "365 Footsteps (3D)"],
+                  ["borders", "Borders & Oddities"],
+                  ["connections", "Planet Connections"],
+                  ["urban", "How Cities Work"],
+                ].map(([id, label]) => (
+                  <button
+                    key={id}
+                    onClick={() => switchTopic(id)}
+                    style={{
+                      padding: "8px 13px",
+                      borderRadius: "10px",
+                      border: topic === id ? "1px solid #2D5A3D" : "1px solid #D3CCBE",
+                      background: topic === id ? "#2D5A3D" : "#FFFFFF",
+                      color: topic === id ? "#FFFFFF" : "#3E443B",
+                      fontWeight: 600,
+                      fontSize: "13px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Extra Classroom Links */}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", paddingTop: "4px", borderTop: "1px solid #EFECE3" }}>
+                {onTeachers && (
+                  <button type="button" onClick={onTeachers} className="cbr-day-btn">
+                    Standards &amp; School Kit
+                  </button>
+                )}
+                {onEarthTwins && (
+                  <button type="button" onClick={() => onEarthTwins("")} className="cbr-day-btn cbr-twins-pill">
+                    <Globe2 size={14} /> Hometown Earth Twins
+                  </button>
+                )}
+                {onWhereInWorld && (
+                  <button type="button" onClick={() => onWhereInWorld()} className="cbr-day-btn cbr-twins-pill">
+                    <Eye size={14} /> Today’s Photo Mystery
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Main Smartboard Card */}
           <section

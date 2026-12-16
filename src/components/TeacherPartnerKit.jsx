@@ -307,7 +307,7 @@ ${school}`,
 
           <aside className="tpk-hero-card" aria-label="Classroom readiness summary">
             <div>
-              <h2 className="tpk-hero-card-title">Approved-Ready for School IT</h2>
+              <h2 className="tpk-hero-card-title">Ready for School IT Approval</h2>
               <p className="tpk-hero-card-sub">
                 Built so teachers can project on Day 1 without waiting on district software procurement.
               </p>
