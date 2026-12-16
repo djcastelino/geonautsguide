@@ -1,8 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  BookOpen,
   Building2,
   Calendar,
   Camera,
+  ChevronDown,
   ChevronRight,
   Clock,
   Compass,
@@ -25,115 +27,120 @@ import {
 import { GOOGLE_PLAY_URL } from "../constants/links";
 import "./MobileNavBar.css";
 
+const EDITORIAL_SERIES = [
+  {
+    id: "connections",
+    label: "01 · Hidden Planet Connections",
+    subtitle: "How geography links distant places",
+    icon: Network,
+  },
+  {
+    id: "whyhere",
+    label: "02 · Why Was This Built Here?",
+    subtitle: "Rivers, trade & mountain passes",
+    icon: HelpCircle,
+  },
+  {
+    id: "throughtime",
+    label: "03 · Cities Through Time",
+    subtitle: "Archive vs. present-day skylines",
+    icon: Clock,
+  },
+  {
+    id: "journey",
+    label: "04 · Follow the Journey",
+    subtitle: "Historic trade & migration routes",
+    icon: Compass,
+  },
+  {
+    id: "worldquiz",
+    label: "05 · How Cities Work",
+    subtitle: "Ports, bridges & urban design",
+    icon: Building2,
+  },
+];
+
+const SERIES_IDS = new Set(EDITORIAL_SERIES.map((item) => item.id));
+
 const DRAWER_SECTIONS = [
   {
-    title: "Daily Challenges",
+    title: "Today",
     items: [
       {
         id: "whereintheworld",
         label: "Where in the World?",
-        subtitle: "365 real-world photo mysteries",
+        subtitle: "Flagship 365 photo & 3D pin mystery",
         icon: Camera,
-      },
-      {
-        id: "cityguess",
-        label: "Daily City Guess",
-        subtitle: "6-clue global geography puzzle",
-        icon: MapPin,
       },
       {
         id: "today",
         label: "On This Day in Geography",
-        subtitle: "365 world milestones by date",
+        subtitle: "Daily dispatch & world milestones",
         icon: Calendar,
       },
       {
         id: "footsteps",
         label: "365 Footsteps of History",
-        subtitle: "Interactive 3D globe expeditions",
+        subtitle: "Daily 3D globe trail & mystery mode",
         icon: Footprints,
+      },
+      {
+        id: "cityguess",
+        label: "Daily City Guess",
+        subtitle: "Bonus 6-clue geography puzzle",
+        icon: MapPin,
       },
     ],
   },
   {
-    title: "World Atlas & Stories",
+    title: "Atlas",
+    hasSeries: true,
     items: [
       {
         id: "grid",
         label: "Discover Landmarks",
-        subtitle: "Audio stories & field guides",
+        subtitle: "126 audio guides & field notes",
         icon: Landmark,
       },
       {
         id: "borders",
         label: "Borders & Oddities",
-        subtitle: "Enclaves, tri-points & treaties",
+        subtitle: "40 enclaves, tri-points & map quirks",
         icon: Sparkles,
-      },
-      {
-        id: "whyhere",
-        label: "Why Was This Built Here?",
-        subtitle: "Rivers, trade & mountain passes",
-        icon: HelpCircle,
-      },
-      {
-        id: "throughtime",
-        label: "Cities Through Time",
-        subtitle: "1,000 years of urban change",
-        icon: Clock,
-      },
-      {
-        id: "connections",
-        label: "Hidden Planet Connections",
-        subtitle: "How geography links distant places",
-        icon: Network,
-      },
-      {
-        id: "worldquiz",
-        label: "How Cities Work",
-        subtitle: "Ports, bridges & urban design",
-        icon: Building2,
       },
     ],
   },
   {
-    title: "Plan & Classrooms",
+    title: "Lab",
     items: [
-      {
-        id: "planner",
-        label: "Travel Planner",
-        subtitle: "Custom routes & local stops",
-        icon: Route,
-      },
       {
         id: "twins",
         label: "Hometown Earth Twins",
-        subtitle: "Find your climate & latitude twin",
+        subtitle: "Your antipode, latitude & climate twins",
         icon: Users,
       },
       {
+        id: "planner",
+        label: "Travel Planner",
+        subtitle: "Custom itineraries & local stops",
+        icon: Route,
+      },
+    ],
+  },
+  {
+    title: "Schools",
+    items: [
+      {
         id: "classroom",
         label: "Classroom Bell-Ringer",
-        subtitle: "5-minute teacher warmups",
+        subtitle: "5-minute projector warmups (Grades 6–12)",
         icon: GraduationCap,
       },
       {
         id: "teachers",
         label: "Teacher Partner Kit",
-        subtitle: "School & district guides",
+        subtitle: "Standards alignment & school guides",
         icon: GraduationCap,
-      },
-      {
-        id: "journey",
-        label: "Follow the Journey",
-        subtitle: "Daily field updates & dispatches",
-        icon: Compass,
-      },
-      {
-        id: "about",
-        label: "About & Credits",
-        subtitle: "Project notes & sources",
-        icon: Info,
       },
     ],
   },
@@ -147,6 +154,7 @@ const ATLAS_VIEWS = new Set([
   "throughtime",
   "connections",
   "worldquiz",
+  "journey",
   "footsteps",
   "today",
 ]);
@@ -161,6 +169,8 @@ export default function MobileNavBar({
   onNavigate,
 }) {
   const closeButtonRef = useRef(null);
+  const [seriesOpen, setSeriesOpen] = useState(false);
+  const showSeries = seriesOpen || SERIES_IDS.has(current);
 
   useEffect(() => {
     if (!drawerOpen) return undefined;
@@ -284,33 +294,109 @@ export default function MobileNavBar({
                         </button>
                       );
                     })}
+
+                    {section.hasSeries && (
+                      <>
+                        <button
+                          type="button"
+                          className={`gn-drawer-item gn-drawer-series-toggle${
+                            SERIES_IDS.has(current) ? " is-active" : ""
+                          }`}
+                          aria-expanded={showSeries}
+                          onClick={() => setSeriesOpen((prev) => !prev)}
+                        >
+                          <span className="gn-drawer-icon">
+                            <BookOpen size={18} />
+                          </span>
+                          <span className="gn-drawer-copy">
+                            <span className="gn-drawer-title">
+                              Editorial Series (01–05)
+                            </span>
+                            <span className="gn-drawer-subtitle">
+                              500 visual geography &amp; history stories
+                            </span>
+                          </span>
+                          <ChevronDown
+                            size={16}
+                            className={`gn-drawer-arrow gn-drawer-chevron${
+                              showSeries ? " is-open" : ""
+                            }`}
+                          />
+                        </button>
+
+                        {showSeries && (
+                          <div className="gn-drawer-sublist">
+                            {EDITORIAL_SERIES.map((series) => {
+                              const SeriesIcon = series.icon;
+                              const isActive = current === series.id;
+                              return (
+                                <button
+                                  key={series.id}
+                                  type="button"
+                                  className={`gn-drawer-item gn-drawer-subitem${
+                                    isActive ? " is-active" : ""
+                                  }`}
+                                  aria-current={isActive ? "page" : undefined}
+                                  onClick={() => handleSelect(series.id)}
+                                >
+                                  <span className="gn-drawer-icon">
+                                    <SeriesIcon size={16} />
+                                  </span>
+                                  <span className="gn-drawer-copy">
+                                    <span className="gn-drawer-title">
+                                      {series.label}
+                                    </span>
+                                    <span className="gn-drawer-subtitle">
+                                      {series.subtitle}
+                                    </span>
+                                  </span>
+                                  <ChevronRight
+                                    size={15}
+                                    className="gn-drawer-arrow"
+                                  />
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </>
+                    )}
                   </div>
                 </section>
               ))}
 
-              <section className="gn-drawer-group">
-                <p className="gn-drawer-group-label">Mobile App</p>
-                <div className="gn-drawer-list">
-                  <a
-                    href={GOOGLE_PLAY_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="gn-drawer-item"
-                    onClick={onCloseDrawer}
+              <div className="gn-drawer-footer">
+                <a
+                  href={GOOGLE_PLAY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="gn-drawer-item gn-drawer-play"
+                  onClick={onCloseDrawer}
+                >
+                  <span className="gn-drawer-icon">
+                    <Smartphone size={18} />
+                  </span>
+                  <span className="gn-drawer-copy">
+                    <span className="gn-drawer-title">Get on Google Play</span>
+                    <span className="gn-drawer-subtitle">
+                      Free Android app · Offline-ready
+                    </span>
+                  </span>
+                  <ChevronRight size={16} className="gn-drawer-arrow" />
+                </a>
+
+                <div className="gn-drawer-meta-links">
+                  <button
+                    type="button"
+                    className={current === "about" ? "is-active" : ""}
+                    onClick={() => handleSelect("about")}
                   >
-                    <span className="gn-drawer-icon">
-                      <Smartphone size={18} />
-                    </span>
-                    <span className="gn-drawer-copy">
-                      <span className="gn-drawer-title">Get on Google Play</span>
-                      <span className="gn-drawer-subtitle">
-                        Free Android app · Offline-ready
-                      </span>
-                    </span>
-                    <ChevronRight size={16} className="gn-drawer-arrow" />
-                  </a>
+                    <Info size={13} /> About &amp; Credits
+                  </button>
+                  <a href="/explore/">Full World Atlas</a>
+                  <a href="/privacy-policy.html">Privacy</a>
                 </div>
-              </section>
+              </div>
             </div>
           </aside>
         </div>
