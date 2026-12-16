@@ -345,15 +345,36 @@ function hasBinary(name) {
   }
 }
 
-function synthesizeSceneAudio(text, outMp3) {
+async function synthesizeSceneAudio(text, outMp3) {
   if (hasBinary("edge-tts")) {
     execFileSync("edge-tts", ["--voice", "en-US-AndrewNeural", "--rate=-3%", "--text", text, "--write-media", outMp3], {
       stdio: "inherit",
     });
     return;
   }
+
+  // Try Geonauts Guide's own neural TTS endpoint for studio-quality documentary voice
+  const speechEndpoint = process.env.GEONAUTS_SPEECH_URL || `${SITE}/api/speech`;
+  try {
+    const res = await fetch(speechEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, voice: "en-US-AndrewMultilingualNeural", rate: 0.98 }),
+      signal: AbortSignal.timeout(45000),
+    });
+    if (res.ok) {
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length > 2048) {
+        fs.writeFileSync(outMp3, buf);
+        return;
+      }
+    }
+  } catch {
+    // Fall back to local macOS voice
+  }
+
   const tmpAiff = outMp3.replace(/\.mp3$/, ".aiff");
-  execFileSync("say", ["-v", "Samantha", "-r", "178", "-o", tmpAiff, text]);
+  execFileSync("say", ["-v", "Samantha", "-r", "178", "--data-format=LEI16@22050", "-o", tmpAiff, text]);
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", tmpAiff, "-codec:a", "libmp3lame", "-q:a", "3", outMp3]);
   fs.unlinkSync(tmpAiff);
 }
@@ -507,7 +528,7 @@ function renderVariant(workDir, sb, sceneDurations, voiceFile, musicFile, varian
   return outFile;
 }
 
-function renderExplainer(series, slug) {
+async function renderExplainer(series, slug) {
   const workDir = path.join(OUT_ROOT, `${series}-${slug}`);
   const sbPath = path.join(workDir, "storyboard.json");
   if (!fs.existsSync(sbPath)) {
@@ -534,7 +555,7 @@ function renderExplainer(series, slug) {
     const parts = [];
     for (let i = 0; i < sb.scenes.length; i++) {
       const partPath = path.join(audioDir, `scene_${i + 1}.mp3`);
-      synthesizeSceneAudio(sb.scenes[i].narration, partPath);
+      await synthesizeSceneAudio(sb.scenes[i].narration, partPath);
       sceneDurations.push(probeDuration(partPath) + 0.35);
       parts.push(partPath);
     }
@@ -577,7 +598,7 @@ if (cmd === "list") {
 } else if (cmd === "plan" && series && slug) {
   planExplainer(series, slug);
 } else if (cmd === "render" && series && slug) {
-  renderExplainer(series, slug);
+  await renderExplainer(series, slug);
 } else {
   console.log(`Geonauts Guide 60-Second Explainer Studio
 
