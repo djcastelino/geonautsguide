@@ -184,12 +184,12 @@ function loadStoryData(series, slug) {
   return null;
 }
 
-function buildMotionHtml({ story, beatsWithTiming, worldPath, width, height }) {
+function buildMotionHtml({ story, beatsWithTiming, worldPath, width, height, hasFlow = false }) {
   const isVertical = height > width;
-  const payload = JSON.stringify({ story, beats: beatsWithTiming, width, height, isVertical });
+  const payload = JSON.stringify({ story, beats: beatsWithTiming, width, height, isVertical, hasFlow });
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="${hasFlow ? "has-flow" : ""}">
 <head>
 <meta charset="UTF-8" />
 <style>
@@ -209,6 +209,34 @@ function buildMotionHtml({ story, beatsWithTiming, worldPath, width, height }) {
     height: ${height}px;
     background: radial-gradient(circle at 50% 35%, #163226 0%, #0b1913 62%, #060e0a 100%);
     overflow: hidden;
+  }
+  /* Transparent cinema overlay mode when Google Flow Veo B-roll is composited underneath */
+  html.has-flow, body.has-flow {
+    background: transparent !important;
+  }
+  body.has-flow #stage {
+    background: linear-gradient(180deg, rgba(6, 15, 11, 0.68) 0%, rgba(6, 15, 11, 0.24) 38%, rgba(6, 15, 11, 0.28) 66%, rgba(6, 15, 11, 0.78) 100%);
+  }
+  body.has-flow #grid-bg {
+    opacity: 0.55;
+  }
+  body.has-flow #map-bg-rect {
+    fill: rgba(7, 18, 13, 0.44);
+  }
+  body.has-flow #map-world-path {
+    fill: rgba(24, 54, 41, 0.64);
+    stroke: rgba(200, 230, 74, 0.62);
+  }
+  body.has-flow #puzzle-bg-rect,
+  body.has-flow #house-bg-rect {
+    fill: rgba(10, 24, 18, 0.76);
+  }
+  body.has-flow .photo-card {
+    background: transparent;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+  }
+  body.has-flow #tl-photo {
+    display: none;
   }
   /* Subtle animated cartographic grid */
   #grid-bg {
@@ -443,7 +471,7 @@ function buildMotionHtml({ story, beatsWithTiming, worldPath, width, height }) {
   }
 </style>
 </head>
-<body>
+<body class="${hasFlow ? "has-flow" : ""}">
 <div id="stage">
   <div id="grid-bg"></div>
 
@@ -459,9 +487,9 @@ function buildMotionHtml({ story, beatsWithTiming, worldPath, width, height }) {
   <!-- Beat 0: Animated Global-to-Local Map Zoom -->
   <div class="scene-layer" id="scene-map">
     <svg id="map-svg" viewBox="-180 -90 360 180" preserveAspectRatio="xMidYMid slice">
-      <rect x="-220" y="-120" width="440" height="240" fill="#091611" />
+      <rect id="map-bg-rect" x="-220" y="-120" width="440" height="240" fill="#091611" />
       <g id="map-world-group">
-        <path d="${worldPath}" fill="#1d3c2f" stroke="#4f8066" stroke-width="0.35" vector-effect="non-scaling-stroke" />
+        <path id="map-world-path" d="${worldPath}" fill="#1d3c2f" stroke="#4f8066" stroke-width="0.35" vector-effect="non-scaling-stroke" />
         <line id="map-cross-h" x1="-220" y1="0" x2="220" y2="0" stroke="rgba(200,230,74,0.22)" stroke-width="0.22" stroke-dasharray="1.5 1.5" />
         <line id="map-cross-v" x1="0" y1="-120" x2="0" y2="120" stroke="rgba(200,230,74,0.22)" stroke-width="0.22" stroke-dasharray="1.5 1.5" />
         <circle id="map-ring-1" cx="0" cy="0" r="2" fill="none" stroke="#c8e64a" stroke-width="0.35" />
@@ -485,7 +513,7 @@ function buildMotionHtml({ story, beatsWithTiming, worldPath, width, height }) {
         <span class="stat-label" id="puz-label"></span>
       </div>
       <svg id="puzzle-svg" width="${isVertical ? 880 : 940}" height="${isVertical ? 520 : 380}" viewBox="0 0 880 500">
-        <rect x="10" y="10" width="860" height="480" rx="28" fill="#10251d" stroke="rgba(200,230,74,0.35)" stroke-width="2" />
+        <rect id="puzzle-bg-rect" x="10" y="10" width="860" height="480" rx="28" fill="#10251d" stroke="rgba(200,230,74,0.35)" stroke-width="2" />
         <g id="puzzle-tiles"></g>
         <text id="puz-leg-1" x="56" y="458" fill="#c8e64a" font-size="20" font-weight="800" font-family="Menlo, monospace"></text>
         <text id="puz-leg-2" x="824" y="458" text-anchor="end" fill="#ffd166" font-size="20" font-weight="800" font-family="Menlo, monospace"></text>
@@ -499,7 +527,7 @@ function buildMotionHtml({ story, beatsWithTiming, worldPath, width, height }) {
       <div class="kicker" id="house-kicker"></div>
       <div class="big-title" id="house-title" style="font-size:${isVertical ? 60 : 52}px;"></div>
       <svg width="${isVertical ? 880 : 960}" height="${isVertical ? 600 : 420}" viewBox="0 0 880 540">
-        <rect x="20" y="20" width="840" height="500" rx="28" fill="#10241c" stroke="rgba(200,230,74,0.32)" stroke-width="2" />
+        <rect id="house-bg-rect" x="20" y="20" width="840" height="500" rx="28" fill="#10241c" stroke="rgba(200,230,74,0.32)" stroke-width="2" />
         <!-- Country tint halves -->
         <rect id="half-left" x="20" y="20" width="420" height="500" rx="28" fill="rgba(200,230,74,0.08)" />
         <rect id="half-right" x="440" y="20" width="420" height="500" rx="28" fill="rgba(255,209,102,0.08)" />
@@ -772,6 +800,57 @@ window.__seek(0);
 </html>`;
 }
 
+function findFlowClips(workDir) {
+  const clipsDir = path.join(workDir, "clips");
+  if (!fs.existsSync(clipsDir)) return [];
+  return fs
+    .readdirSync(clipsDir)
+    .filter((f) => /\.(mp4|mov|webm)$/i.test(f) && !f.startsWith("."))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    .map((f) => path.join(clipsDir, f));
+}
+
+function buildFlowBackdrop({ clipFiles, totalDuration, width, height, fps, outPath }) {
+  const count = clipFiles.length;
+  const xfade = count > 1 ? 0.45 : 0;
+  const segDur = (totalDuration + xfade * (count - 1)) / count;
+  const inputs = clipFiles.flatMap((c) => ["-stream_loop", "-1", "-i", c]);
+
+  const filterParts = [];
+  for (let i = 0; i < count; i++) {
+    filterParts.push(
+      `[${i}:v]scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=${fps},setsar=1,eq=brightness=-0.05:contrast=1.06:saturation=1.06,trim=duration=${segDur.toFixed(3)},setpts=PTS-STARTPTS,format=yuv420p[v${i}]`
+    );
+  }
+
+  let finalLabel = "[v0]";
+  if (count > 1) {
+    let prev = "[v0]";
+    for (let i = 1; i < count; i++) {
+      const offset = (segDur * i - xfade * i).toFixed(3);
+      const next = i === count - 1 ? "[vout]" : `[x${i}]`;
+      filterParts.push(`${prev}[v${i}]xfade=transition=fade:duration=${xfade}:offset=${offset}${next}`);
+      prev = next;
+    }
+    finalLabel = "[vout]";
+  }
+
+  execFileSync("ffmpeg", [
+    "-y",
+    "-loglevel", "error",
+    ...inputs,
+    "-filter_complex", filterParts.join(";"),
+    "-map", finalLabel,
+    "-an",
+    "-t", totalDuration.toFixed(3),
+    "-c:v", "libx264",
+    "-pix_fmt", "yuv420p",
+    "-preset", "fast",
+    "-crf", "18",
+    outPath,
+  ]);
+}
+
 async function connectCdp(port) {
   for (let i = 0; i < 40; i++) {
     try {
@@ -842,16 +921,34 @@ async function main() {
     "-c:a", "libmp3lame", "-q:a", "3", voiceFile,
   ]);
 
-  // 2. Write self-contained motion HTML
+  // 2. Check for Google Flow (Veo) B-roll clips in explainers/<series>-<slug>/clips/
   const isVertical = variant !== "landscape";
   const width = isVertical ? 1080 : 1920;
   const height = isVertical ? 1920 : 1080;
   const fps = 30;
+
+  const flowClips = findFlowClips(workDir);
+  const hasFlow = flowClips.length > 0;
+  let flowBackdropPath = "";
+  if (hasFlow) {
+    flowBackdropPath = path.join(audioDir, `flow-backdrop-${variant}.mp4`);
+    console.log(`🎥 Found ${flowClips.length} Google Flow clip(s) — assembling ${width}x${height} cinema backdrop...`);
+    buildFlowBackdrop({
+      clipFiles: flowClips,
+      totalDuration,
+      width,
+      height,
+      fps,
+      outPath: flowBackdropPath,
+    });
+  }
+
+  // 3. Write self-contained motion HTML (transparent alpha layer when Flow clips exist)
   const htmlPath = path.join(workDir, `motion-${variant}.html`);
   const worldPath = buildWorldSvgPath();
-  fs.writeFileSync(htmlPath, buildMotionHtml({ story, beatsWithTiming, worldPath, width, height }));
+  fs.writeFileSync(htmlPath, buildMotionHtml({ story, beatsWithTiming, worldPath, width, height, hasFlow }));
 
-  // 3. Launch headless Chrome + pipe 30fps JPEG frames straight into FFmpeg
+  // 4. Launch headless Chrome + pipe 30fps frames straight into FFmpeg
   const debugPort = 9333 + Math.floor(Math.random() * 400);
   const chrome = spawn(
     CHROME_BIN,
@@ -872,28 +969,65 @@ async function main() {
   const musicFile = fs.existsSync(customMusic) ? customMusic : fs.existsSync(defaultMusic) ? defaultMusic : "";
   const outMp4 = path.join(workDir, isVertical ? "motion-vertical-9x16.mp4" : "motion-landscape-16x9.mp4");
 
-  const ffArgs = [
-    "-y",
-    "-loglevel", "error",
-    "-f", "image2pipe",
-    "-vcodec", "mjpeg",
-    "-r", String(fps),
-    "-i", "-",
-    "-i", voiceFile,
-  ];
-  if (musicFile) {
+  const ffArgs = ["-y", "-loglevel", "error"];
+  let voiceIdx = 1;
+  let musicIdx = 2;
+
+  if (hasFlow) {
+    // Input 0: Flow cinema backdrop, Input 1: Transparent RGBA PNG motion graphics, Input 2: Voiceover, Input 3: Music
     ffArgs.push(
-      "-stream_loop", "-1",
-      "-i", musicFile,
-      "-filter_complex",
-      `[1:a]aresample=44100,volume=1.0[vo];[2:a]aresample=44100,volume=0.13,afade=t=in:st=0:d=1.0,afade=t=out:st=${Math.max(0, totalDuration - 1.5).toFixed(2)}:d=1.5[mu];[vo][mu]amix=inputs=2:duration=first:dropout_transition=2[a]`,
-      "-map", "0:v",
-      "-map", "[a]"
+      "-i", flowBackdropPath,
+      "-f", "image2pipe",
+      "-vcodec", "png",
+      "-r", String(fps),
+      "-i", "-",
+      "-i", voiceFile
     );
+    voiceIdx = 2;
+    musicIdx = 3;
   } else {
-    ffArgs.push("-map", "0:v", "-map", "1:a");
+    // Input 0: Opaque JPEG motion graphics, Input 1: Voiceover, Input 2: Music
+    ffArgs.push(
+      "-f", "image2pipe",
+      "-vcodec", "mjpeg",
+      "-r", String(fps),
+      "-i", "-",
+      "-i", voiceFile
+    );
   }
-  ffArgs.push("-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "19", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", outMp4);
+
+  const filterGraph = [];
+  let videoMap = "0:v";
+  if (hasFlow) {
+    filterGraph.push("[0:v][1:v]overlay=0:0:shortest=1,format=yuv420p[vout]");
+    videoMap = "[vout]";
+  }
+
+  let audioMap = `${voiceIdx}:a`;
+  if (musicFile) {
+    ffArgs.push("-stream_loop", "-1", "-i", musicFile);
+    filterGraph.push(
+      `[${voiceIdx}:a]aresample=44100,volume=1.0[vo];[${musicIdx}:a]aresample=44100,volume=0.13,afade=t=in:st=0:d=1.0,afade=t=out:st=${Math.max(0, totalDuration - 1.5).toFixed(2)}:d=1.5[mu];[vo][mu]amix=inputs=2:duration=first:dropout_transition=2[aout]`
+    );
+    audioMap = "[aout]";
+  }
+
+  if (filterGraph.length) {
+    ffArgs.push("-filter_complex", filterGraph.join(";"));
+  }
+  ffArgs.push(
+    "-map", videoMap,
+    "-map", audioMap,
+    "-c:v", "libx264",
+    "-pix_fmt", "yuv420p",
+    "-preset", "medium",
+    "-crf", "19",
+    "-c:a", "aac",
+    "-b:a", "192k",
+    "-shortest",
+    "-movflags", "+faststart",
+    outMp4
+  );
 
   const ffmpeg = spawn("ffmpeg", ffArgs, { stdio: ["pipe", "inherit", "inherit"] });
 
@@ -923,16 +1057,24 @@ async function main() {
       deviceScaleFactor: 1,
       mobile: false,
     });
+    if (hasFlow) {
+      await send("Emulation.setDefaultBackgroundColorOverride", {
+        color: { r: 0, g: 0, b: 0, a: 0 },
+      });
+    }
     await send("Page.enable");
     await new Promise((r) => setTimeout(r, 400));
 
     const totalFrames = Math.ceil(totalDuration * fps);
-    console.log(`Rendering ${totalFrames} motion frames (${totalDuration.toFixed(1)}s @ ${fps}fps, ${width}x${height})...`);
+    console.log(
+      `Rendering ${totalFrames} ${hasFlow ? "hybrid Flow + motion" : "motion"} frames (${totalDuration.toFixed(1)}s @ ${fps}fps, ${width}x${height})...`
+    );
 
+    const shotOpts = hasFlow ? { format: "png", omitBackground: true } : { format: "jpeg", quality: 90 };
     for (let f = 0; f < totalFrames; f++) {
       const t = f / fps;
       await send("Runtime.evaluate", { expression: `window.__seek(${t.toFixed(4)})` });
-      const shot = await send("Page.captureScreenshot", { format: "jpeg", quality: 90 });
+      const shot = await send("Page.captureScreenshot", shotOpts);
       const buf = Buffer.from(shot.data, "base64");
       if (!ffmpeg.stdin.write(buf)) {
         await new Promise((r) => ffmpeg.stdin.once("drain", r));

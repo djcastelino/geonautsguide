@@ -275,13 +275,15 @@ ${fullScript}
 
 ---
 
-## Step 4 — Render Both 9:16 & 16:9 MP4s Locally ($0)
+## Step 4 — Render Hybrid Flow + 30fps Motion Graphics MP4s Locally ($0)
 \`\`\`bash
-node scripts/make-explainer.mjs render ${series} ${slug}
+npm run motion ${series} ${slug} vertical
+npm run motion ${series} ${slug} landscape
 \`\`\`
+Automatically blends any Google Flow Veo clips in \`clips/\` + your MusicFX \`music.mp3\` underneath the 30fps animated maps, diagrams, HUD, and word-by-word captions!
 Outputs:
-- \`${workDir}/vertical-9x16.mp4\` → Upload to **YouTube Shorts, TikTok, Instagram Reels, Facebook Reels**
-- \`${workDir}/landscape-16x9.mp4\` → Upload to **YouTube (16:9)** / Classroom SmartBoard
+- \`${workDir}/motion-vertical-9x16.mp4\` → Upload to **YouTube Shorts, TikTok, Instagram Reels, Facebook Reels**
+- \`${workDir}/motion-landscape-16x9.mp4\` → Upload to **YouTube (16:9)** / Classroom SmartBoard
 
 ---
 
