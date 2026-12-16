@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": "borders-baarle-nassau-baarle-hertog",
+    "series": "borders",
+    "slug": "baarle-nassau-baarle-hertog",
+    "title": "Baarle-Nassau & Baarle-Hertog",
+    "eyebrow": "WEIRD BORDERS \u00b7 Belgium / Netherlands",
+    "durationSec": 41,
+    "youtubeId": "fg43yKFVEbo",
+    "thumbnail": "/images/borders/baarle-nassau-baarle-hertog.webp",
+    "description": "30 separate pieces of land",
+    "uploadDate": "2026-12-16",
+    "ctaView": "borders",
+    "ctaParam": "baarle-nassau-baarle-hertog"
+  }
+]
