@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, Headphones, Pause, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, Headphones, Menu, Pause, RotateCcw } from 'lucide-react';
 import stories from '../data/connections.json';
 import land from '../data/connection-land.json';
 import credits from '../data/connection-credits.json';
@@ -25,7 +25,7 @@ function ConnectionMap({ story }) {
   </svg><span className="pc-map-label">THE THREAD BETWEEN THEM</span><p>{story.mapNote}</p></div>;
 }
 
-export default function PlanetConnections({ onHome }) {
+export default function PlanetConnections({ onHome, onOpenMenu }) {
   const [index,setIndex]=useState(0), [choice,setChoice]=useState(null), [revealed,setRevealed]=useState(false);
   const [audioState,setAudioState]=useState('idle'),[audioError,setAudioError]=useState('');
   const audio=useRef(null), request=useRef(null), url=useRef(null), revealRef=useRef(null);
@@ -40,7 +40,7 @@ export default function PlanetConnections({ onHome }) {
     setAudioState('loading');setAudioError('');const controller=new AbortController();request.current=controller;
     try{const res=await fetch('/api/speech',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({voice: "en-US-AndrewMultilingualNeural", rate: 0.97, text:`${story.title} ${story.steps.map(s=>s.text).join(' ')} ${story.takeaway}`})});if(!res.ok)throw new Error();const blob=await res.blob();if(controller.signal.aborted)return;url.current=URL.createObjectURL(blob);audio.current=new Audio(url.current);audio.current.onended=()=>{setAudioState('idle');stopAudio();};await audio.current.play();setAudioState('playing');}catch(e){if(e.name!=='AbortError'){setAudioError('The audio guide could not load. Please try again.');setAudioState('idle');stopAudio();}}
   };
-  return <div className="pc-page"><header className="pc-header"><button className="pc-brand" onClick={onHome}><Compass size={30} strokeWidth={1.3}/><span>GEONAUTS<small>GUIDE</small></span></button><span>DISCOVER THE CONNECTIONS.</span><button className="pc-back" onClick={onHome}><ArrowLeft size={16}/> Explore the guide</button></header>
+  return <div className="pc-page"><header className="pc-header"><button className="pc-brand" onClick={onHome}><Compass size={30} strokeWidth={1.3}/><span>GEONAUTS<small>GUIDE</small></span></button><span>DISCOVER THE CONNECTIONS.</span><div style={{ display: 'flex', alignItems: 'center', gap: '18px', flexShrink: 0 }}>{onOpenMenu && <button type="button" className="pc-back" onClick={onOpenMenu}><Menu size={16}/> All Guides</button>}<button className="pc-back" onClick={onHome}><ArrowLeft size={16}/> Explore the guide</button></div></header>
     <main><section className="pc-intro"><div><p className="pc-eyebrow">A NEW WAY TO SEE OUR WORLD</p><h1>Nothing exists<br/><em>in isolation.</em></h1></div><div className="pc-intro-copy"><span className="pc-orbit" aria-hidden="true">↗</span><p>A desert. A rainforest. An invisible thread.<br/>Look closer. Our planet is full of connections<br/>you never knew were there.</p><span className="pc-eyebrow">PLANET CONNECTIONS / VOL. 01</span></div></section>
     <div className="pc-collection-bar"><label>FOLLOW A CONNECTION<select aria-label="Select a Planet Connection" value={index} onChange={event=>selectStory(Number(event.target.value))}>{stories.map((s,i)=><option key={s.id} value={i}>{String(i+1).padStart(2,'0')} · {s.from.name} ↔ {s.to.name}</option>)}</select></label><div><span>{String(index+1).padStart(2,'0')} / {stories.length} STORIES</span><button aria-label="Previous connection" onClick={()=>selectStory((index-1+stories.length)%stories.length)}><ArrowLeft size={17}/></button><button aria-label="Next connection" onClick={()=>selectStory((index+1)%stories.length)}><ArrowRight size={17}/></button></div></div>
     <details className="pc-library"><summary>Browse all {stories.length} connections <span>A world of unexpected threads</span></summary><nav className="pc-stories" aria-label="Choose a connection">{stories.map((s,i)=><button key={s.id} onClick={()=>selectStory(i)} aria-current={index===i?'true':undefined}><span>{String(i+1).padStart(2,'0')}</span><span>{s.from.name} <span className="pc-tab-arrow">↔</span> {s.to.name}</span><ArrowUpRight size={16}/></button>)}</nav></details>

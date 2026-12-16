@@ -252,13 +252,19 @@ function App() {
     if (view === "worldquiz")
       return (
         <Suspense fallback={<ViewFallback />}>
-          <WorldQuiz onHome={() => onNavigate("home")} />
+          <WorldQuiz
+            onHome={() => onNavigate("home")}
+            onOpenMenu={() => setDrawerOpen(true)}
+          />
         </Suspense>
       );
     if (view === "journey")
       return (
         <Suspense fallback={<ViewFallback />}>
-          <FollowJourney onHome={() => onNavigate("home")} />
+          <FollowJourney
+            onHome={() => onNavigate("home")}
+            onOpenMenu={() => setDrawerOpen(true)}
+          />
         </Suspense>
       );
     if (view === "throughtime")
@@ -269,6 +275,7 @@ function App() {
             initialCity={whyCity}
             onHome={() => onNavigate("home")}
             onWhyHere={(city) => onNavigate("whyhere", city)}
+            onOpenMenu={() => setDrawerOpen(true)}
           />
         </Suspense>
       );
@@ -282,13 +289,17 @@ function App() {
             onChallenge={() => onNavigate("cityguess")}
             onWhereInWorld={() => onNavigate("whereintheworld")}
             onClassroom={() => onNavigate("classroom")}
+            onOpenMenu={() => setDrawerOpen(true)}
           />
         </Suspense>
       );
     if (view === "connections")
       return (
         <Suspense fallback={<ViewFallback />}>
-          <PlanetConnections onHome={() => onNavigate("home")} />
+          <PlanetConnections
+            onHome={() => onNavigate("home")}
+            onOpenMenu={() => setDrawerOpen(true)}
+          />
         </Suspense>
       );
 

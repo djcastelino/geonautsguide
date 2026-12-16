@@ -1,18 +1,18 @@
 import { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, Headphones, Pause, MapPin } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, Headphones, Menu, Pause, MapPin } from 'lucide-react';
 import { findWhyHereCity, whyHereCities } from '../utils/whyHere';
 import credits from '../data/connection-credits.json';
 import useStoryAudio from '../hooks/useStoryAudio';
 import './WhyHere.css';
 
-export default function WhyHere({ initialCity, onHome, onChallenge }) {
+export default function WhyHere({ initialCity, onHome, onChallenge, onOpenMenu }) {
   const [index, setIndex] = useState(() => Math.max(0, whyHereCities.findIndex(c => c.id === findWhyHereCity(initialCity)?.id)));
   const [choice, setChoice] = useState(null), [revealed, setRevealed] = useState(false);
   const revealRef = useRef(null), libraryRef = useRef(null), pickerRef = useRef(null), audio = useStoryAudio();
   const city = whyHereCities[index], credit = credits[city.image];
   const move = i => { if (libraryRef.current?.open) { libraryRef.current.open = false; pickerRef.current?.focus(); } const url = new URL(window.location.href); url.searchParams.set('view', 'whyhere'); url.searchParams.set('city', whyHereCities[i].id); window.history.replaceState({}, '', url); audio.reset(); setIndex(i); setChoice(null); setRevealed(false); };
   const reveal = () => { setRevealed(true); requestAnimationFrame(() => revealRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })); };
-  return <div className="wh-page"><header className="wh-header"><button className="wh-brand" onClick={onHome}><Compass size={30} strokeWidth={1.2}/><span>GEONAUTS<small>GUIDE</small></span></button><span>DISCOVER THE CONNECTIONS.</span><button className="wh-back" onClick={onHome}><ArrowLeft size={16}/> Explore the guide</button></header>
+  return <div className="wh-page"><header className="wh-header"><button className="wh-brand" onClick={onHome}><Compass size={30} strokeWidth={1.2}/><span>GEONAUTS<small>GUIDE</small></span></button><span>DISCOVER THE CONNECTIONS.</span><div style={{ display: 'flex', alignItems: 'center', gap: '18px', flexShrink: 0 }}>{onOpenMenu && <button type="button" className="wh-back" onClick={onOpenMenu}><Menu size={16}/> All Guides</button>}<button className="wh-back" onClick={onHome}><ArrowLeft size={16}/> Explore the guide</button></div></header>
     <main><section className="wh-intro"><div><p className="wh-eyebrow">02 / THE GEOGRAPHY BEHIND THE CITY</p><h1>Why <em>here?</em></h1></div><p>Cities don’t appear at random.<br/>Follow the water. Read the terrain.<br/>Discover why a place became <em>the</em> place.</p></section>
     <div className="wh-collection"><label>CHOOSE A CITY<select ref={pickerRef} aria-label="Select a Why Here city" value={index} onChange={event => move(Number(event.target.value))}>{whyHereCities.map((c,i) => <option key={c.id} value={i}>{c.name} · {c.country}</option>)}</select></label><div><span aria-live="polite">{index + 1} / {whyHereCities.length}</span><button aria-label="Previous city" onClick={() => move((index-1+whyHereCities.length)%whyHereCities.length)}><ArrowLeft size={16}/></button><button aria-label="Next city" onClick={() => move((index+1)%whyHereCities.length)}><ArrowRight size={16}/></button></div></div>
     <details ref={libraryRef} className="wh-library"><summary>Browse all {whyHereCities.length} cities <span>A different setting. A different story.</span></summary><nav className="wh-city-nav" aria-label="Choose a Why Here city">{whyHereCities.map((c,i) => <button key={c.id} aria-current={index === i ? 'page' : undefined} onClick={() => move(i)}><small>{String(i+1).padStart(2,'0')} / {c.theme}</small><span>{c.name}<ArrowUpRight size={17}/></span></button>)}</nav></details>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, Headphones, Pause, Clock3 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, Headphones, Menu, Pause, Clock3 } from 'lucide-react';
 import places from '../data/through-time.json';
 import credits from '../data/connection-credits.json';
 import { findWhyHereCity } from '../utils/whyHere';
@@ -12,14 +12,14 @@ function Picture({ image, label, date, title, type, src }) {
   return <figure className="tt-picture"><div className="tt-image"><img src={src} alt={`${title} · ${date}`} fetchPriority="high"/><span>{label}</span></div><figcaption><span className="tt-date">{date}</span><h3>{title}</h3>{type && <p>{type}</p>}<a href={credit.source} target="_blank" rel="noreferrer">Image record & credit <ArrowUpRight size={13}/></a></figcaption></figure>;
 }
 
-export default function PlaceThroughTime({ initialCity, onHome, onWhyHere }) {
+export default function PlaceThroughTime({ initialCity, onHome, onWhyHere, onOpenMenu }) {
   const [index, setIndex] = useState(() => Math.max(0, places.findIndex(p => p.id === initialCity)));
   const [era, setEra] = useState(0), [view, setView] = useState('both');
   const audio = useStoryAudio(), city = places[index], chapter = city.eras[era];
   const related = findWhyHereCity(city.id);
   const move = next => { audio.reset(); setIndex(next); setEra(0); const url = new URL(window.location.href); url.searchParams.set('view','throughtime'); url.searchParams.set('city',places[next].id); window.history.replaceState({},'',url); };
   const narration = `${city.name}. ${city.title} ${city.deck} ${city.eras.map(e => `${e[0]}. ${e[1]}. ${e[2]}`).join(' ')} What changed? ${city.changed} What persisted? ${city.persisted}`;
-  return <div className="tt-page"><header className="tt-header"><button className="tt-brand" onClick={onHome}><Compass size={30} strokeWidth={1.2}/><span>GEONAUTS<small>GUIDE</small></span></button><span>DISCOVER THE CONNECTIONS.</span><button className="tt-home" onClick={onHome}><ArrowLeft size={15}/> Back to the guide</button></header>
+  return <div className="tt-page"><header className="tt-header"><button className="tt-brand" onClick={onHome}><Compass size={30} strokeWidth={1.2}/><span>GEONAUTS<small>GUIDE</small></span></button><span>DISCOVER THE CONNECTIONS.</span><div className="tt-header-actions">{onOpenMenu && <button type="button" className="tt-home" onClick={onOpenMenu}><Menu size={15}/> All Guides</button>}<button className="tt-home" onClick={onHome}><ArrowLeft size={15}/> Back to the guide</button></div></header>
     <main><section className="tt-intro"><div><p className="tt-eyebrow">03 / A PLACE THROUGH TIME</p><h1>Same place.<br/><em>A different world.</em></h1></div><div><Clock3 size={34} strokeWidth={1}/><p>Look beyond the present.<br/>Follow the turning points.<br/>Find the thread that endured.</p><span className="tt-preview">{places.length} CITIES · MANY CHAPTERS</span></div></section>
     <div className="tt-picker">
       <label htmlFor="through-time-city">Choose a city</label>

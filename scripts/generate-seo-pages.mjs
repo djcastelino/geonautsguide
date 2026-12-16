@@ -189,9 +189,12 @@ function pageShell({
     .nav {
       display: flex;
       align-items: center;
-      gap: 20px;
+      justify-content: center;
+      gap: 18px;
       font-size: 14px;
       font-weight: 600;
+      min-width: 0;
+      flex: 1 1 auto;
       overflow-x: auto;
     }
     .nav a { color: var(--muted); white-space: nowrap; }
@@ -205,6 +208,9 @@ function pageShell({
       font-weight: 600;
       white-space: nowrap;
       flex-shrink: 0;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .cta-nav:hover { background: var(--accent-dark); text-decoration: none; }
     main {
@@ -439,9 +445,18 @@ function pageShell({
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
+      min-width: 0;
+      max-width: 100%;
     }
-    .sticky-dock .audio-btn { padding: 8px 12px; font-size: 13px; }
-    .sticky-dock .cta-btn { padding: 9px 14px; font-size: 13.5px; }
+    .sticky-dock .audio-btn { padding: 8px 12px; font-size: 13px; flex-shrink: 0; }
+    .sticky-dock .cta-btn {
+      padding: 9px 14px;
+      font-size: 13.5px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .compare-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -506,7 +521,7 @@ function pageShell({
         <a href="/?view=whyhere">Why Here?</a>
         <a href="/?view=classroom">Classroom Bell-Ringer</a>
       </nav>
-      <a class="cta-nav" href="${esc(ctaHref || "/")}" data-umami-event="explore_launch_globe" data-umami-event-pos="topbar">${esc(ctaLabel || "Open Interactive App")}</a>
+      <a class="cta-nav" href="${esc(ctaHref || "/")}" data-umami-event="explore_launch_globe" data-umami-event-pos="topbar">${esc(ctaLabel && ctaLabel.length <= 26 ? ctaLabel : "Open in 3D Atlas")}</a>
     </div>
   </header>
   <main>
@@ -540,7 +555,7 @@ function pageShell({
       <span class="sticky-dock-label">${esc(h1)}</span>
       <div class="sticky-dock-actions">
         <button type="button" class="audio-btn" id="geo-dock-audio-btn">🎧 Audio</button>
-        <a class="cta-btn" href="${esc(ctaHref || "/")}" data-umami-event="explore_launch_globe" data-umami-event-pos="dock">🌍 ${esc(ctaLabel || "Open 3D Globe")} →</a>
+        <a class="cta-btn" href="${esc(ctaHref || "/")}" data-umami-event="explore_launch_globe" data-umami-event-pos="dock">🌍 ${esc(ctaLabel && ctaLabel.length <= 28 ? ctaLabel : "Open in 3D Atlas")} →</a>
       </div>
     </div>
   </div>

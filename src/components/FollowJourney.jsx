@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, Headphones, Pause } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, Headphones, Menu, Pause } from 'lucide-react';
 import journeys from '../data/journeys.json';
 import land from '../data/connection-land.json';
 import useStoryAudio from '../hooks/useStoryAudio';
+import './PlaceThroughTime.css';
 import './FollowJourney.css';
 
 const landPath = land.features.flatMap(({ geometry }) =>
@@ -39,7 +40,7 @@ function RouteMap({ stops, active }) {
   </figure>;
 }
 
-export default function FollowJourney({ onHome }) {
+export default function FollowJourney({ onHome, onOpenMenu }) {
   const [index, setIndex] = useState(0);
   const [active, setActive] = useState(0);
   const audio = useStoryAudio();
@@ -52,7 +53,10 @@ export default function FollowJourney({ onHome }) {
   return <div className="tt-page fj-page">
     <header className="tt-header">
       <button className="tt-brand" onClick={onHome}><Compass size={30} strokeWidth={1.2}/><span>GEONAUTS<small>GUIDE</small></span></button>
-      <button className="tt-home" onClick={onHome}><ArrowLeft size={15}/> Back to the guide</button>
+      <div className="tt-header-actions">
+        {onOpenMenu && <button type="button" className="tt-home" onClick={onOpenMenu}><Menu size={15}/> All Guides</button>}
+        <button className="tt-home" onClick={onHome}><ArrowLeft size={15}/> Back to the guide</button>
+      </div>
     </header>
     <main>
       <section className="fj-intro">

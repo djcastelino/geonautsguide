@@ -5,8 +5,8 @@ const DESKTOP_PRIMARY_LINKS = [
   ["home", "Home"],
   ["whereintheworld", "365 Photos"],
   ["grid", "Discover"],
-  ["whyhere", "Why Here?"],
-  ["planner", "Planner"],
+  ["footsteps", "365 Footsteps"],
+  ["classroom", "Classroom"],
 ];
 
 const PRIMARY_LINK_IDS = new Set(DESKTOP_PRIMARY_LINKS.map(([id]) => id));
@@ -54,15 +54,6 @@ export function JournalHeader({ current, onNavigate, onOpenMenu }) {
       </span>
 
       <div className="journal-mobile-actions">
-        <button
-          type="button"
-          className="journal-mobile-photo-btn"
-          onClick={() =>
-            onNavigate(current === "whereintheworld" ? "grid" : "whereintheworld")
-          }
-        >
-          {current === "whereintheworld" ? "Atlas" : "Today’s Photo"}
-        </button>
         <button
           type="button"
           className="journal-mobile-menu-btn"

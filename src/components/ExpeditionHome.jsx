@@ -62,7 +62,6 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onPlan,
           </nav>
           <button className="expedition-nav-plan" onClick={onPlan}>Plan a journey <ArrowUpRight size={16} /></button>
           <div className="expedition-mobile-actions">
-            <button type="button" className="expedition-mobile-photo-btn" onClick={onWhereInWorld}>Today’s Photo</button>
             <button
               type="button"
               className="expedition-mobile-menu-btn"

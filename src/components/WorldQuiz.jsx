@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Compass } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, Menu } from 'lucide-react';
 import rounds from '../data/world-quiz.json';
+import './PlaceThroughTime.css';
 import './WorldQuiz.css';
 
-export default function WorldQuiz({ onHome }) {
+export default function WorldQuiz({ onHome, onOpenMenu }) {
   const [revealed, setRevealed] = useState(false);
   const [index, setIndex] = useState(0);
   const round = rounds[index];
@@ -17,7 +18,10 @@ export default function WorldQuiz({ onHome }) {
   return <div className="tt-page world-quiz">
     <header className="tt-header">
       <button className="tt-brand" onClick={onHome}><Compass size={30} strokeWidth={1.2}/><span>GEONAUTS<small>GUIDE</small></span></button>
-      <button className="tt-home" onClick={onHome}><ArrowLeft size={15}/> Back to the guide</button>
+      <div className="tt-header-actions">
+        {onOpenMenu && <button type="button" className="tt-home" onClick={onOpenMenu}><Menu size={15}/> All Guides</button>}
+        <button className="tt-home" onClick={onHome}><ArrowLeft size={15}/> Back to the guide</button>
+      </div>
     </header>
     <main className="world-main">
       <p className="tt-eyebrow">05 / URBAN DESIGN</p>

@@ -347,7 +347,7 @@ export default function MobileNavBar({
           onClick={() => handleSelect("grid")}
         >
           <Globe2 size={20} strokeWidth={1.75} />
-          <span>Atlas</span>
+          <span>Discover</span>
         </button>
 
         <button
