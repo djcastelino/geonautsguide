@@ -1,5 +1,19 @@
 [
   {
+    "id": "borders-diomede-islands",
+    "series": "borders",
+    "slug": "diomede-islands",
+    "title": "The Diomede Islands: Yesterday & Tomorrow",
+    "eyebrow": "WEIRD BORDERS \u00b7 United States / Russia",
+    "durationSec": 44,
+    "youtubeId": "181M3jNxjRI",
+    "thumbnail": "/images/borders/diomede-islands.webp",
+    "description": "21-hour jump across 2.4 miles",
+    "uploadDate": "2026-12-16",
+    "ctaView": "borders",
+    "ctaParam": "diomede-islands"
+  },
+  {
     "id": "trending-sudan-ethiopia-border-military-buildup",
     "series": "trending",
     "slug": "sudan-ethiopia-border-military-buildup",
