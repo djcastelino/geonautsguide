@@ -2,6 +2,7 @@ import GeonautsFieldLab from "./GeonautsFieldLab";
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, Compass, Globe2, Headphones, Map, Menu, Search, Smartphone } from 'lucide-react';
 import LandmarkImage from './LandmarkImage';
+import { HomeExplainerStrip } from './ExplainerShorts';
 import { GOOGLE_PLAY_URL } from '../constants/links';
 import './ExpeditionHome.css';
 
@@ -10,7 +11,7 @@ const homeImage = place => startingPlaces.includes(place.id) ? { ...place, image
 const collections = ['All discoveries', 'Ancient worlds', 'Wild places', 'Human wonders'];
 
 export default function ExpeditionHome({ landmarks, featured, onExplore, onChallenge,
-  onClassroom, onTeachers, onEarthTwins, onLandmarkSelect, isLoading, onConnections, onThroughTime, onFootsteps, onWhereInWorld, onOpenMenu }) {
+  onClassroom, onTeachers, onEarthTwins, onLandmarkSelect, isLoading, onConnections, onThroughTime, onFootsteps, onWhereInWorld, onWatch, onNavigate, onOpenMenu }) {
   const todayDoy = Math.max(1, Math.min(365, Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000)));
   const [todayFigure, setTodayFigure] = useState(null);
   const [todayPhoto, setTodayPhoto] = useState(null);
@@ -146,6 +147,7 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onChall
         </div>
       </section>
       )}
+      <HomeExplainerStrip onNavigate={onNavigate} onWatchAll={onWatch} />
       <GeonautsFieldLab onOpenConnections={onConnections} onOpenThroughTime={onThroughTime} onOpenChallenge={onWhereInWorld} onOpenEarthTwins={() => onEarthTwins?.("")} onOpenClassroom={onClassroom} />
       <section className="expedition-discoveries expedition-section" id="discoveries" aria-labelledby="discoveries-title">
         <div className="expedition-section-top"><p className="expedition-eyebrow dark-eyebrow">03 / FOLLOW YOUR CURIOSITY</p><span className="expedition-mono">{countries} COUNTRIES · ONE SHARED WORLD</span></div>

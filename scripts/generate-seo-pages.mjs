@@ -96,6 +96,7 @@ function pageShell({
   ctaHref,
   ctaLabel,
   relatedLinks = [],
+  video = null,
 }) {
   const canonical = `${SITE}${canonicalPath}`;
   const ogImg = absImg(image);
@@ -107,6 +108,30 @@ function pageShell({
     rawDesc.length <= 158
       ? rawDesc
       : rawDesc.slice(0, 155).replace(/\s+\S*$/, "") + "…";
+  const videoJsonLd = video?.youtubeId
+    ? {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: video.title || cleanTitle,
+        description: video.description || cleanDesc,
+        thumbnailUrl: [absImg(video.thumbnail || image), `https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`],
+        uploadDate: `${video.uploadDate || TODAY}T00:00:00Z`,
+        duration: `PT${Math.max(10, Math.round(Number(video.durationSec) || 55))}S`,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${video.youtubeId}`,
+        contentUrl: `https://www.youtube.com/watch?v=${video.youtubeId}`,
+        publisher: { "@type": "Organization", name: "Geonauts Guide", url: SITE },
+      }
+    : null;
+  const videoEmbedHtml = video?.youtubeId
+    ? `<section class="article-card" aria-label="60-Second Video Explainer">
+        <p class="eyebrow" style="margin-bottom:6px;">🎬 60-Second Earth · Video Explainer</p>
+        <h2>Watch: ${esc(video.title || cleanTitle)}</h2>
+        <div class="lite-yt" data-yt="${esc(video.youtubeId)}" style="position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0e1e18;cursor:pointer;margin-top:12px;" role="button" tabindex="0" aria-label="Play 60-second explainer video">
+          <img src="${esc(video.thumbnail || `https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`)}" alt="${esc(video.title || cleanTitle)}" style="width:100%;height:100%;object-fit:cover;display:block;" loading="lazy" />
+          <span style="position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:999px;background:rgba(17,34,27,0.88);border:2px solid #c8e64a;color:#c8e64a;display:grid;place-items:center;font-size:24px;">▶</span>
+        </div>
+      </section>`
+    : "";
   const relatedHtml = relatedLinks.length
     ? `<section class="related" aria-label="Keep exploring">
         <h2>Keep Exploring</h2>
@@ -149,6 +174,7 @@ function pageShell({
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+  ${videoJsonLd ? `<script type="application/ld+json">${JSON.stringify(videoJsonLd)}</script>` : ""}
   <script defer src="/api/umami-script" data-host-url="/api/umami" data-website-id="ba735871-038d-4bd1-9e74-af1da4dfc727"></script>
   <style>
     :root {
@@ -551,6 +577,7 @@ function pageShell({
         <a href="${esc(ctaHref || "/")}" style="font-weight:700;" data-umami-event="explore_launch_globe" data-umami-event-pos="after_audio">Explore on 3D Globe →</a>
       </div>
     </section>
+    ${videoEmbedHtml}
     ${bodyHtml}
     <div class="cta-box">
       <div>
@@ -697,6 +724,21 @@ function pageShell({
 
     listenBtn.addEventListener('click', toggleAudio);
     if (dockBtn) dockBtn.addEventListener('click', toggleAudio);
+    document.querySelectorAll('.lite-yt[data-yt]').forEach(function(box) {
+      function mount() {
+        var id = box.getAttribute('data-yt');
+        if (!id) return;
+        var iframe = document.createElement('iframe');
+        iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0';
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;';
+        box.innerHTML = '';
+        box.appendChild(iframe);
+      }
+      box.addEventListener('click', mount, { once: true });
+      box.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mount(); } }, { once: true });
+    });
   })();
   </script>
   <footer>
@@ -725,6 +767,11 @@ function main() {
   const borders = fs.existsSync(path.join(DATA_DIR, "bordersOddities.json")) ? readJson("bordersOddities.json") : [];
   const witwFile = path.join(PUBLIC_DIR, "data", "where-in-world-365.json");
   const whereInWorld = fs.existsSync(witwFile) ? JSON.parse(fs.readFileSync(witwFile, "utf8")) : [];
+  const explainerFile = path.join(DATA_DIR, "explainerVideos.json");
+  const publishedVideos = (fs.existsSync(explainerFile) ? JSON.parse(fs.readFileSync(explainerFile, "utf8")) : []).filter(
+    (v) => v && typeof v.youtubeId === "string" && /^[A-Za-z0-9_-]{11}$/.test(v.youtubeId.trim())
+  );
+  const videoMap = new Map(publishedVideos.map((v) => [`${v.series}:${v.slug}`, v]));
 
   const sitemapUrls = [
     { loc: `${SITE}/`, priority: "1.0", changefreq: "daily" },
@@ -872,6 +919,7 @@ function main() {
         ctaHref: `/?view=whyhere&city=${encodeURIComponent(item.id || "")}`,
         ctaLabel: `Open ${item.name} Interactive Diagram`,
         relatedLinks: related,
+        video: videoMap.get(`whyhere:${item.id}`) || null,
       })
     );
     sitemapUrls.push({ loc: `${SITE}${href}`, priority: "0.85", changefreq: "monthly" });
@@ -1032,6 +1080,7 @@ function main() {
         ctaHref: "/?view=connections",
         ctaLabel: "Explore Interactive Connections Map",
         relatedLinks: related,
+        video: videoMap.get(`connections:${item.id}`) || null,
       })
     );
     sitemapUrls.push({ loc: `${SITE}${href}`, priority: "0.8", changefreq: "monthly" });
@@ -1232,6 +1281,7 @@ function main() {
         ctaHref: `/?view=borders&oddity=${encodeURIComponent(b.slug)}`,
         ctaLabel: `Explore ${b.title.split(":")[0]} on 3D Globe`,
         relatedLinks: related,
+        video: videoMap.get(`borders:${b.slug}`) || null,
       })
     );
     sitemapUrls.push({ loc: `${SITE}${href}`, priority: "0.85", changefreq: "monthly" });
@@ -1683,6 +1733,32 @@ function main() {
       })
     );
   });
+
+  if (publishedVideos.length) {
+    sitemapUrls.push({ loc: `${SITE}/explore/videos/`, priority: "0.90", changefreq: "weekly" });
+    writeHtml(
+      outRoot,
+      "/explore/videos/",
+      pageShell({
+        title: "60-Second Earth: Short Geography Video Explainers",
+        description: "Watch 60-second visual geography explainers on weird borders, hidden planetary connections, and historic cities—each linked to our free 3D globe.",
+        canonicalPath: "/explore/videos/",
+        image: publishedVideos[0].thumbnail || "/icon-512.png",
+        jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: "60-Second Earth Video Explainers", url: `${SITE}/explore/videos/` },
+        eyebrow: `60-Second Earth · ${publishedVideos.length} Visual Explainers`,
+        h1: "60-Second Earth Video Explainers",
+        lead: "Short documentary explainers on Earth’s strangest borders, hidden planetary threads, and historic cities—paired with interactive 3D globe views.",
+        bodyHtml: `<article class="article-card"><h2>Watch All ${publishedVideos.length} Explainers</h2><div class="related-grid">${publishedVideos
+          .map((v) => {
+            const pathPrefix = v.series === "whyhere" ? "why-here" : v.series;
+            return `<a class="related-card" href="/explore/${esc(pathPrefix)}/${esc(v.slug)}/"><span class="related-meta">${esc(v.eyebrow || v.series)} · 0:${String(v.durationSec || 55).padStart(2, "0")}</span><strong>▶ ${esc(v.title)}</strong></a>`;
+          })
+          .join("")}</div></article>`,
+        ctaHref: "/?view=watch",
+        ctaLabel: "Open 60-Second Earth Screening Room",
+      })
+    );
+  }
 
   // 7. Atlas Directory Hub (/explore/)
   const hubBody = `

@@ -30,3 +30,6 @@ dist-ssr
 
 # Python asset-helper caches
 __pycache__/
+
+# Local video explainer working renders & Flow clips (hosted on YouTube, never committed)
+explainers/

@@ -26,6 +26,7 @@ const LandmarkDetail = lazy(() => import("./components/LandmarkDetail"));
 const TripPlanner = lazy(() => import("./components/TripPlanner"));
 const CityGuess = lazy(() => import("./components/CityGuess"));
 const WhereInTheWorld = lazy(() => import("./components/WhereInTheWorld"));
+const ExplainerShorts = lazy(() => import("./components/ExplainerShorts"));
 
 const routeView = () => {
   const value = new URLSearchParams(window.location.search).get("view");
@@ -46,6 +47,7 @@ const routeView = () => {
     "today",
     "teachers",
     "twins",
+    "watch",
   ].includes(value)
     ? value
     : "home";
@@ -293,6 +295,16 @@ function App() {
           />
         </Suspense>
       );
+    if (view === "watch")
+      return (
+        <Suspense fallback={<ViewFallback />}>
+          <ExplainerShorts
+            onHome={() => onNavigate("home")}
+            onNavigate={onNavigate}
+            onOpenMenu={() => setDrawerOpen(true)}
+          />
+        </Suspense>
+      );
     if (view === "connections")
       return (
         <Suspense fallback={<ViewFallback />}>
@@ -334,6 +346,8 @@ function App() {
               onTeachers={() => onNavigate("teachers")}
               onEarthTwins={(city = "") => onNavigate("twins", city)}
               onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
+              onWatch={() => onNavigate("watch")}
+              onNavigate={onNavigate}
               onLandmarkSelect={onLandmarkSelect}
               isLoading={isLoading}
               onOpenMenu={() => setDrawerOpen(true)}
