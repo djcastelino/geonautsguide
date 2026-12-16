@@ -14,7 +14,7 @@
       "description": "Ivory-white marble mausoleum on the Yamuna river",
       "significance": "Built by Shah Jahan for his wife Mumtaz Mahal. UNESCO World Heritage Site.",
       "height": "73m",
-      "imageUrl": "/images/landmarks/taj_mahal.png",
+      "imageUrl": "/images/landmarks/taj_mahal.webp",
       "unsplashQuery": "taj mahal agra",
       "type": "Man-made",
       "didYouKnow": [
@@ -47,7 +47,7 @@
       "description": "Oldest and largest pyramid in Giza complex",
       "significance": "Only remaining ancient wonder. Built for Pharaoh Khufu.",
       "height": "138.8m",
-      "imageUrl": "/images/landmarks/great_pyramids_of_giza.png",
+      "imageUrl": "/images/landmarks/great_pyramids_of_giza.webp",
       "unsplashQuery": "pyramid giza egypt",
       "type": "Man-made",
       "didYouKnow": [
@@ -80,7 +80,7 @@
       "description": "Largest ancient amphitheater ever built",
       "significance": "Hosted gladiatorial contests. Icon of Imperial Rome.",
       "height": "48m",
-      "imageUrl": "/images/landmarks/colosseum.png",
+      "imageUrl": "/images/landmarks/colosseum.webp",
       "unsplashQuery": "colosseum rome",
       "type": "Man-made",
       "didYouKnow": [
@@ -113,7 +113,7 @@
       "description": "Wrought-iron lattice tower on Champ de Mars",
       "significance": "Built for 1889 World's Fair. Most-visited paid monument.",
       "height": "330m",
-      "imageUrl": "/images/landmarks/eiffel_tower.png",
+      "imageUrl": "/images/landmarks/eiffel_tower.webp",
       "unsplashQuery": "eiffel tower paris",
       "type": "Man-made",
       "didYouKnow": [
@@ -146,7 +146,7 @@
       "description": "Series of fortifications across northern China",
       "significance": "Built to protect Chinese states. Total length: 21,196 km.",
       "height": "5-8m",
-      "imageUrl": "/images/landmarks/great_wall_of_china.png",
+      "imageUrl": "/images/landmarks/great_wall_of_china.webp",
       "unsplashQuery": "great wall china",
       "type": "Man-made",
       "didYouKnow": [
@@ -179,7 +179,7 @@
       "description": "15th-century Inca citadel in the Andes",
       "significance": "Most familiar icon of Inca civilization. UNESCO World Heritage.",
       "height": "2,430m elevation",
-      "imageUrl": "/images/landmarks/macchu_picchu.png",
+      "imageUrl": "/images/landmarks/macchu_picchu.webp",
       "unsplashQuery": "machu picchu peru",
       "type": "Man-made",
       "didYouKnow": [
@@ -212,7 +212,7 @@
       "description": "Colossal neoclassical sculpture on Liberty Island",
       "significance": "Gift from France. Symbol of freedom and democracy.",
       "height": "93m",
-      "imageUrl": "/images/landmarks/statue_of_liberty.png",
+      "imageUrl": "/images/landmarks/statue_of_liberty.webp",
       "unsplashQuery": "statue liberty new york",
       "type": "Man-made",
       "didYouKnow": [
@@ -245,7 +245,7 @@
       "description": "Largest religious monument in the world",
       "significance": "Masterpiece of Khmer architecture. Symbol of Cambodia.",
       "height": "65m",
-      "imageUrl": "/images/landmarks/angkor_wat.png",
+      "imageUrl": "/images/landmarks/angkor_wat.webp",
       "unsplashQuery": "angkor wat cambodia",
       "type": "Man-made",
       "didYouKnow": [
@@ -278,7 +278,7 @@
       "description": "Archaeological city famous for rock-cut architecture",
       "significance": "Ancient Nabataean capital. One of New 7 Wonders.",
       "height": "Varies",
-      "imageUrl": "/images/landmarks/petra.png",
+      "imageUrl": "/images/landmarks/petra.webp",
       "unsplashQuery": "petra jordan treasury",
       "type": "Man-made",
       "didYouKnow": [
@@ -311,7 +311,7 @@
       "description": "Art Deco statue of Jesus on Corcovado mountain",
       "significance": "Iconic symbol of Christianity and Brazil. One of New 7 Wonders.",
       "height": "38m",
-      "imageUrl": "/images/landmarks/christ_the_redeemer.png",
+      "imageUrl": "/images/landmarks/christ_the_redeemer.webp",
       "unsplashQuery": "christ redeemer rio",
       "type": "Man-made",
       "didYouKnow": [
@@ -344,7 +344,7 @@
       "description": "Prehistoric monument of standing stones",
       "significance": "One of most famous prehistoric sites. Possible astronomical observatory.",
       "height": "4.1m",
-      "imageUrl": "/images/landmarks/stonehenge.png",
+      "imageUrl": "/images/landmarks/stonehenge.webp",
       "unsplashQuery": "stonehenge england",
       "type": "Man-made",
       "didYouKnow": [
@@ -377,7 +377,7 @@
       "description": "Ancient citadel containing the Parthenon",
       "significance": "Symbol of Ancient Greece and Western civilization.",
       "height": "156m ASL",
-      "imageUrl": "/images/landmarks/acropolis_of_athens.png",
+      "imageUrl": "/images/landmarks/acropolis_of_athens.webp",
       "unsplashQuery": "acropolis parthenon athens",
       "type": "Man-made",
       "didYouKnow": [
@@ -410,7 +410,7 @@
       "description": "Multi-venue performing arts center with sail-like design",
       "significance": "Masterpiece of 20th-century architecture. Icon of Australia.",
       "height": "65m",
-      "imageUrl": "/images/landmarks/opera_house.png",
+      "imageUrl": "/images/landmarks/opera_house.webp",
       "unsplashQuery": "sydney opera house",
       "type": "Man-made",
       "didYouKnow": [
@@ -443,7 +443,7 @@
       "description": "Tallest building in the world",
       "significance": "Engineering marvel. Symbol of modern Dubai.",
       "height": "828m",
-      "imageUrl": "/images/landmarks/burj_khalifa.png",
+      "imageUrl": "/images/landmarks/burj_khalifa.webp",
       "unsplashQuery": "burj khalifa dubai",
       "type": "Man-made",
       "didYouKnow": [
@@ -476,7 +476,7 @@
       "description": "Unfinished Catholic basilica by Antoni Gaud\u00ed",
       "significance": "Gaud\u00ed's masterpiece. UNESCO World Heritage.",
       "height": "172.5m",
-      "imageUrl": "/images/landmarks/sagrada_familia.png",
+      "imageUrl": "/images/landmarks/sagrada_familia.webp",
       "unsplashQuery": "sagrada familia barcelona",
       "type": "Man-made",
       "didYouKnow": [
@@ -509,7 +509,7 @@
       "description": "Former cathedral, later mosque, now mosque again",
       "significance": "Architectural marvel of Byzantine engineering.",
       "height": "55.6m",
-      "imageUrl": "/images/landmarks/hagia_sophia.png",
+      "imageUrl": "/images/landmarks/hagia_sophia.webp",
       "unsplashQuery": "hagia sophia istanbul",
       "type": "Man-made",
       "didYouKnow": [
@@ -542,7 +542,7 @@
       "description": "Sculpture of four US presidents carved into granite",
       "significance": "National memorial representing 150 years of American history.",
       "height": "18m faces",
-      "imageUrl": "/images/landmarks/mount_rushmore.png",
+      "imageUrl": "/images/landmarks/mount_rushmore.webp",
       "unsplashQuery": "mount rushmore",
       "type": "Man-made",
       "didYouKnow": [
@@ -575,7 +575,7 @@
       "description": "Medieval Catholic cathedral on \u00cele de la Cit\u00e9",
       "significance": "Masterpiece of Gothic architecture. Under restoration after 2019 fire.",
       "height": "69m",
-      "imageUrl": "/images/landmarks/notre-dame-paris.png",
+      "imageUrl": "/images/landmarks/notre-dame-paris.webp",
       "unsplashQuery": "notre dame paris",
       "type": "Man-made",
       "didYouKnow": [
@@ -608,7 +608,7 @@
       "description": "Pre-Columbian Maya archaeological site",
       "significance": "One of New 7 Wonders. Features astronomical precision.",
       "height": "30m pyramid",
-      "imageUrl": "/images/landmarks/chitchen_itza.png",
+      "imageUrl": "/images/landmarks/chitchen_itza.webp",
       "unsplashQuery": "chichen itza pyramid",
       "type": "Man-made",
       "didYouKnow": [
@@ -641,7 +641,7 @@
       "description": "19th-century Romanesque Revival palace",
       "significance": "Inspired Disney's Sleeping Beauty Castle.",
       "height": "65m",
-      "imageUrl": "/images/landmarks/neuschwanstein_castle.png",
+      "imageUrl": "/images/landmarks/neuschwanstein_castle.webp",
       "unsplashQuery": "neuschwanstein castle",
       "type": "Man-made",
       "didYouKnow": [
@@ -674,7 +674,7 @@
       "description": "Palace and fortress complex with Moorish architecture",
       "significance": "Finest example of Islamic art in Europe.",
       "height": "Varies",
-      "imageUrl": "/images/landmarks/alhambra.png",
+      "imageUrl": "/images/landmarks/alhambra.webp",
       "unsplashQuery": "alhambra granada",
       "type": "Man-made",
       "didYouKnow": [
@@ -707,7 +707,7 @@
       "description": "Chinese imperial palace complex, 980 buildings",
       "significance": "Largest ancient palatial structure. Home to 24 emperors.",
       "height": "Varies",
-      "imageUrl": "/images/landmarks/forbidden_city.png",
+      "imageUrl": "/images/landmarks/forbidden_city.webp",
       "unsplashQuery": "forbidden city beijing",
       "type": "Man-made",
       "didYouKnow": [
@@ -740,7 +740,7 @@
       "description": "Royal ch\u00e2teau, former principal royal residence",
       "significance": "Symbol of absolute monarchy. Hall of Mirrors is iconic.",
       "height": "Varies",
-      "imageUrl": "/images/landmarks/palace_of_versailles.png",
+      "imageUrl": "/images/landmarks/palace_of_versailles.webp",
       "unsplashQuery": "palace versailles",
       "type": "Man-made",
       "didYouKnow": [
@@ -773,7 +773,7 @@
       "description": "Suspension bridge spanning Golden Gate strait",
       "significance": "Engineering masterpiece. International orange color is iconic.",
       "height": "227m",
-      "imageUrl": "/images/landmarks/golden_gate_bridge.png",
+      "imageUrl": "/images/landmarks/golden_gate_bridge.webp",
       "unsplashQuery": "golden gate bridge",
       "type": "Man-made",
       "didYouKnow": [
@@ -806,7 +806,7 @@
       "description": "Freestanding bell tower famous for tilt",
       "significance": "Leans at 3.97 degrees due to soft ground.",
       "height": "56.67m",
-      "imageUrl": "/images/landmarks/leaning_tower_of_pisa.png",
+      "imageUrl": "/images/landmarks/leaning_tower_of_pisa.webp",
       "unsplashQuery": "leaning tower pisa",
       "type": "Man-made",
       "didYouKnow": [
@@ -839,7 +839,7 @@
       "description": "Clock tower at Palace of Westminster",
       "significance": "Iconic symbol of London and UK.",
       "height": "96m",
-      "imageUrl": "/images/landmarks/big_ben.png",
+      "imageUrl": "/images/landmarks/big_ben.webp",
       "unsplashQuery": "big ben london",
       "type": "Man-made",
       "didYouKnow": [
@@ -872,7 +872,7 @@
       "description": "Fortified complex, official residence of President",
       "significance": "Symbol of Russian power. UNESCO World Heritage.",
       "height": "Varies",
-      "imageUrl": "/images/landmarks/kremlin.png",
+      "imageUrl": "/images/landmarks/kremlin.webp",
       "unsplashQuery": "kremlin moscow",
       "type": "Man-made",
       "didYouKnow": [
@@ -905,7 +905,7 @@
       "description": "Triumphal arch honoring those who fought for France",
       "significance": "Center of Place Charles de Gaulle. Tomb of Unknown Soldier beneath.",
       "height": "50m",
-      "imageUrl": "/images/landmarks/arc_de_trimph.png",
+      "imageUrl": "/images/landmarks/arc_de_trimph.webp",
       "unsplashQuery": "arc de triomphe paris",
       "type": "Man-made",
       "didYouKnow": [
@@ -938,7 +938,7 @@
       "description": "Former Roman temple with unreinforced concrete dome",
       "significance": "Best-preserved ancient Roman building.",
       "height": "43.4m",
-      "imageUrl": "/images/landmarks/pantheon.png",
+      "imageUrl": "/images/landmarks/pantheon.webp",
       "unsplashQuery": "pantheon rome",
       "type": "Man-made",
       "didYouKnow": [
@@ -971,7 +971,7 @@
       "description": "Historic mosque with blue interior tiles",
       "significance": "Last great mosque of classical Ottoman architecture.",
       "height": "64m dome",
-      "imageUrl": "/images/landmarks/blue_mosque.png",
+      "imageUrl": "/images/landmarks/blue_mosque.webp",
       "unsplashQuery": "blue mosque istanbul",
       "type": "Man-made",
       "didYouKnow": [
@@ -1004,7 +1004,7 @@
       "description": "Orthodox church with colorful onion domes",
       "significance": "Symbol of Russia. Built by Ivan the Terrible.",
       "height": "65m",
-      "imageUrl": "/images/landmarks/basil_cathedral.png",
+      "imageUrl": "/images/landmarks/basil_cathedral.webp",
       "unsplashQuery": "st basils cathedral moscow",
       "type": "Man-made",
       "didYouKnow": [
@@ -1037,7 +1037,7 @@
       "description": "8,000+ terracotta warriors guarding Emperor's tomb",
       "significance": "Discovered in 1974. UNESCO World Heritage.",
       "height": "1.8m warriors",
-      "imageUrl": "/images/landmarks/terracotta.png",
+      "imageUrl": "/images/landmarks/terracotta.webp",
       "unsplashQuery": "terracotta army xian",
       "type": "Man-made",
       "didYouKnow": [
@@ -1070,7 +1070,7 @@
       "description": "Historic castle housing Crown Jewels",
       "significance": "UNESCO World Heritage. Guarded by Yeomen Warders.",
       "height": "27m",
-      "imageUrl": "/images/landmarks/tower_of_london.png",
+      "imageUrl": "/images/landmarks/tower_of_london.webp",
       "unsplashQuery": "tower of london",
       "type": "Man-made",
       "didYouKnow": [
@@ -1103,7 +1103,7 @@
       "description": "Monolithic human figures carved by Rapa Nui people",
       "significance": "Nearly 1,000 statues. Mystery surrounds their purpose.",
       "height": "4m average",
-      "imageUrl": "/images/landmarks/moai.png",
+      "imageUrl": "/images/landmarks/moai.webp",
       "unsplashQuery": "moai easter island",
       "type": "Man-made",
       "didYouKnow": [
@@ -1136,7 +1136,7 @@
       "description": "Largest Buddhist temple in the world",
       "significance": "UNESCO World Heritage. 2,672 relief panels, 504 Buddha statues.",
       "height": "35m",
-      "imageUrl": "/images/landmarks/borobudur.png",
+      "imageUrl": "/images/landmarks/borobudur.webp",
       "unsplashQuery": "borobudur indonesia",
       "type": "Man-made",
       "didYouKnow": [
@@ -1177,7 +1177,7 @@
       "description": "Roman city preserved by Mount Vesuvius eruption",
       "significance": "Frozen in time. Provides snapshot of Roman life.",
       "height": "Sea level",
-      "imageUrl": "/images/landmarks/pompeii.png",
+      "imageUrl": "/images/landmarks/pompeii.webp",
       "unsplashQuery": "pompeii ruins",
       "type": "Man-made",
       "didYouKnow": [
@@ -1210,7 +1210,7 @@
       "description": "Historic fortress atop Castle Rock",
       "significance": "Home to Scottish Crown Jewels. Symbol of Scotland.",
       "height": "135m ASL",
-      "imageUrl": "/images/landmarks/edinburgh_castle.png",
+      "imageUrl": "/images/landmarks/edinburgh_castle.webp",
       "unsplashQuery": "edinburgh castle",
       "type": "Man-made",
       "didYouKnow": [
@@ -1243,7 +1243,7 @@
       "description": "Former winter residence of Dalai Lamas",
       "significance": "UNESCO World Heritage. Symbol of Tibetan Buddhism.",
       "height": "117m",
-      "imageUrl": "/images/landmarks/potala_palace.png",
+      "imageUrl": "/images/landmarks/potala_palace.webp",
       "unsplashQuery": "potala palace lhasa",
       "type": "Man-made",
       "didYouKnow": [
@@ -1276,7 +1276,7 @@
       "description": "Tidal island with medieval abbey",
       "significance": "Becomes island at high tide. Pilgrimage site since 8th century.",
       "height": "92m",
-      "imageUrl": "/images/landmarks/mont_saint_michel.png",
+      "imageUrl": "/images/landmarks/mont_saint_michel.webp",
       "unsplashQuery": "mont saint michel",
       "type": "Man-made",
       "didYouKnow": [
@@ -1309,7 +1309,7 @@
       "description": "One of largest cathedrals in world",
       "significance": "Took 600 years to complete. 135 spires, 3,400 statues.",
       "height": "108m",
-      "imageUrl": "/images/landmarks/milan_cathedral.png",
+      "imageUrl": "/images/landmarks/milan_cathedral.webp",
       "unsplashQuery": "milan cathedral duomo",
       "type": "Man-made",
       "didYouKnow": [
@@ -1342,7 +1342,7 @@
       "description": "Building shaped like iron crystal magnified",
       "significance": "Built for 1958 World's Fair. Symbol of Brussels.",
       "height": "102m",
-      "imageUrl": "/images/landmarks/atomium.png",
+      "imageUrl": "/images/landmarks/atomium.webp",
       "unsplashQuery": "atomium brussels",
       "type": "Man-made",
       "didYouKnow": [
@@ -1375,7 +1375,7 @@
       "description": "Communications and observation tower",
       "significance": "Tallest free-standing structure in Western Hemisphere.",
       "height": "553m",
-      "imageUrl": "/images/landmarks/cn_tower.png",
+      "imageUrl": "/images/landmarks/cn_tower.webp",
       "unsplashQuery": "cn tower toronto",
       "type": "Man-made",
       "didYouKnow": [
@@ -1408,7 +1408,7 @@
       "description": "Art Deco skyscraper with triangular crown",
       "significance": "Finest example of Art Deco architecture.",
       "height": "319m",
-      "imageUrl": "/images/landmarks/chrysler_bldg.png",
+      "imageUrl": "/images/landmarks/chrysler_bldg.webp",
       "unsplashQuery": "chrysler building new york",
       "type": "Man-made",
       "didYouKnow": [
@@ -1441,7 +1441,7 @@
       "description": "Steep canyon carved by Colorado River",
       "significance": "UNESCO World Heritage. 277 miles long.",
       "height": "1,800m depth",
-      "imageUrl": "/images/landmarks/grand_canyon.png",
+      "imageUrl": "/images/landmarks/grand_canyon.webp",
       "unsplashQuery": "grand canyon arizona",
       "type": "Natural",
       "didYouKnow": [
@@ -1474,7 +1474,7 @@
       "description": "One of largest waterfalls in world",
       "significance": "The Smoke That Thunders. UNESCO World Heritage.",
       "height": "108m",
-      "imageUrl": "/images/landmarks/victoria_falls.png",
+      "imageUrl": "/images/landmarks/victoria_falls.webp",
       "unsplashQuery": "victoria falls",
       "type": "Natural",
       "didYouKnow": [
@@ -2896,7 +2896,7 @@
       "description": "Glacier-covered volcano",
       "significance": "2010 eruption grounded European flights. Name means 'island-mountain-glacier'.",
       "height": "1,666m",
-      "imageUrl": "/images/landmarks/eyjafjallajokull.png",
+      "imageUrl": "/images/landmarks/eyjafjallajokull.webp",
       "unsplashQuery": "eyjafjallajokull volcano iceland",
       "didYouKnow": [
         "The 2010 eruption grounded over 100,000 flights across Europe for 6 days - the largest air travel disruption since WWII",
@@ -2929,7 +2929,7 @@
       "description": "Caves carved into marble by wave action",
       "significance": "6,000+ years of erosion. Blue water reflects on white marble. Stunning colors.",
       "height": "Sea level",
-      "imageUrl": "/images/landmarks/marble_caves.png",
+      "imageUrl": "/images/landmarks/marble_caves.webp",
       "unsplashQuery": "marble caves chile patagonia",
       "didYouKnow": [
         "The caves aren't actually marble - they're calcium carbonate (limestone) that has been polished smooth by 6,000+ years of wave action",
@@ -2962,7 +2962,7 @@
       "description": "Rock formation jutting 700m above lake",
       "significance": "'Troll's tongue'. Formed during ice age. Iconic photo spot.",
       "height": "700m above lake",
-      "imageUrl": "/images/landmarks/trolltunga.png",
+      "imageUrl": "/images/landmarks/trolltunga.webp",
       "unsplashQuery": "trolltunga norway cliff",
       "didYouKnow": [
         "Trolltunga means 'Troll's Tongue' in Norwegian - the rock juts out horizontally 700 meters above Lake Ringedalsvatnet",
@@ -2995,7 +2995,7 @@
       "description": "Mountain range with dramatic peaks",
       "significance": "UNESCO World Heritage. Pale peaks glow pink at sunset ('enrosadira').",
       "height": "3,343m",
-      "imageUrl": "/images/landmarks/dolomites.png",
+      "imageUrl": "/images/landmarks/dolomites.webp",
       "unsplashQuery": "dolomites italy mountains",
       "didYouKnow": [
         "The Dolomites are made of dolomite rock - a type of limestone rich in magnesium, discovered by French geologist Déodat de Dolomieu",

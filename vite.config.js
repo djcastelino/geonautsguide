@@ -29,7 +29,7 @@ export default defineConfig({
             }
           },
           {
-            urlPattern: /\/images\/(footsteps|borders|home|connections|through-time)\/.*\.(webp|jpg|jpeg|png)$/,
+            urlPattern: /\/images\/(footsteps|borders|home|connections|through-time|landmarks)\/.*\.(webp|jpg|jpeg|png)$/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'geonauts-images-v2',

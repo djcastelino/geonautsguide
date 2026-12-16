@@ -70,7 +70,7 @@ function resolveLandmarkImg(lm) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
-  for (const ext of [".png", ".jpg", ".jpeg", ".webp"]) {
+  for (const ext of [".webp", ".jpg", ".jpeg", ".png"]) {
     const candidate = `/images/landmarks/${snake}${ext}`;
     if (localImgExists(candidate)) return candidate;
   }
@@ -533,7 +533,7 @@ function pageShell({
       <div class="hero-actions">
         <a class="cta-btn" href="${esc(ctaHref || "/")}" data-umami-event="explore_launch_globe" data-umami-event-pos="hero" data-umami-event-page="${esc(canonicalPath)}">🌍 ${esc(ctaLabel || "Launch Interactive 3D Globe")} →</a>
         <button type="button" class="audio-btn" id="geo-listen-btn">🎧 Listen to Quick Audio</button>
-        <a class="ghost-btn" href="/?view=cityguess" data-umami-event="explore_to_cityguess" data-umami-event-pos="hero">🎯 Play Daily City Guess</a>
+        ${ctaHref === "/?view=cityguess" ? "" : `<a class="ghost-btn" href="/?view=cityguess" data-umami-event="explore_to_cityguess" data-umami-event-pos="hero">🎯 Play Daily City Guess</a>`}
       </div>
       <div class="audio-status" id="geo-audio-status" role="status" aria-live="polite">
         <span id="geo-audio-msg">Preparing audio story…</span>
@@ -1727,8 +1727,8 @@ function main() {
       h1: "The Geonauts World Atlas",
       lead: "Browse every landmark, city origin essay, historical comparison, hidden planetary connection, and global journey in one place.",
       bodyHtml: hubBody,
-      ctaHref: "/?view=cityguess",
-      ctaLabel: "Play Daily City Guess",
+      ctaHref: "/?view=whereintheworld",
+      ctaLabel: "Play Today’s Photo Challenge",
     })
   );
 

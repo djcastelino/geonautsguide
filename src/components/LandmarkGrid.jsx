@@ -12,24 +12,30 @@ export default function LandmarkGrid({
   onLandmarkSelect,
   isLoading,
 }) {
-  const [category, setCategory] = useState("All places");
+  const [category, setCategory] = useState("All categories");
   const [query, setQuery] = useState("");
   const [type, setType] = useState("All");
   const [limit, setLimit] = useState(18);
+  const typeScoped = landmarks.filter(
+    (place) => type === "All" || place.type === type,
+  );
   const categories = [
-    "All places",
-    ...new Set(landmarks.map((place) => place.category)),
+    "All categories",
+    ...new Set(typeScoped.map((place) => place.category)),
   ];
-  const filtered = landmarks.filter(
+  const activeCategory = categories.includes(category)
+    ? category
+    : "All categories";
+  const filtered = typeScoped.filter(
     (place) =>
-      (category === "All places" || place.category === category) &&
-      (type === "All" || place.type === type) &&
+      (activeCategory === "All categories" ||
+        place.category === activeCategory) &&
       `${place.name} ${place.city} ${place.country}`
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
   const reset = () => {
-    setCategory("All places");
+    setCategory("All categories");
     setQuery("");
     setType("All");
     setLimit(18);
@@ -86,6 +92,7 @@ export default function LandmarkGrid({
               aria-pressed={type === value}
               onClick={() => {
                 setType(value);
+                setCategory("All categories");
                 setLimit(18);
               }}
             >
@@ -96,12 +103,12 @@ export default function LandmarkGrid({
       </div>
       <div className="journal-category-row">
         <span>
-          <SlidersHorizontal size={14} /> FIND YOUR PERSPECTIVE
+          <SlidersHorizontal size={14} /> CATEGORY
         </span>
         <label className="journal-select">
           <span className="sr-only">Landmark category</span>
           <select
-            value={category}
+            value={activeCategory}
             onChange={(event) => {
               setCategory(event.target.value);
               setLimit(18);
@@ -129,7 +136,8 @@ export default function LandmarkGrid({
               <LandmarkImage
                 landmark={place}
                 className="journal-cover-image"
-                loading="lazy"
+                loading={index < 6 ? "eager" : "lazy"}
+                decoding="async"
               />
               <span className="journal-photo-label">
                 {String(index + 1).padStart(2, "0")} / {place.category}
