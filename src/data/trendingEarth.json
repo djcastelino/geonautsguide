@@ -1,1 +1,35 @@
-[]
+[
+  {
+    "slug": "sudan-ethiopia-border-military-buildup",
+    "place": "Sudan-Ethiopia Border",
+    "title": "Sudan-Ethiopia Border Tensions Flare",
+    "region": "Africa",
+    "countries": [
+      "Sudan",
+      "Ethiopia"
+    ],
+    "lat": 12.0,
+    "lng": 33.0,
+    "date": "2026-12-16",
+    "whyTrending": "G7 nations are expressing concern over a reported military build-up along the volatile border between Sudan and Ethiopia, raising fears of regional instability.",
+    "summary": "G7 nations voice alarm over a military build-up on the Sudan-Ethiopia border, fueling fears of wider conflict in an already unstable region.",
+    "facts": [
+      {
+        "heading": "Contested Territories",
+        "text": "The border region is marked by historical disputes and contested territories, particularly the al-Fashaga area, claimed by both Ethiopia and Sudan."
+      },
+      {
+        "heading": "Geopolitical Crossroads",
+        "text": "This border lies at a critical geopolitical crossroads, impacting regional trade routes and the flow of resources like water from the Nile basin."
+      },
+      {
+        "heading": "Regional Instability",
+        "text": "Escalating tensions here could exacerbate existing conflicts and humanitarian crises in both Sudan and Ethiopia, affecting millions."
+      }
+    ],
+    "matchedUrl": "",
+    "durationSec": 37,
+    "thumbnail": "https://i.ytimg.com/vi/sYNVqKMxKRg/hqdefault.jpg",
+    "youtubeId": "sYNVqKMxKRg"
+  }
+]
