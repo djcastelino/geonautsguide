@@ -328,10 +328,10 @@ function App() {
               onExplore={() => onNavigate("grid")}
               onConnections={() => onNavigate("connections")}
               onThroughTime={() => onNavigate("throughtime")}
-              onPlan={() => onNavigate("planner")}
               onChallenge={() => onNavigate("cityguess")}
               onWhereInWorld={() => onNavigate("whereintheworld")}
               onClassroom={() => onNavigate("classroom")}
+              onTeachers={() => onNavigate("teachers")}
               onEarthTwins={(city = "") => onNavigate("twins", city)}
               onFootsteps={(slug = "") => onNavigate("footsteps", slug)}
               onLandmarkSelect={onLandmarkSelect}

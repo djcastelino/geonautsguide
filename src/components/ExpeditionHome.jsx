@@ -1,6 +1,6 @@
 import GeonautsFieldLab from "./GeonautsFieldLab";
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, Compass, Globe2, Headphones, Map, Menu, Search } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Compass, Globe2, Headphones, Map, Menu, Search, Smartphone } from 'lucide-react';
 import LandmarkImage from './LandmarkImage';
 import { GOOGLE_PLAY_URL } from '../constants/links';
 import './ExpeditionHome.css';
@@ -9,8 +9,8 @@ const startingPlaces = ['machu-picchu', 'petra', 'taj-mahal', 'dolomites', 'colo
 const homeImage = place => startingPlaces.includes(place.id) ? { ...place, imageUrl: `/images/home/${place.id}.webp` } : place;
 const collections = ['All discoveries', 'Ancient worlds', 'Wild places', 'Human wonders'];
 
-export default function ExpeditionHome({ landmarks, featured, onExplore, onPlan, onChallenge,
-  onClassroom, onEarthTwins, onLandmarkSelect, isLoading, onConnections, onThroughTime, onFootsteps, onWhereInWorld, onOpenMenu }) {
+export default function ExpeditionHome({ landmarks, featured, onExplore, onChallenge,
+  onClassroom, onTeachers, onEarthTwins, onLandmarkSelect, isLoading, onConnections, onThroughTime, onFootsteps, onWhereInWorld, onOpenMenu }) {
   const todayDoy = Math.max(1, Math.min(365, Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000)));
   const [todayFigure, setTodayFigure] = useState(null);
   const [todayPhoto, setTodayPhoto] = useState(null);
@@ -60,7 +60,7 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onPlan,
             <button onClick={onClassroom}>Classroom</button>
             <button type="button" onClick={() => onOpenMenu?.()}>All Guides</button>
           </nav>
-          <button className="expedition-nav-plan" onClick={onPlan}>Plan a journey <ArrowUpRight size={16} /></button>
+          <a className="expedition-nav-plan" href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}><Smartphone size={15} /> Get Android App <ArrowUpRight size={15} /></a>
           <div className="expedition-mobile-actions">
             <button
               type="button"
@@ -163,7 +163,7 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onPlan,
         {!filtered.length && <div className="expedition-empty"><h3>A different direction, perhaps?</h3><p>No places match this search and collection. Try another destination or choose All discoveries.</p><button className="expedition-text-link" onClick={() => { setQuery(''); setCollection('All discoveries'); }}>Reset discoveries <ArrowRight size={16} /></button></div>}
       </section>
 
-      <section className="expedition-plan expedition-section" aria-labelledby="plan-title"><div><p className="expedition-eyebrow dark-eyebrow">04 / MAKE IT YOUR OWN</p><h2 id="plan-title">Less planning.<br /><em>More possibility.</em></h2><p>Bring your dates, your interests, and your sense of adventure.<br />We’ll help you connect the dots.</p><button className="expedition-button expedition-button-dark" onClick={onPlan}>Start planning your journey <ArrowUpRight size={18} /></button></div><div className="expedition-route-art" aria-hidden="true"><svg viewBox="0 0 480 300" fill="none"><path d="M20 240C100 240 42 70 155 90S225 285 310 175 370 45 450 55" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 7" /><circle cx="20" cy="240" r="7" fill="currentColor" /><circle cx="155" cy="90" r="9" stroke="currentColor" /><circle cx="310" cy="175" r="9" stroke="currentColor" /><circle cx="450" cy="55" r="7" fill="currentColor" /></svg><span className="route-note route-note-one">A PLACE TO BEGIN</span><span className="route-note route-note-two">A WORTHWHILE DETOUR</span><Compass className="route-compass" size={76} strokeWidth={0.7} /></div></section>
+      <section className="expedition-plan expedition-section" aria-labelledby="plan-title"><div><p className="expedition-eyebrow dark-eyebrow">04 / TAKE IT ANYWHERE</p><h2 id="plan-title">Your pocket atlas.<br /><em>Every day.</em></h2><p>Play today’s photo mystery, spin the 3D Earth, and listen to landmark audio stories on the go—free on Android or in any classroom browser.</p><div className="expedition-plan-actions"><a className="expedition-button expedition-button-dark" href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}><Smartphone size={18} /> Get it on Google Play <ArrowUpRight size={18} /></a><button className="expedition-text-link" onClick={onTeachers || onClassroom}>Free for classrooms (Grades 6–12) <ArrowUpRight size={16} /></button></div></div><div className="expedition-route-art" aria-hidden="true"><svg viewBox="0 0 480 300" fill="none"><path d="M20 240C100 240 42 70 155 90S225 285 310 175 370 45 450 55" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 7" /><circle cx="20" cy="240" r="7" fill="currentColor" /><circle cx="155" cy="90" r="9" stroke="currentColor" /><circle cx="310" cy="175" r="9" stroke="currentColor" /><circle cx="450" cy="55" r="7" fill="currentColor" /></svg><span className="route-note route-note-one">3D EARTH ATLAS</span><span className="route-note route-note-two">DAILY PHOTO MYSTERY</span><Compass className="route-compass" size={76} strokeWidth={0.7} /></div></section>
       <footer className="expedition-footer"><div className="expedition-footer-brand"><Compass size={24} strokeWidth={1.2} /> GEONAUTS GUIDE</div><p>Stay curious. Go a little further. <span className="expedition-about-links"><a href="/explore/where-in-the-world/">365 Where in the World?</a><a href="/explore/">World Atlas</a><a href="/explore/footsteps/">365 Footsteps</a><a href="/explore/borders/">Borders &amp; Oddities</a><a href="/explore/today/">On This Day</a><a href="/?view=twins">Hometown Earth Twins</a><a href="/explore/classroom/">Classroom Bell-Ringer</a><a href="/explore/teachers/">School Partnerships</a><a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer">Google Play App</a><a href="?view=about">About & credits</a><a href="mailto:geonautsguide@gmail.com?subject=GeonautsGuide%20feedback">Feedback</a><a href="/privacy-policy.html">Privacy policy</a></span></p><span>© {new Date().getFullYear()} GEONAUTS GUIDE</span></footer>
       {isLoading && <div className="expedition-loading" role="status"><Compass size={22} className="expedition-loading-icon" /> Finding the story behind this place…</div>}
     </div>
