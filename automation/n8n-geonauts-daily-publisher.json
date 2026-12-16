@@ -1,153 +1,200 @@
 {
-  "name": "Geonauts Guide — Daily Shorts Publisher + Website Auto-Sync",
+  "id": "Geonauts60Sec0001",
+  "name": "GeonautsGuide — 60-Second Earth Flow Shorts (YT + FB + IG + TikTok + Site)",
+  "active": false,
+  "versionId": "a1b2c3d4-6060-4a1b-9c2d-000000000001",
   "nodes": [
+    {
+      "parameters": {},
+      "id": "geo60-manual",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [160, 180]
+    },
     {
       "parameters": {
         "rule": {
           "interval": [
             {
               "field": "days",
-              "triggerAtHour": 9,
+              "triggerAtHour": 15,
               "triggerAtMinute": 0
             }
           ]
         }
       },
-      "id": "trigger-daily",
-      "name": "Daily 9 AM Trigger",
+      "id": "geo60-schedule",
+      "name": "Daily 3PM Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [200, 300]
+      "position": [160, 360]
     },
     {
       "parameters": {
-        "command": "QUEUE_DIR=\"/data/geonauts-queue\"\nNEXT=$(ls -1 \"$QUEUE_DIR\" 2>/dev/null | head -n 1)\nif [ -z \"$NEXT\" ]; then echo '{\"empty\":true}'; exit 0; fi\ncat \"$QUEUE_DIR/$NEXT/metadata.json\" | node -e 'const fs=require(\"fs\");const m=JSON.parse(fs.readFileSync(0,\"utf8\"));m.queueFolder=process.argv[1];m.videoPath=process.argv[1]+\"/video.mp4\";m.empty=false;console.log(JSON.stringify(m));' \"$QUEUE_DIR/$NEXT\""
+        "command": "python3 /data/automation-hub/shared-tools/pick-geonauts-60sec.py"
       },
-      "id": "pick-next-short",
-      "name": "Pick Next Queued Short",
+      "id": "geo60-pick",
+      "name": "1. Pick Next Queued 60-Sec Short",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
-      "position": [430, 300]
+      "position": [400, 270]
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.first().json.stdout || '{}';\nconst data = JSON.parse(raw);\nif (data.empty) return [];\nreturn [{ json: data }];"
+        "jsCode": "const fs = require('fs');\nconst path = require('path');\nconst raw = ($input.first().json.stdout || '').trim();\nconst lastLine = raw.split('\\n').filter(Boolean).pop() || '{}';\nconst pkg = JSON.parse(lastLine);\nif (pkg.empty) return [];\nconst buffer = fs.readFileSync(pkg.videoLocalFile);\nconst fileName = path.basename(pkg.videoLocalFile);\nconst binaryData = await this.helpers.prepareBinaryData(buffer, fileName, 'video/mp4');\nbinaryData.mimeType = 'video/mp4';\nbinaryData.fileExtension = 'mp4';\nbinaryData.fileName = fileName;\nreturn [{ json: pkg, binary: { data: binaryData } }];"
       },
-      "id": "parse-metadata",
-      "name": "Parse Metadata (Skip If Empty)",
+      "id": "geo60-load",
+      "name": "2. Load MP4 Binary (Skip If Queue Empty)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [650, 300]
-    },
-    {
-      "parameters": {
-        "fileSelector": "={{ $json.videoPath }}",
-        "options": {}
-      },
-      "id": "read-video-file",
-      "name": "Load video.mp4 Binary",
-      "type": "n8n-nodes-base.readWriteFile",
-      "typeVersion": 1,
-      "position": [870, 300]
+      "position": [640, 270]
     },
     {
       "parameters": {
         "resource": "video",
         "operation": "upload",
-        "title": "={{ $('Parse Metadata (Skip If Empty)').item.json.youtube.title }}",
+        "title": "={{ $('2. Load MP4 Binary (Skip If Queue Empty)').item.json.youtubeTitle }}",
         "regionCode": "US",
-        "categoryId": "={{ $('Parse Metadata (Skip If Empty)').item.json.youtube.categoryId }}",
+        "categoryId": "27",
         "options": {
-          "description": "={{ $('Parse Metadata (Skip If Empty)').item.json.youtube.description }}",
-          "privacyStatus": "={{ $('Parse Metadata (Skip If Empty)').item.json.youtube.privacyStatus }}",
-          "tags": "={{ $('Parse Metadata (Skip If Empty)').item.json.youtube.tags.join(',') }}",
-          "selfDeclaredMadeForKids": false
+          "description": "={{ $('2. Load MP4 Binary (Skip If Queue Empty)').item.json.youtubeDescription }}",
+          "privacyStatus": "public",
+          "selfDeclaredMadeForKids": false,
+          "tags": "={{ $('2. Load MP4 Binary (Skip If Queue Empty)').item.json.youtubeTags }}"
         }
       },
-      "id": "upload-youtube",
-      "name": "Upload to YouTube Shorts",
+      "id": "geo60-youtube",
+      "name": "3. Auto-Upload to YouTube (@GeonautsGuide)",
       "type": "n8n-nodes-base.youTube",
       "typeVersion": 1,
-      "position": [1100, 220],
-      "notes": "Connect your Geonauts Guide YouTube OAuth2 credential here."
+      "position": [890, 270],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "GeoYTAuth0000001",
+          "name": "GeonautsGuide YouTube"
+        }
+      }
     },
     {
       "parameters": {
-        "method": "GET",
-        "url": "https://api.github.com/repos/djcastelino/geonautsguide/contents/src/data/explainerVideos.json",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "githubApi",
-        "options": {}
+        "command": "python3 /data/automation-hub/shared-tools/publish-meta-reels.py geonautsGuide /tmp/geonauts-60sec-payload.json"
       },
-      "id": "github-get-json",
-      "name": "Fetch explainerVideos.json (GitHub)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [1340, 220],
-      "notes": "Connect a GitHub Personal Access Token (contents:write on djcastelino/geonautsguide)."
-    },
-    {
-      "parameters": {
-        "jsCode": "const meta = $('Parse Metadata (Skip If Empty)').first().json;\nconst yt = $('Upload to YouTube Shorts').first().json;\nconst gh = $input.first().json;\n\nconst youtubeId = yt.id || yt.uploadId || '';\nif (!youtubeId) throw new Error('Missing YouTube video ID from upload step');\n\nconst existing = JSON.parse(Buffer.from(gh.content, 'base64').toString('utf8'));\nconst entry = {\n  ...meta.siteEntryTemplate,\n  youtubeId,\n  uploadDate: new Date().toISOString().slice(0, 10),\n};\nconst updated = [entry, ...existing.filter((x) => x.id !== entry.id)];\nconst newContentB64 = Buffer.from(JSON.stringify(updated, null, 2) + '\\n', 'utf8').toString('base64');\n\nreturn [{\n  json: {\n    sha: gh.sha,\n    content: newContentB64,\n    message: `Publish 60-Second Earth Short: ${entry.title} (${youtubeId})`,\n    youtubeId,\n    queueFolder: meta.queueFolder,\n    id: meta.id,\n  }\n}];"
-      },
-      "id": "prepare-github-commit",
-      "name": "Build Updated explainerVideos.json",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [1580, 220]
-    },
-    {
-      "parameters": {
-        "method": "PUT",
-        "url": "https://api.github.com/repos/djcastelino/geonautsguide/contents/src/data/explainerVideos.json",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "githubApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ message: $json.message, content: $json.content, sha: $json.sha, branch: 'main' }) }}",
-        "options": {}
-      },
-      "id": "github-commit",
-      "name": "Commit to GitHub (Triggers Vercel)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [1820, 220]
-    },
-    {
-      "parameters": {
-        "command": "mkdir -p /data/geonauts-published && mv \"{{ $('Build Updated explainerVideos.json').item.json.queueFolder }}\" \"/data/geonauts-published/{{ $('Build Updated explainerVideos.json').item.json.id }}\""
-      },
-      "id": "archive-queue-item",
-      "name": "Move Published Short to Archive",
+      "id": "geo60-meta",
+      "name": "4. Auto-Publish to Instagram & Facebook (@geonautsguide)",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
-      "position": [2060, 220]
+      "position": [1140, 270],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "command": "python3 /data/automation-hub/shared-tools/publish-tiktok-reel.py geonautsGuide /tmp/geonauts-60sec-payload.json"
+      },
+      "id": "geo60-tiktok",
+      "name": "4b. Auto-Publish to TikTok Inbox (@geonautsguide)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1380, 270],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "command": "={{ 'python3 /data/automation-hub/shared-tools/sync-geonauts-site-video.py \"' + $('2. Load MP4 Binary (Skip If Queue Empty)').item.json.metadataPath + '\" \"' + ($('3. Auto-Upload to YouTube (@GeonautsGuide)').item.json.uploadId || $('3. Auto-Upload to YouTube (@GeonautsGuide)').item.json.id) + '\" \"' + $('2. Load MP4 Binary (Skip If Queue Empty)').item.json.queueFolder + '\"' }}"
+      },
+      "id": "geo60-sync-site",
+      "name": "5. Sync YouTube ID to GeonautsGuide.com (GitHub -> Vercel)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1630, 270]
+    },
+    {
+      "parameters": {
+        "sendTo": "djcastelino@gmail.com",
+        "subject": "={{ '🌍 60-Second Earth Live: ' + $('2. Load MP4 Binary (Skip If Queue Empty)').item.json.title }}",
+        "emailType": "text",
+        "message": "={{ 'Your 60-Second Earth Flow Short is live across all platforms + GeonautsGuide.com!\\n\\n🎬 Story: ' + $('2. Load MP4 Binary (Skip If Queue Empty)').item.json.title + ' (' + $('2. Load MP4 Binary (Skip If Queue Empty)').item.json.durationSec + 's)\\n▶️ YouTube Short: https://youtube.com/shorts/' + ($('3. Auto-Upload to YouTube (@GeonautsGuide)').item.json.uploadId || $('3. Auto-Upload to YouTube (@GeonautsGuide)').item.json.id) + '\\n🌐 GeonautsGuide.com Sync: ' + ($('5. Sync YouTube ID to GeonautsGuide.com (GitHub -> Vercel)').item.json.stdout || 'Synced') + '\\n📸 Instagram & Facebook: ' + ($('4. Auto-Publish to Instagram & Facebook (@geonautsguide)').item.json.stdout || 'Check node') + '\\n🎵 TikTok Inbox: ' + ($('4b. Auto-Publish to TikTok Inbox (@geonautsguide)').item.json.stdout || 'Check node') + '\\n\\n🔗 Deep Link: ' + $('2. Load MP4 Binary (Skip If Queue Empty)').item.json.exploreUrl + '\\n📌 Pinned Comment: ' + $('2. Load MP4 Binary (Skip If Queue Empty)').item.json.pinnedComment }}",
+        "options": {}
+      },
+      "id": "geo60-gmail",
+      "name": "6. Send Summary Email (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1880, 270],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "S7gWOjfmEaZrpDMF",
+          "name": "Gmail account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ntfy/divine-geonauts-daily-7f9a",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Title",
+              "value": "={{ '60-Sec Earth Published: ' + $('2. Load MP4 Binary (Skip If Queue Empty)').item.json.title }}"
+            },
+            {
+              "name": "Priority",
+              "value": "default"
+            },
+            {
+              "name": "Tags",
+              "value": "earth_americas,clapper"
+            },
+            {
+              "name": "Click",
+              "value": "={{ 'https://youtube.com/shorts/' + ($('3. Auto-Upload to YouTube (@GeonautsGuide)').item.json.uploadId || $('3. Auto-Upload to YouTube (@GeonautsGuide)').item.json.id) }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain",
+        "body": "={{ $('2. Load MP4 Binary (Skip If Queue Empty)').item.json.title + ' is live on YT, FB, IG, TikTok & GeonautsGuide.com!' }}",
+        "options": {}
+      },
+      "id": "geo60-ntfy",
+      "name": "7. Phone Push Notification (ntfy)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2120, 270],
+      "continueOnFail": true
     }
   ],
   "connections": {
-    "Daily 9 AM Trigger": {
-      "main": [[{ "node": "Pick Next Queued Short", "type": "main", "index": 0 }]]
+    "Manual Test Trigger": {
+      "main": [[{ "node": "1. Pick Next Queued 60-Sec Short", "type": "main", "index": 0 }]]
     },
-    "Pick Next Queued Short": {
-      "main": [[{ "node": "Parse Metadata (Skip If Empty)", "type": "main", "index": 0 }]]
+    "Daily 3PM Schedule": {
+      "main": [[{ "node": "1. Pick Next Queued 60-Sec Short", "type": "main", "index": 0 }]]
     },
-    "Parse Metadata (Skip If Empty)": {
-      "main": [[{ "node": "Load video.mp4 Binary", "type": "main", "index": 0 }]]
+    "1. Pick Next Queued 60-Sec Short": {
+      "main": [[{ "node": "2. Load MP4 Binary (Skip If Queue Empty)", "type": "main", "index": 0 }]]
     },
-    "Load video.mp4 Binary": {
-      "main": [[{ "node": "Upload to YouTube Shorts", "type": "main", "index": 0 }]]
+    "2. Load MP4 Binary (Skip If Queue Empty)": {
+      "main": [[{ "node": "3. Auto-Upload to YouTube (@GeonautsGuide)", "type": "main", "index": 0 }]]
     },
-    "Upload to YouTube Shorts": {
-      "main": [[{ "node": "Fetch explainerVideos.json (GitHub)", "type": "main", "index": 0 }]]
+    "3. Auto-Upload to YouTube (@GeonautsGuide)": {
+      "main": [[{ "node": "4. Auto-Publish to Instagram & Facebook (@geonautsguide)", "type": "main", "index": 0 }]]
     },
-    "Fetch explainerVideos.json (GitHub)": {
-      "main": [[{ "node": "Build Updated explainerVideos.json", "type": "main", "index": 0 }]]
+    "4. Auto-Publish to Instagram & Facebook (@geonautsguide)": {
+      "main": [[{ "node": "4b. Auto-Publish to TikTok Inbox (@geonautsguide)", "type": "main", "index": 0 }]]
     },
-    "Build Updated explainerVideos.json": {
-      "main": [[{ "node": "Commit to GitHub (Triggers Vercel)", "type": "main", "index": 0 }]]
+    "4b. Auto-Publish to TikTok Inbox (@geonautsguide)": {
+      "main": [[{ "node": "5. Sync YouTube ID to GeonautsGuide.com (GitHub -> Vercel)", "type": "main", "index": 0 }]]
     },
-    "Commit to GitHub (Triggers Vercel)": {
-      "main": [[{ "node": "Move Published Short to Archive", "type": "main", "index": 0 }]]
+    "5. Sync YouTube ID to GeonautsGuide.com (GitHub -> Vercel)": {
+      "main": [[{ "node": "6. Send Summary Email (Gmail)", "type": "main", "index": 0 }]]
+    },
+    "6. Send Summary Email (Gmail)": {
+      "main": [[{ "node": "7. Phone Push Notification (ntfy)", "type": "main", "index": 0 }]]
     }
   },
   "settings": {
