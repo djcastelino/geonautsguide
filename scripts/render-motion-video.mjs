@@ -73,10 +73,76 @@ function loadStoryData(series, slug) {
     const steps = item.whyItExists || [];
     const imgPath = item.image ? path.join(PUBLIC_DIR, item.image.replace(/^\//, "")) : "";
     const imgB64 = imgPath && fs.existsSync(imgPath) ? `data:image/webp;base64,${fs.readFileSync(imgPath).toString("base64")}` : "";
+    const shortTitle = item.title.split(":")[0];
+
+    // Bespoke beats for Baarle-Nassau (enclave puzzle + front-door blueprint)
+    if (slug === "baarle-nassau-baarle-hertog") {
+      return {
+        series,
+        slug,
+        title: shortTitle,
+        fullTitle: item.title,
+        eyebrow: `${item.countries.join(" × ")} · ${item.category}`,
+        lat: item.lat,
+        lng: item.lng,
+        countries: item.countries,
+        weirdFact: item.weirdFact,
+        imageDataUri: imgB64,
+        beats: [
+          {
+            kind: "map-zoom",
+            kicker: "STRANGEST BORDER ON EARTH",
+            bigTitle: item.weirdFact,
+            subTitle: `${item.countries.join(" & ")}`,
+            narration: `Imagine walking from your kitchen into your living room — and crossing an international border. Welcome to ${shortTitle}.`,
+          },
+          {
+            kind: "enclave-puzzle",
+            kicker: "SHATTERED MAP",
+            bigTitle: "30 Puzzle Pieces",
+            statNum: 30,
+            statLabel: "SEPARATE ENCLAVES",
+            leftLabel: item.countries[0] || "Country A",
+            rightLabel: item.countries[1] || "Country B",
+            narration: `${item.weirdFact}. ${steps[0]?.text || item.hook}`,
+          },
+          {
+            kind: "house-blueprint",
+            kicker: "THE FRONT DOOR RULE",
+            bigTitle: "Split Right Down The Floor",
+            leftLabel: (item.countries[0] || "SIDE A").toUpperCase(),
+            rightLabel: (item.countries[1] || "SIDE B").toUpperCase(),
+            narration: `${steps[1]?.text || item.subtitle}`,
+          },
+          {
+            kind: "timeline-photo",
+            kicker: "800 YEARS OF TREATIES",
+            bigTitle: shortTitle,
+            milestones: ["1198 · Feudal Land Swaps", "1843 · Treaty Locked the Map", "Today · 2 Mayors, 1 Town"],
+            narration: `${steps[2]?.text || item.travelerNote}`,
+          },
+          {
+            kind: "outro",
+            kicker: "INTERACTIVE 3D ATLAS",
+            bigTitle: "Spin It Yourself",
+            subTitle: "FREE · NO LOGIN · 3D EARTH",
+            narration: "Explore all 40 weird borders on our free 3D globe at GeonautsGuide.com.",
+          },
+        ],
+      };
+    }
+
+    // Dynamic story-driven beats for all 40 Weird Borders (Diomede Islands, Bir Tawil, Pheasant Island, etc.)
+    const isDiomede = slug === "diomede-islands";
+    const yearMatch = (steps[0]?.title || "").match(/\b(1[0-9]{3}|20[0-9]{2})\b/);
+    const numMatch = (item.weirdFact || "").match(/\d+(?:\.\d+)?/);
+    const bigStatText = yearMatch ? yearMatch[1] : numMatch ? numMatch[0] : "01";
+    const bigStatSub = yearMatch ? (steps[0]?.title || "").replace(yearMatch[1], "").trim().toUpperCase() || "ORIGIN TREATY" : item.category.toUpperCase();
+
     return {
       series,
       slug,
-      title: item.title.split(":")[0],
+      title: shortTitle,
       fullTitle: item.title,
       eyebrow: `${item.countries.join(" × ")} · ${item.category}`,
       lat: item.lat,
@@ -87,35 +153,38 @@ function loadStoryData(series, slug) {
       beats: [
         {
           kind: "map-zoom",
-          kicker: "STRANGEST BORDER ON EARTH",
-          bigTitle: item.weirdFact,
-          subTitle: `${item.countries.join(" & ")}`,
-          narration: `Imagine walking from your kitchen into your living room — and crossing an international border. Welcome to ${item.title.split(":")[0]}.`,
+          kicker: item.category.toUpperCase(),
+          bigTitle: shortTitle,
+          subTitle: item.weirdFact,
+          narration: `${shortTitle}. ${item.hook}`,
         },
         {
-          kind: "enclave-puzzle",
-          kicker: "SHATTERED MAP",
-          bigTitle: "30 Puzzle Pieces",
-          statNum: 30,
-          statLabel: "SEPARATE ENCLAVES",
-          leftLabel: item.countries[0] || "Country A",
-          rightLabel: item.countries[1] || "Country B",
-          narration: `${item.weirdFact}. ${steps[0]?.text || item.hook}`,
+          kind: "fact-card",
+          kicker: (steps[0]?.title || "HOW IT STARTED").toUpperCase(),
+          bigStat: bigStatText,
+          statLabel: bigStatSub,
+          cardHeading: item.subtitle,
+          cardTag: item.countries.join(" × ").toUpperCase(),
+          narration: steps[0]?.text || item.subtitle,
         },
         {
-          kind: "house-blueprint",
-          kicker: "THE FRONT DOOR RULE",
-          bigTitle: "Split Right Down The Floor",
-          leftLabel: (item.countries[0] || "SIDE A").toUpperCase(),
-          rightLabel: (item.countries[1] || "SIDE B").toUpperCase(),
-          narration: `${steps[1]?.text || item.subtitle}`,
+          kind: "split-divide",
+          kicker: (steps[1]?.title || "THE DIVIDING LINE").toUpperCase(),
+          bigTitle: isDiomede ? "Two Islands. Two Days." : item.weirdFact,
+          leftTitle: (item.countries[0] || "SIDE A").toUpperCase(),
+          leftSub: isDiomede ? "LITTLE DIOMEDE · TODAY" : "SIDE ONE",
+          rightTitle: (item.countries[1] || "SIDE B").toUpperCase(),
+          rightSub: isDiomede ? "BIG DIOMEDE · TOMORROW" : "SIDE TWO",
+          centerTag: isDiomede ? "DATE LINE · 2.4 MI" : (steps[1]?.title || "BORDER").toUpperCase().slice(0, 22),
+          calloutText: item.weirdFact.toUpperCase(),
+          narration: steps[1]?.text || item.weirdFact,
         },
         {
           kind: "timeline-photo",
-          kicker: "800 YEARS OF TREATIES",
-          bigTitle: item.title.split(":")[0],
-          milestones: ["1198 · Feudal Land Swaps", "1843 · Treaty Locked the Map", "Today · 2 Mayors, 1 Town"],
-          narration: `${steps[2]?.text || item.travelerNote}`,
+          kicker: (steps[2]?.title || "WHY IT STILL EXISTS").toUpperCase(),
+          bigTitle: shortTitle,
+          milestones: steps.length >= 2 ? steps.slice(0, 3).map((s, idx) => `0${idx + 1} · ${s.title}`) : [item.category, item.weirdFact, item.countries.join(" & ")],
+          narration: steps[2]?.text || item.travelerNote || item.hook,
         },
         {
           kind: "outro",
@@ -228,8 +297,25 @@ function buildMotionHtml({ story, beatsWithTiming, worldPath, width, height, has
     stroke: rgba(200, 230, 74, 0.62);
   }
   body.has-flow #puzzle-bg-rect,
-  body.has-flow #house-bg-rect {
+  body.has-flow #house-bg-rect,
+  body.has-flow #split-bg-rect {
     fill: rgba(10, 24, 18, 0.76);
+  }
+  .fact-card-box {
+    width: ${isVertical ? 880 : 1060}px;
+    padding: ${isVertical ? "44px 48px" : "36px 48px"};
+    border-radius: 28px;
+    background: rgba(16, 37, 29, 0.86);
+    border: 2px solid rgba(200, 230, 74, 0.42);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  body.has-flow .fact-card-box {
+    background: rgba(10, 24, 18, 0.76);
   }
   body.has-flow .photo-card {
     background: transparent;
@@ -555,6 +641,51 @@ function buildMotionHtml({ story, beatsWithTiming, worldPath, width, height, has
     </div>
   </div>
 
+  <!-- Beat: Dynamic Fact & Origin Stat Card (for general borders) -->
+  <div class="scene-layer" id="scene-fact">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:22px;margin-top:${isVertical ? -150 : -50}px;">
+      <div class="kicker" id="fact-kicker"></div>
+      <div class="stat-row">
+        <span class="stat-big" id="fact-stat"></span>
+        <span class="stat-label" id="fact-stat-label"></span>
+      </div>
+      <div class="fact-card-box" id="fact-box">
+        <div id="fact-heading" style="font-family:Georgia,serif;font-size:${isVertical ? 46 : 38}px;line-height:1.22;color:#f6f4ec;"></div>
+        <div class="sub-badge" id="fact-tag" style="margin-top:6px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Beat: Dynamic Split-Border Comparison Diagram -->
+  <div class="scene-layer" id="scene-split">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:20px;margin-top:${isVertical ? -150 : -50}px;">
+      <div class="kicker" id="split-kicker"></div>
+      <div class="big-title" id="split-title" style="font-size:${isVertical ? 58 : 50}px;"></div>
+      <svg width="${isVertical ? 880 : 960}" height="${isVertical ? 580 : 420}" viewBox="0 0 880 540">
+        <rect id="split-bg-rect" x="20" y="20" width="840" height="500" rx="28" fill="#10241c" stroke="rgba(200,230,74,0.35)" stroke-width="2" />
+        <rect x="44" y="54" width="356" height="350" rx="22" fill="rgba(200,230,74,0.10)" stroke="rgba(200,230,74,0.45)" stroke-width="2" />
+        <rect x="480" y="54" width="356" height="350" rx="22" fill="rgba(255,209,102,0.10)" stroke="rgba(255,209,102,0.45)" stroke-width="2" />
+        <circle cx="222" cy="158" r="46" fill="rgba(200,230,74,0.18)" stroke="#c8e64a" stroke-width="3" />
+        <text x="222" y="170" text-anchor="middle" fill="#c8e64a" font-size="34" font-weight="800">A</text>
+        <circle cx="658" cy="158" r="46" fill="rgba(255,209,102,0.18)" stroke="#ffd166" stroke-width="3" />
+        <text x="658" y="170" text-anchor="middle" fill="#ffd166" font-size="34" font-weight="800">B</text>
+        <text id="split-left-title" x="222" y="262" text-anchor="middle" fill="#f6f4ec" font-size="30" font-weight="800" font-family="Menlo, monospace"></text>
+        <text id="split-left-sub" x="222" y="312" text-anchor="middle" fill="#c8e64a" font-size="20" font-weight="700" font-family="Menlo, monospace"></text>
+        <text id="split-right-title" x="658" y="262" text-anchor="middle" fill="#f6f4ec" font-size="30" font-weight="800" font-family="Menlo, monospace"></text>
+        <text id="split-right-sub" x="658" y="312" text-anchor="middle" fill="#ffd166" font-size="20" font-weight="700" font-family="Menlo, monospace"></text>
+        <path id="split-divider" d="M 440 42 L 440 416" stroke="#c8e64a" stroke-width="8" stroke-linecap="round" stroke-dasharray="18 14" />
+        <g id="split-center-pill">
+          <rect x="295" y="135" width="290" height="46" rx="23" fill="#091611" stroke="#c8e64a" stroke-width="2.5" />
+          <text id="split-center-tag" x="440" y="165" text-anchor="middle" fill="#c8e64a" font-size="18" font-weight="800" font-family="Menlo, monospace"></text>
+        </g>
+        <g id="split-callout" opacity="0">
+          <rect x="140" y="438" width="600" height="56" rx="28" fill="#c8e64a" />
+          <text id="split-callout-text" x="440" y="474" text-anchor="middle" fill="#0d1f17" font-size="22" font-weight="800"></text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
   <!-- Beat 3: Animated Timeline + Parallax Photo -->
   <div class="scene-layer" id="scene-timeline">
     <div style="display:flex;flex-direction:column;align-items:center;margin-top:${isVertical ? -150 : -50}px;">
@@ -677,6 +808,8 @@ const sceneIds = {
   "map-zoom": "scene-map",
   "enclave-puzzle": "scene-puzzle",
   "house-blueprint": "scene-house",
+  "fact-card": "scene-fact",
+  "split-divide": "scene-split",
   "timeline-photo": "scene-timeline",
   "outro": "scene-outro",
 };
@@ -775,6 +908,30 @@ window.__seek = function(t) {
     const borderLine = document.getElementById("border-line");
     borderLine.setAttribute("stroke-dasharray", (lineLen * drawP).toFixed(1) + " " + lineLen);
     document.getElementById("door-callout").setAttribute("opacity", easeOutCubic((localT - 0.35) * 3.5).toFixed(2));
+  } else if (beat.kind === "fact-card") {
+    document.getElementById("fact-kicker").textContent = beat.kicker;
+    const rawNum = Number(beat.bigStat);
+    document.getElementById("fact-stat").textContent = Number.isFinite(rawNum)
+      ? String(Math.round(rawNum * easeOutCubic(localT * 1.8)))
+      : beat.bigStat;
+    document.getElementById("fact-stat-label").textContent = beat.statLabel;
+    document.getElementById("fact-heading").textContent = beat.cardHeading;
+    document.getElementById("fact-tag").textContent = beat.cardTag;
+    const pop = easeOutCubic(localT * 2.2);
+    document.getElementById("fact-box").style.transform = "translateY(" + ((1 - pop) * 32).toFixed(1) + "px)";
+  } else if (beat.kind === "split-divide") {
+    document.getElementById("split-kicker").textContent = beat.kicker;
+    document.getElementById("split-title").textContent = beat.bigTitle;
+    document.getElementById("split-left-title").textContent = beat.leftTitle;
+    document.getElementById("split-left-sub").textContent = beat.leftSub;
+    document.getElementById("split-right-title").textContent = beat.rightTitle;
+    document.getElementById("split-right-sub").textContent = beat.rightSub;
+    document.getElementById("split-center-tag").textContent = beat.centerTag;
+    document.getElementById("split-callout-text").textContent = beat.calloutText;
+    const lineLen = 380;
+    const drawP = easeOutCubic(localT * 1.9);
+    document.getElementById("split-divider").setAttribute("stroke-dasharray", (lineLen * drawP).toFixed(1) + " " + lineLen);
+    document.getElementById("split-callout").setAttribute("opacity", easeOutCubic((localT - 0.35) * 3.5).toFixed(2));
   } else if (beat.kind === "timeline-photo") {
     document.getElementById("tl-kicker").textContent = beat.kicker;
     const scale = 1.0 + localT * 0.14;
