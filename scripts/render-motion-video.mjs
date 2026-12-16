@@ -810,26 +810,47 @@ function findFlowClips(workDir) {
     .map((f) => path.join(clipsDir, f));
 }
 
-function buildFlowBackdrop({ clipFiles, totalDuration, width, height, fps, outPath }) {
-  const count = clipFiles.length;
-  const xfade = count > 1 ? 0.45 : 0;
-  const segDur = (totalDuration + xfade * (count - 1)) / count;
-  const inputs = clipFiles.flatMap((c) => ["-stream_loop", "-1", "-i", c]);
+function buildFlowBackdrop({ clipFiles, beatsWithTiming, totalDuration, width, height, fps, outPath }) {
+  const xfade = 0.35;
+  // Pick a beat-aligned clip sequence so every scene cut lands on a clean camera change
+  // With 3 Flow clips [drone, street/markers, countryside]:
+  // Beat 0 (map-zoom) -> clip 0, Beat 1 (puzzle) -> clip 2, Beat 2 (house) -> clip 0,
+  // Beat 3 (timeline hero window) -> clip 1 (street markers!), Beat 4 (outro) -> clip 2 (pullback)
+  const beatClipFiles = beatsWithTiming.map((beat, idx) => {
+    if (clipFiles.length >= beatsWithTiming.length) return clipFiles[idx];
+    if (clipFiles.length === 3 && beatsWithTiming.length === 5) {
+      const order = [0, 2, 0, 1, 2];
+      return clipFiles[order[idx]];
+    }
+    return clipFiles[idx % clipFiles.length];
+  });
+
+  const clipDurs = beatClipFiles.map((f) => probeDuration(f));
+  const inputs = beatClipFiles.flatMap((c) => ["-stream_loop", "-1", "-i", c]);
 
   const filterParts = [];
-  for (let i = 0; i < count; i++) {
+  const segDurs = [];
+  for (let i = 0; i < beatsWithTiming.length; i++) {
+    const beatDur = beatsWithTiming[i].end - beatsWithTiming[i].start;
+    const isLast = i === beatsWithTiming.length - 1;
+    const segDur = beatDur + (isLast ? 0.1 : xfade);
+    segDurs.push(segDur);
+    // Gently stretch Veo clip speed (up to 1.28x slower) to fit beat cleanly without a loop jump cut
+    const srcDur = clipDurs[i] || 8;
+    const ptsFactor = srcDur < segDur && segDur / srcDur <= 1.28 ? (segDur / srcDur).toFixed(4) : "1.0000";
     filterParts.push(
-      `[${i}:v]scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=${fps},setsar=1,eq=brightness=-0.05:contrast=1.06:saturation=1.06,trim=duration=${segDur.toFixed(3)},setpts=PTS-STARTPTS,format=yuv420p[v${i}]`
+      `[${i}:v]setpts=${ptsFactor}*PTS,scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=${fps},setsar=1,eq=brightness=-0.04:contrast=1.06:saturation=1.06,trim=duration=${segDur.toFixed(3)},setpts=PTS-STARTPTS,format=yuv420p[v${i}]`
     );
   }
 
   let finalLabel = "[v0]";
-  if (count > 1) {
+  if (beatsWithTiming.length > 1) {
     let prev = "[v0]";
-    for (let i = 1; i < count; i++) {
-      const offset = (segDur * i - xfade * i).toFixed(3);
-      const next = i === count - 1 ? "[vout]" : `[x${i}]`;
-      filterParts.push(`${prev}[v${i}]xfade=transition=fade:duration=${xfade}:offset=${offset}${next}`);
+    let timelineOffset = 0;
+    for (let i = 1; i < beatsWithTiming.length; i++) {
+      timelineOffset += segDurs[i - 1] - xfade;
+      const next = i === beatsWithTiming.length - 1 ? "[vout]" : `[x${i}]`;
+      filterParts.push(`${prev}[v${i}]xfade=transition=fade:duration=${xfade}:offset=${timelineOffset.toFixed(3)}${next}`);
       prev = next;
     }
     finalLabel = "[vout]";
@@ -935,6 +956,7 @@ async function main() {
     console.log(`🎥 Found ${flowClips.length} Google Flow clip(s) — assembling ${width}x${height} cinema backdrop...`);
     buildFlowBackdrop({
       clipFiles: flowClips,
+      beatsWithTiming,
       totalDuration,
       width,
       height,
