@@ -49,9 +49,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon-192.png', 'icon-512.png'],
       manifest: {
-        name: 'Geonauts Guide — World Atlas & 3D Explorer',
+        name: 'Geonauts Guide: 3D Atlas & Daily Geo Game',
         short_name: 'Geonauts Guide',
-        description: 'Explore 365 Footsteps of History, 40 weird borders, 3D Earth trails, audio stories, and 700+ geography mysteries.',
+        description: 'Daily real-photo geography game, Hometown Earth Twins, 40 Weird Borders, 365 Footsteps of History, 60-Second Earth Shorts, and 126 audio tours.',
         theme_color: '#0b1612',
         background_color: '#0b1612',
         display: 'standalone',

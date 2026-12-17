@@ -1,15 +1,15 @@
 {
-  "name": "Geonauts Guide - AI Travel Companion",
+  "name": "Geonauts Guide: 3D Atlas & Daily Geo Game",
   "short_name": "Geonauts Guide",
-  "version": "2.1.0",
-  "description": "Explore 126 world landmarks with AI audio tours, daily city challenges, and trip planning. Your AI-powered travel companion for discovery and adventure.",
-  "start_url": "/?v=2.1.0",
+  "version": "3.0.0",
+  "description": "Daily real-photo geography game, Hometown Earth Twins, 40 Weird Borders, 365 Footsteps of History, 60-Second Earth Shorts, and 126 audio tours.",
+  "start_url": "/?v=3.0.0",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#6366f1",
+  "background_color": "#0b1612",
+  "theme_color": "#0b1612",
   "orientation": "any",
-  "categories": ["travel", "education", "games"],
+  "categories": ["education", "games", "travel"],
   "gcm_sender_id": "103953800507",
   "icons": [
     {
