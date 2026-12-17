@@ -594,3 +594,56 @@
     grid-template-columns: 1fr;
   }
 }
+
+.witw-share-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  margin: 0 0 16px;
+  border-radius: 14px;
+  background: rgba(8, 20, 15, 0.78);
+  border: 1px solid rgba(200, 230, 74, 0.28);
+}
+
+.witw-share-grid-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.witw-share-emoji {
+  font-size: 20px;
+  letter-spacing: 3px;
+}
+
+.witw-share-meta {
+  font-size: 13px;
+  font-weight: 600;
+  color: #dce8df;
+}
+
+.witw-streak-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.witw-streak-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #d7e5dc;
+}
+
+.witw-streak-pill.is-hot {
+  background: rgba(200, 230, 74, 0.14);
+  border-color: rgba(200, 230, 74, 0.45);
+  color: #dfeb99;
+}

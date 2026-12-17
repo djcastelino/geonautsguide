@@ -800,26 +800,75 @@ export default function WhereInTheWorld({ onNavigate }) {
     }
   };
 
-  const copyShareCard = () => {
-    if (!currentItem) return;
-    const boxes = guesses.map((g) => (g.win ? "🟩" : g.distanceKm < 900 ? "🟨" : "🟧")).join("");
-    const score = won ? `${guesses.length}/${MAX_GUESSES}` : `X/${MAX_GUESSES}`;
-    const text = `Geonauts Where in the World? · ${currentItem.dateLabel} · ${score}\n${boxes}\nPlay today's real-photo mystery: https://www.geonautsguide.com/?view=whereintheworld`;
-    navigator.clipboard?.writeText(text).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2600);
-    });
-  };
-
-  const streakCount = useMemo(() => {
+  const streakStats = useMemo(() => {
     const progress = readProgress();
-    let streak = 0;
+    let current = 0;
     for (let d = todayDoy; d >= 1; d--) {
-      if (progress[String(d)]?.won || (d === todayDoy && won)) streak += 1;
+      if (progress[String(d)]?.won || (d === todayDoy && won)) current += 1;
       else if (d < todayDoy) break;
     }
-    return streak;
+    let best = current;
+    let run = 0;
+    let totalWins = 0;
+    for (let d = 1; d <= 365; d++) {
+      if (progress[String(d)]?.won || (d === todayDoy && won)) {
+        run += 1;
+        totalWins += 1;
+        if (run > best) best = run;
+      } else {
+        run = 0;
+      }
+    }
+    return { current, best, totalWins };
   }, [todayDoy, won]);
+  const streakCount = streakStats.current;
+
+  const shareSummary = useMemo(() => {
+    if (!currentItem) return { grid: "", closestKm: null, text: "" };
+    const filled = guesses.map((g) => (g.win ? "🟩" : g.type === "skip" ? "⬛" : g.distanceKm < 900 ? "🟨" : "🟧"));
+    while (filled.length < MAX_GUESSES) filled.push("⬜");
+    const grid = filled.slice(0, MAX_GUESSES).join("");
+    const realGuesses = guesses.filter((g) => g.type !== "skip");
+    const closestKm = realGuesses.length
+      ? Math.min(...realGuesses.map((g) => (g.win ? 0 : g.distanceKm)))
+      : null;
+    const scoreLine = won
+      ? `Solved in ${realGuesses.length}/${MAX_GUESSES}${closestKm && closestKm > 0 ? ` · ${closestKm.toLocaleString()} km` : " · Bullseye!"}`
+      : `Revealed (${realGuesses.length}/${MAX_GUESSES}${closestKm !== null ? ` · closest ${closestKm.toLocaleString()} km` : ""})`;
+    const streakBit = streakCount > 0 ? ` · 🔥 ${streakCount}-day streak` : "";
+    const text = [
+      `🌍 Geonauts Guide · Day #${currentItem.dayOfYear} (${currentItem.dateLabel})`,
+      `📸 ${scoreLine}`,
+      `${grid}${streakBit}`,
+      `Can you beat my score? https://www.geonautsguide.com/?view=whereintheworld&day=${currentItem.dayOfYear}`,
+    ].join("\n");
+    return { grid, closestKm, scoreLine, text };
+  }, [currentItem, guesses, won, streakCount]);
+
+  const copyShareCard = async () => {
+    if (!currentItem || !shareSummary.text) return;
+    trackUmami("witw_score_shared", { day: currentItem.dayOfYear, won, attempts: guesses.length, streak: streakCount });
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: `Geonauts Guide · Day #${currentItem.dayOfYear}`,
+          text: shareSummary.text,
+        });
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2600);
+        return;
+      } catch {
+        // user cancelled or browser blocked Web Share — fall back to clipboard copy
+      }
+    }
+    try {
+      await navigator.clipboard?.writeText(shareSummary.text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2600);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   const effectiveZoom = revealed ? 3 : zoomStage;
 
@@ -1000,8 +1049,22 @@ export default function WhereInTheWorld({ onNavigate }) {
               </div>
               <button type="button" className="witw-lime-btn" onClick={copyShareCard}>
                 {copied ? <Check size={16} /> : <Share2 size={16} />}
-                {copied ? "Copied for Facebook / Chat!" : "Share Result Card"}
+                {copied ? "Score Copied! Paste Anywhere" : "Share My Score"}
               </button>
+            </div>
+
+            <div className="witw-share-card" aria-label="Shareable score card preview">
+              <div className="witw-share-grid-wrap">
+                <span className="witw-share-emoji" aria-hidden="true">{shareSummary.grid}</span>
+                <span className="witw-share-meta">
+                  Day #{currentItem.dayOfYear} · {shareSummary.scoreLine}
+                </span>
+              </div>
+              <div className="witw-streak-pills">
+                <span className="witw-streak-pill is-hot">🔥 {streakStats.current} Streak</span>
+                <span className="witw-streak-pill">🏆 Best {streakStats.best}</span>
+                <span className="witw-streak-pill">🌍 {streakStats.totalWins} Solved</span>
+              </div>
             </div>
 
             <p style={{ margin: "0 0 12px", color: "#dce8df", lineHeight: 1.6 }}>
@@ -1075,6 +1138,13 @@ export default function WhereInTheWorld({ onNavigate }) {
                   See {currentItem.city} Through Time <ArrowUpRight size={15} />
                 </button>
               )}
+              <button
+                type="button"
+                className="witw-ghost-btn"
+                onClick={() => onNavigate?.("twins", currentItem.city)}
+              >
+                Find {currentItem.city}’s Earth Twin <ArrowUpRight size={15} />
+              </button>
               <span className="witw-tomorrow-note">
                 New real-world photo mystery unlocks tomorrow
               </span>
