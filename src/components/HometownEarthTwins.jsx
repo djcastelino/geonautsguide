@@ -5,7 +5,9 @@ import {
   Check,
   Compass,
   Copy,
+  Download,
   Globe2,
+  Image as ImageIcon,
   Layers,
   LocateFixed,
   MapPin,
@@ -52,6 +54,330 @@ function formatHours(hrs) {
   return `${h}h ${String(m).padStart(2, "0")}m`;
 }
 
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
+function drawFittedText(ctx, text, x, y, maxWidth, baseSize, fontFamily, weight = "700") {
+  let size = baseSize;
+  ctx.font = `${weight} ${size}px ${fontFamily}`;
+  while (size > 24 && ctx.measureText(text).width > maxWidth) {
+    size -= 2;
+    ctx.font = `${weight} ${size}px ${fontFamily}`;
+  }
+  ctx.fillText(text, x, y);
+}
+
+async function buildEarthTwinsStoryCardBlob(twins) {
+  const W = 1080;
+  const H = 1920;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas unavailable");
+
+  const sans = '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  const serif = '"Fraunces", "Playfair Display", Georgia, serif';
+  const mono = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+
+  // Background emerald atlas gradient
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.22, 60, W * 0.5, H * 0.48, H * 0.8);
+  bg.addColorStop(0, "#173d2c");
+  bg.addColorStop(0.5, "#0c2017");
+  bg.addColorStop(1, "#06100b");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle geometric grid
+  ctx.strokeStyle = "rgba(200, 230, 74, 0.05)";
+  ctx.lineWidth = 1;
+  for (let gx = 90; gx < W; gx += 90) {
+    ctx.beginPath();
+    ctx.moveTo(gx, 0);
+    ctx.lineTo(gx, H);
+    ctx.stroke();
+  }
+  for (let gy = 90; gy < H; gy += 90) {
+    ctx.beginPath();
+    ctx.moveTo(0, gy);
+    ctx.lineTo(W, gy);
+    ctx.stroke();
+  }
+
+  // Outer fine frame
+  drawRoundedRect(ctx, 36, 36, W - 72, H - 72, 42);
+  ctx.strokeStyle = "rgba(200, 230, 74, 0.22)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Top brand pill
+  drawRoundedRect(ctx, 84, 86, 444, 58, 29);
+  ctx.fillStyle = "rgba(200, 230, 74, 0.14)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(200, 230, 74, 0.52)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = "#c8e64a";
+  ctx.font = `800 22px ${mono}`;
+  ctx.textBaseline = "middle";
+  ctx.fillText("◎  GEONAUTSGUIDE.COM", 118, 116);
+
+  // Coordinate badge (top right)
+  const coordText = formatCoordPair(twins.home.lat, twins.home.lng);
+  drawRoundedRect(ctx, W - 430, 86, 346, 58, 29);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = "#d9e8dd";
+  ctx.font = `700 20px ${mono}`;
+  ctx.textAlign = "center";
+  ctx.fillText(coordText, W - 257, 116);
+  ctx.textAlign = "left";
+
+  // Kicker + City Header
+  ctx.fillStyle = "#c8e64a";
+  ctx.font = `800 25px ${mono}`;
+  ctx.fillText("MY HOMETOWN'S EARTH TWINS", 84, 218);
+
+  ctx.fillStyle = "#ffffff";
+  drawFittedText(ctx, twins.home.name, 84, 300, W - 168, 92, serif, "700");
+
+  ctx.fillStyle = "#c8e64a";
+  ctx.font = `italic 600 44px ${serif}`;
+  ctx.fillText(`${twins.home.country}  ·  ${twins.home.climate}`, 84, 376);
+
+  // World Geometry Map Box
+  const mx = 84;
+  const my = 436;
+  const mw = W - 168;
+  const mh = 456;
+  drawRoundedRect(ctx, mx, my, mw, mh, 28);
+  const mapBg = ctx.createLinearGradient(mx, my, mx, my + mh);
+  mapBg.addColorStop(0, "#102c20");
+  mapBg.addColorStop(1, "#081611");
+  ctx.fillStyle = mapBg;
+  ctx.fill();
+  ctx.strokeStyle = "rgba(200, 230, 74, 0.28)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.save();
+  drawRoundedRect(ctx, mx, my, mw, mh, 28);
+  ctx.clip();
+
+  // Graticule inside map
+  for (let i = 1; i <= 5; i++) {
+    const ly = my + (mh / 6) * i;
+    ctx.beginPath();
+    ctx.moveTo(mx, ly);
+    ctx.lineTo(mx + mw, ly);
+    ctx.strokeStyle = i === 3 ? "rgba(200, 230, 74, 0.34)" : "rgba(255, 255, 255, 0.08)";
+    ctx.setLineDash(i === 3 ? [8, 8] : []);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  for (let i = 1; i <= 7; i++) {
+    const lx = mx + (mw / 8) * i;
+    ctx.beginPath();
+    ctx.moveTo(lx, my);
+    ctx.lineTo(lx, my + mh);
+    ctx.strokeStyle = i === 4 ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 255, 255, 0.07)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // Stylized continents (scaled from 640x320 SVG silhouettes)
+  const sx = mw / 640;
+  const sy = mh / 320;
+  const continentPolys = [
+    [[52,48],[120,38],[184,56],[205,92],[175,118],[152,135],[164,149],[142,147],[115,122],[84,96],[58,72]],
+    [[174,155],[212,162],[242,188],[228,236],[202,272],[188,266],[184,218],[168,180]],
+    [[294,54],[344,44],[388,58],[374,88],[338,94],[304,90]],
+    [[296,102],[352,100],[392,126],[386,166],[362,226],[338,228],[322,174],[290,144]],
+    [[376,46],[486,42],[566,64],[548,108],[516,136],[478,144],[444,132],[408,120],[382,94]],
+    [[510,192],[566,190],[578,228],[544,242],[506,226]],
+    [[598,236],[610,248],[602,262],[592,250]],
+  ];
+  ctx.fillStyle = "rgba(167, 214, 180, 0.19)";
+  ctx.strokeStyle = "rgba(167, 214, 180, 0.36)";
+  ctx.lineWidth = 1.5;
+  for (const poly of continentPolys) {
+    ctx.beginPath();
+    poly.forEach(([px, py], idx) => {
+      const x = mx + px * sx;
+      const y = my + py * sy;
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  const mapPt = (lat, lng) => ({
+    x: mx + ((lng + 180) / 360) * mw,
+    y: my + ((90 - lat) / 180) * mh,
+  });
+
+  const pHome = mapPt(twins.home.lat, twins.home.lng);
+  const pAnti = mapPt(twins.antipode.lat, twins.antipode.lng);
+  const pOpp = mapPt(twins.oppositeTwin.lat, twins.oppositeTwin.lng);
+  const latTwin = twins.sameLatTwins[0];
+  const pLat = latTwin ? mapPt(latTwin.lat, latTwin.lng) : null;
+
+  // Same-latitude line
+  ctx.beginPath();
+  ctx.moveTo(mx, pHome.y);
+  ctx.lineTo(mx + mw, pHome.y);
+  ctx.strokeStyle = "#c8e64a";
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([8, 8]);
+  ctx.stroke();
+
+  // Opposite-hemisphere line
+  ctx.beginPath();
+  ctx.moveTo(mx, pOpp.y);
+  ctx.lineTo(mx + mw, pOpp.y);
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 8]);
+  ctx.stroke();
+
+  // Antipode chord
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(pHome.x, pHome.y);
+  ctx.lineTo(pAnti.x, pAnti.y);
+  ctx.strokeStyle = "rgba(245, 158, 11, 0.85)";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  const drawDot = (pt, fill, stroke, radius = 10) => {
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, radius + 7, 0, Math.PI * 2);
+    ctx.fillStyle = `${fill}33`;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  };
+
+  if (pLat) drawDot(pLat, "#c8e64a", "#081611", 9);
+  drawDot(pOpp, "#38bdf8", "#081611", 9);
+  drawDot(pAnti, "#f59e0b", "#081611", 9);
+  drawDot(pHome, "#ffffff", "#c8e64a", 12);
+
+  ctx.restore();
+
+  // Compact map legend under map
+  const legendItems = [
+    { color: "#ffffff", label: twins.home.name },
+    { color: "#c8e64a", label: "Same Latitude" },
+    { color: "#38bdf8", label: "Opposite Season" },
+    { color: "#f59e0b", label: "Antipode" },
+  ];
+  let lxCursor = 88;
+  ctx.font = `700 21px ${sans}`;
+  for (const item of legendItems) {
+    ctx.beginPath();
+    ctx.arc(lxCursor + 8, 926, 8, 0, Math.PI * 2);
+    ctx.fillStyle = item.color;
+    ctx.fill();
+    ctx.fillStyle = "#cfe0d3";
+    ctx.fillText(item.label, lxCursor + 24, 927);
+    lxCursor += ctx.measureText(item.label).width + 54;
+  }
+
+  // 3 Highlight Discovery Cards
+  const cards = [
+    {
+      kicker: "01 · SAME-LATITUDE TWIN",
+      accent: "#c8e64a",
+      headline: latTwin ? `${latTwin.name}, ${latTwin.country}` : "Equatorial Band",
+      sub: latTwin
+        ? `${formatLat(latTwin.lat)}  ·  Shares your exact sun angle & ${formatHours(twins.home.daylightHrs)} daylight`
+        : "Shares your solar latitude across the globe",
+    },
+    {
+      kicker: "02 · OPPOSITE-SEASON TWIN",
+      accent: "#38bdf8",
+      headline: `${twins.oppositeTwin.name}, ${twins.oppositeTwin.country}`,
+      sub: `${twins.oppositeTwin.season} today (${formatHours(twins.oppositeTwin.daylightHrs)} daylight)  ·  ${twins.oppositeTwin.distKm.toLocaleString()} km away`,
+    },
+    {
+      kicker: "03 · OPPOSITE SIDE OF EARTH (ANTIPODE)",
+      accent: "#f59e0b",
+      headline: twins.antipode.surface,
+      sub: `${formatCoordPair(twins.antipode.lat, twins.antipode.lng)}  ·  Straight through Earth's core`,
+    },
+  ];
+
+  let cy = 980;
+  const cardH = 212;
+  const cardGap = 24;
+
+  for (const c of cards) {
+    drawRoundedRect(ctx, 84, cy, W - 168, cardH, 28);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.055)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Accent bar
+    drawRoundedRect(ctx, 84, cy + 28, 8, cardH - 56, 4);
+    ctx.fillStyle = c.accent;
+    ctx.fill();
+
+    ctx.fillStyle = c.accent;
+    ctx.font = `800 22px ${mono}`;
+    ctx.fillText(c.kicker, 122, cy + 54);
+
+    ctx.fillStyle = "#ffffff";
+    drawFittedText(ctx, c.headline, 122, cy + 114, W - 240, 48, serif, "700");
+
+    ctx.fillStyle = "#c9dbd0";
+    drawFittedText(ctx, c.sub, 122, cy + 168, W - 240, 26, sans, "500");
+
+    cy += cardH + cardGap;
+  }
+
+  // Bottom CTA Banner
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#d6e4da";
+  ctx.font = `600 32px ${sans}`;
+  ctx.fillText("What's YOUR hometown's hidden Earth Twin?", W / 2, 1732);
+
+  drawRoundedRect(ctx, 190, 1770, W - 380, 82, 41);
+  ctx.fillStyle = "#c8e64a";
+  ctx.fill();
+  ctx.fillStyle = "#091811";
+  ctx.font = `800 28px ${sans}`;
+  ctx.fillText("FIND YOURS FREE · GEONAUTSGUIDE.COM", W / 2, 1812);
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("Could not export PNG"));
+    }, "image/png");
+  });
+}
+
 export default function HometownEarthTwins({
   initialCity = "",
   onHome,
@@ -80,6 +406,8 @@ export default function HometownEarthTwins({
   const [statusMsg, setStatusMsg] = useState("");
   const [copied, setCopied] = useState(false);
   const [sharedOk, setSharedOk] = useState(false);
+  const [cardBusy, setCardBusy] = useState(false);
+  const [cardSaved, setCardSaved] = useState(false);
 
   const twins = useMemo(() => computeEarthTwins(selectedCity), [selectedCity]);
 
@@ -272,6 +600,51 @@ export default function HometownEarthTwins({
     }
   };
 
+  const handleStoryCard = async () => {
+    if (cardBusy) return;
+    setCardBusy(true);
+    try {
+      const blob = await buildEarthTwinsStoryCardBlob(twins);
+      const slug = twins.home.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "hometown";
+      const filename = `geonauts-earth-twins-${slug}.png`;
+      trackUmami("earth_twins_story_card", { city: twins.home.name });
+
+      // On mobile (Android TWA / iOS Safari), open native image share sheet when supported
+      if (typeof File !== "undefined" && navigator.canShare) {
+        const file = new File([blob], filename, { type: "image/png" });
+        if (navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              title: `${twins.home.name}'s Earth Twins`,
+              text: `My hometown's Earth Twins — find yours free at https://www.geonautsguide.com/?view=twins&city=${encodeURIComponent(twins.home.name)}`,
+              files: [file],
+            });
+            setCardSaved(true);
+            setTimeout(() => setCardSaved(false), 2600);
+            return;
+          } catch {
+            // user cancelled native share — fall back to direct PNG download
+          }
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      setCardSaved(true);
+      setTimeout(() => setCardSaved(false), 2600);
+    } catch {
+      setStatusMsg("Could not generate Story Card on this browser.");
+    } finally {
+      setCardBusy(false);
+    }
+  };
+
   // Map projection coordinates
   const homePt = projectEq(twins.home.lat, twins.home.lng);
   const antiPt = projectEq(twins.antipode.lat, twins.antipode.lng);
@@ -293,9 +666,18 @@ export default function HometownEarthTwins({
             <span>Hometown Earth Twins</span>
           </div>
           <div className="et-header-actions">
+            <button
+              type="button"
+              className="et-card-btn"
+              onClick={handleStoryCard}
+              disabled={cardBusy}
+            >
+              {cardSaved ? <Check size={16} /> : <ImageIcon size={16} />}
+              <span>{cardBusy ? "Creating…" : cardSaved ? "Card Ready!" : "Story Card"}</span>
+            </button>
             <button type="button" className="et-share-btn" onClick={handleNativeShare}>
               {sharedOk || copied ? <Check size={16} /> : <Share2 size={16} />}
-              <span>{sharedOk ? "Shared" : copied ? "Copied" : "Share Card"}</span>
+              <span>{sharedOk ? "Shared" : copied ? "Copied" : "Share"}</span>
             </button>
           </div>
         </div>
@@ -748,6 +1130,15 @@ export default function HometownEarthTwins({
             </p>
           </div>
           <div className="et-share-buttons">
+            <button
+              type="button"
+              className="et-story-cta"
+              onClick={handleStoryCard}
+              disabled={cardBusy}
+            >
+              {cardSaved ? <Check size={17} /> : <Download size={17} />}
+              <span>{cardBusy ? "Building Poster…" : cardSaved ? "Story Card Saved!" : "Download Story Card (9:16)"}</span>
+            </button>
             <button type="button" className="et-primary-cta" onClick={handleNativeShare}>
               {sharedOk ? <Check size={17} /> : <Share2 size={17} />}
               <span>{sharedOk ? "Shared!" : "Share Passport"}</span>

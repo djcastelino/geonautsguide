@@ -14,6 +14,8 @@ import {
   RotateCcw,
   Share2,
   Sparkles,
+  Swords,
+  Trophy,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -592,6 +594,21 @@ export default function WhereInTheWorld({ onNavigate }) {
   const [placeSlugParam] = useState(
     () => new URLSearchParams(window.location.search).get("place") || ""
   );
+  const [challengeTarget] = useState(() => {
+    const p = new URLSearchParams(window.location.search);
+    const beatRaw = p.get("beat");
+    if (beatRaw === null || beatRaw === "") return null;
+    const beatKm = Number(beatRaw);
+    if (!Number.isFinite(beatKm) || beatKm < 0 || beatKm > 21000) return null;
+    const triesRaw = Number(p.get("tries"));
+    const tries =
+      Number.isFinite(triesRaw) && triesRaw >= 1 && triesRaw <= MAX_GUESSES
+        ? Math.round(triesRaw)
+        : null;
+    const dayRaw = Number(p.get("day"));
+    const day = Number.isFinite(dayRaw) && dayRaw >= 1 && dayRaw <= getTodayDoy() ? dayRaw : null;
+    return { beatKm: Math.round(beatKm), tries, day };
+  });
 
   const [zoomStage, setZoomStage] = useState(1);
   const [inputMode, setInputMode] = useState("city");
@@ -600,6 +617,7 @@ export default function WhereInTheWorld({ onNavigate }) {
   const [won, setWon] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [challenged, setChallenged] = useState(false);
 
   const [audioLoading, setAudioLoading] = useState(false);
   const [audioPlaying, setAudioPlaying] = useState(false);
@@ -836,14 +854,107 @@ export default function WhereInTheWorld({ onNavigate }) {
       ? `Solved in ${realGuesses.length}/${MAX_GUESSES}${closestKm && closestKm > 0 ? ` · ${closestKm.toLocaleString()} km` : " · Bullseye!"}`
       : `Revealed (${realGuesses.length}/${MAX_GUESSES}${closestKm !== null ? ` · closest ${closestKm.toLocaleString()} km` : ""})`;
     const streakBit = streakCount > 0 ? ` · 🔥 ${streakCount}-day streak` : "";
+    const beatParam = closestKm !== null ? `&beat=${Math.round(closestKm)}` : "";
+    const triesParam = won && realGuesses.length > 0 ? `&tries=${realGuesses.length}` : "";
+    const challengeUrl = `https://www.geonautsguide.com/?view=whereintheworld&day=${currentItem.dayOfYear}${beatParam}${triesParam}`;
     const text = [
       `🌍 Geonauts Guide · Day #${currentItem.dayOfYear} (${currentItem.dateLabel})`,
       `📸 ${scoreLine}`,
       `${grid}${streakBit}`,
-      `Can you beat my score? https://www.geonautsguide.com/?view=whereintheworld&day=${currentItem.dayOfYear}`,
+      `Can you beat my score? ${challengeUrl}`,
     ].join("\n");
-    return { grid, closestKm, scoreLine, text };
+    const challengeText = won
+      ? `🏆 I spotted Day #${currentItem.dayOfYear} in ${realGuesses.length}/${MAX_GUESSES} tries on Geonauts Guide! Think you can beat me? 🌍\n${challengeUrl}`
+      : closestKm !== null
+        ? `⚔️ I got within ${closestKm.toLocaleString()} km on Day #${currentItem.dayOfYear} of Geonauts Guide — bet you can't beat me! 🌍\n${challengeUrl}`
+        : `🌍 Can you spot Day #${currentItem.dayOfYear}'s mystery location on Geonauts Guide?\n${challengeUrl}`;
+    return { grid, closestKm, realTries: realGuesses.length, scoreLine, challengeUrl, text, challengeText };
   }, [currentItem, guesses, won, streakCount]);
+
+  const activeChallenge = useMemo(() => {
+    if (!challengeTarget || !currentItem) return null;
+    if (challengeTarget.day && challengeTarget.day !== currentItem.dayOfYear) return null;
+    return challengeTarget;
+  }, [challengeTarget, currentItem]);
+
+  const challengeVerdict = useMemo(() => {
+    if (!activeChallenge || !revealed) return null;
+    const myKm = shareSummary.closestKm;
+    const myTries = shareSummary.realTries;
+    const friendKm = activeChallenge.beatKm;
+    const friendTries = activeChallenge.tries;
+
+    if (friendKm === 0) {
+      if (won && friendTries && myTries > 0 && myTries < friendTries) {
+        return {
+          status: "beat",
+          headline: `You beat your friend! (${myTries} ${myTries === 1 ? "try" : "tries"} vs ${friendTries})`,
+        };
+      }
+      if (won && (!friendTries || myTries === friendTries)) {
+        return {
+          status: "tie",
+          headline: `Dead heat! You matched your friend's bullseye${friendTries ? ` in ${friendTries} tries` : ""}.`,
+        };
+      }
+      return {
+        status: "lost",
+        headline: `Your friend took this round with a bullseye${friendTries ? ` in ${friendTries} tries` : ""}!`,
+      };
+    }
+
+    if (won || (myKm !== null && myKm < friendKm)) {
+      return {
+        status: "beat",
+        headline: won
+          ? `You beat your friend! You nailed the bullseye vs their ${friendKm.toLocaleString()} km.`
+          : `You beat your friend! ${myKm.toLocaleString()} km vs their ${friendKm.toLocaleString()} km.`,
+      };
+    }
+    if (myKm !== null && myKm === friendKm) {
+      return {
+        status: "tie",
+        headline: `Exact tie at ${friendKm.toLocaleString()} km!`,
+      };
+    }
+    return {
+      status: "lost",
+      headline:
+        myKm !== null
+          ? `Your friend edged you out (${friendKm.toLocaleString()} km vs your ${myKm.toLocaleString()} km).`
+          : `Your friend set the bar at ${friendKm.toLocaleString()} km — rematch tomorrow!`,
+    };
+  }, [activeChallenge, revealed, shareSummary.closestKm, shareSummary.realTries, won]);
+
+  const sendFriendChallenge = async () => {
+    if (!currentItem || !shareSummary.challengeText) return;
+    trackUmami("witw_friend_challenged", {
+      day: currentItem.dayOfYear,
+      won,
+      closestKm: shareSummary.closestKm,
+    });
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: `Beat My Score · Geonauts Guide Day #${currentItem.dayOfYear}`,
+          text: shareSummary.challengeText,
+          url: shareSummary.challengeUrl,
+        });
+        setChallenged(true);
+        setTimeout(() => setChallenged(false), 2600);
+        return;
+      } catch {
+        // user cancelled or unsupported — fall back to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard?.writeText(shareSummary.challengeText);
+      setChallenged(true);
+      setTimeout(() => setChallenged(false), 2600);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   const copyShareCard = async () => {
     if (!currentItem || !shareSummary.text) return;
@@ -912,6 +1023,29 @@ export default function WhereInTheWorld({ onNavigate }) {
             </button>
           </div>
         </div>
+
+        {activeChallenge && (
+          <div
+            className={`witw-challenge-banner ${challengeVerdict ? `is-${challengeVerdict.status}` : ""}`}
+            role="status"
+          >
+            <Trophy size={18} />
+            <div>
+              <strong>
+                {challengeVerdict
+                  ? challengeVerdict.headline
+                  : activeChallenge.beatKm === 0
+                    ? `Friend Challenge: Your friend nailed Day #${currentItem.dayOfYear}${activeChallenge.tries ? ` in ${activeChallenge.tries} ${activeChallenge.tries === 1 ? "try" : "tries"}` : ""}!`
+                    : `Friend Challenge: Your friend got within ${activeChallenge.beatKm.toLocaleString()} km on Day #${currentItem.dayOfYear}.`}
+              </strong>
+              <span>
+                {challengeVerdict
+                  ? "Share your score back to settle the rematch!"
+                  : "Can you beat their distance on this real-world photo?"}
+              </span>
+            </div>
+          </div>
+        )}
 
         <div className="witw-grid">
           <div className="witw-photo-card">
@@ -1047,10 +1181,16 @@ export default function WhereInTheWorld({ onNavigate }) {
                   {currentItem.city}, {currentItem.country}
                 </h2>
               </div>
-              <button type="button" className="witw-lime-btn" onClick={copyShareCard}>
-                {copied ? <Check size={16} /> : <Share2 size={16} />}
-                {copied ? "Score Copied! Paste Anywhere" : "Share My Score"}
-              </button>
+              <div className="witw-reveal-actions">
+                <button type="button" className="witw-lime-btn" onClick={copyShareCard}>
+                  {copied ? <Check size={16} /> : <Share2 size={16} />}
+                  {copied ? "Score Copied!" : "Share My Score"}
+                </button>
+                <button type="button" className="witw-challenge-btn" onClick={sendFriendChallenge}>
+                  {challenged ? <Check size={16} /> : <Swords size={16} />}
+                  {challenged ? "Challenge Link Copied!" : "Challenge a Friend"}
+                </button>
+              </div>
             </div>
 
             <div className="witw-share-card" aria-label="Shareable score card preview">
