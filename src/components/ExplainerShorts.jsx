@@ -79,7 +79,11 @@ export function ExplainerTheaterModal({ video, onClose, onNavigate }) {
 }
 
 export function HomeExplainerStrip({ onNavigate, onWatchAll }) {
-  const videos = useMemo(() => getPublishedExplainers(), []);
+  const allVideos = useMemo(() => getPublishedExplainers(), []);
+  const videos = useMemo(() => {
+    const flagship = allVideos.filter((v) => v.series !== "trending");
+    return flagship.length ? flagship : allVideos;
+  }, [allVideos]);
   const [activeVideo, setActiveVideo] = useState(null);
 
   if (!videos.length) return null;
@@ -98,7 +102,7 @@ export function HomeExplainerStrip({ onNavigate, onWatchAll }) {
           </div>
           {onWatchAll && (
             <button type="button" className="exp-ghost-btn" onClick={onWatchAll}>
-              Watch all {videos.length} explainers <ArrowUpRight size={15} />
+              Watch all {allVideos.length} explainers <ArrowUpRight size={15} />
             </button>
           )}
         </div>
