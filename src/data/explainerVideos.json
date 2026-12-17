@@ -1,5 +1,19 @@
 [
   {
+    "id": "trending-herculaneum-charred-scrolls",
+    "series": "trending",
+    "slug": "herculaneum-charred-scrolls",
+    "title": "Unlocking the Charred Scrolls of Herculaneum",
+    "eyebrow": "TRENDING EARTH \u00b7 EUROPE",
+    "durationSec": 50,
+    "youtubeId": "AvHJzDFJUoY",
+    "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Antigua_ciudad_de_Herculano%2C_Italia%2C_2023-03-27%2C_DD_135-138_PAN.jpg/3840px-Antigua_ciudad_de_Herculano%2C_Italia%2C_2023-03-27%2C_DD_135-138_PAN.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "description": "Discover how scientists are finally reading the ancient charred scrolls of Herculaneum using breakthrough artificial intelligence and imaging.",
+    "uploadDate": "2026-12-17",
+    "ctaView": "watch",
+    "ctaParam": "herculaneum-charred-scrolls"
+  },
+  {
     "id": "borders-diomede-islands",
     "series": "borders",
     "slug": "diomede-islands",
