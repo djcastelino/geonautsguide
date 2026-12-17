@@ -26,6 +26,7 @@ const LandmarkDetail = lazy(() => import("./components/LandmarkDetail"));
 const TripPlanner = lazy(() => import("./components/TripPlanner"));
 const CityGuess = lazy(() => import("./components/CityGuess"));
 const WhereInTheWorld = lazy(() => import("./components/WhereInTheWorld"));
+const DailyChase = lazy(() => import("./components/DailyChase"));
 const ExplainerShorts = lazy(() => import("./components/ExplainerShorts"));
 
 const routeView = () => {
@@ -35,6 +36,7 @@ const routeView = () => {
     "whyhere",
     "cityguess",
     "whereintheworld",
+    "chase",
     "planner",
     "grid",
     "about",
@@ -111,12 +113,14 @@ function App() {
     else if (next !== "footsteps") url.searchParams.delete("figure");
     if (next === "borders" && city) url.searchParams.set("oddity", city);
     else if (next !== "borders") url.searchParams.delete("oddity");
-    if (next === "whereintheworld" && city) {
+    if ((next === "whereintheworld" || next === "chase") && city) {
       if (/^\d+$/.test(String(city))) url.searchParams.set("day", String(city));
-      else url.searchParams.set("place", String(city));
-    } else if (next !== "whereintheworld") {
+      else if (next === "whereintheworld") url.searchParams.set("place", String(city));
+    } else if (next !== "whereintheworld" && next !== "chase") {
       url.searchParams.delete("day");
       url.searchParams.delete("place");
+      url.searchParams.delete("beat");
+      url.searchParams.delete("tries");
     }
     window.history.pushState({}, "", url);
     trackUmami("view_opened", city ? { view: next, city } : { view: next });
@@ -342,6 +346,7 @@ function App() {
               onThroughTime={() => onNavigate("throughtime")}
               onChallenge={() => onNavigate("cityguess")}
               onWhereInWorld={() => onNavigate("whereintheworld")}
+              onDailyChase={() => onNavigate("chase")}
               onClassroom={() => onNavigate("classroom")}
               onTeachers={() => onNavigate("teachers")}
               onEarthTwins={(city = "") => onNavigate("twins", city)}
@@ -369,6 +374,9 @@ function App() {
               )}
               {view === "whereintheworld" && (
                 <WhereInTheWorld onNavigate={onNavigate} />
+              )}
+              {view === "chase" && (
+                <DailyChase onNavigate={onNavigate} />
               )}
               {view === "detail" && selectedLandmark && narrationData && (
                 <LandmarkDetail

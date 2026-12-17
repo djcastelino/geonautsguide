@@ -1,6 +1,6 @@
 import GeonautsFieldLab from "./GeonautsFieldLab";
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, Compass, Globe2, Headphones, Map, Menu, Search, Smartphone } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Compass, Globe2, Headphones, Map, Menu, Plane, Search, Smartphone } from 'lucide-react';
 import LandmarkImage from './LandmarkImage';
 import { HomeExplainerStrip } from './ExplainerShorts';
 import { GOOGLE_PLAY_URL } from '../constants/links';
@@ -11,7 +11,7 @@ const homeImage = place => startingPlaces.includes(place.id) ? { ...place, image
 const collections = ['All discoveries', 'Ancient worlds', 'Wild places', 'Human wonders'];
 
 export default function ExpeditionHome({ landmarks, featured, onExplore, onChallenge,
-  onClassroom, onTeachers, onEarthTwins, onLandmarkSelect, isLoading, onConnections, onThroughTime, onFootsteps, onWhereInWorld, onWatch, onNavigate, onOpenMenu }) {
+  onClassroom, onTeachers, onEarthTwins, onLandmarkSelect, isLoading, onConnections, onThroughTime, onFootsteps, onWhereInWorld, onDailyChase, onWatch, onNavigate, onOpenMenu }) {
   const todayDoy = Math.max(1, Math.min(365, Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000)));
   const [todayFigure, setTodayFigure] = useState(null);
   const [todayPhoto, setTodayPhoto] = useState(null);
@@ -56,6 +56,7 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onChall
           <a className="expedition-brand" href="#" aria-label="Geonauts Guide home"><Compass size={32} strokeWidth={1.25} /><span>GEONAUTS<span className="brand-guide">GUIDE</span></span></a>
           <nav className="expedition-nav-links" aria-label="Main navigation">
             <button onClick={onWhereInWorld}>365 Photos</button>
+            <button onClick={() => (onDailyChase ? onDailyChase() : onNavigate?.('chase'))}>Daily Chase</button>
             <button onClick={browse}>Discover</button>
             <button onClick={() => onFootsteps?.('')}>365 Footsteps</button>
             <button onClick={onClassroom}>Classroom</button>
@@ -79,7 +80,7 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onChall
           <p className="expedition-intro">Beyond the familiar. Beneath the surface.<br />Play today’s real-world photo mystery or explore extraordinary places through audio stories.</p>
           <div className="expedition-hero-actions">
             <button className="expedition-button expedition-button-lime" onClick={onWhereInWorld}><Globe2 size={19} /> Play Today’s Photo Challenge <ArrowUpRight size={19} /></button>
-            <button className="expedition-footsteps-ghost" onClick={browse}>Explore {landmarks.length} places</button>
+            <button className="expedition-footsteps-ghost" onClick={() => (onDailyChase ? onDailyChase() : onNavigate?.('chase'))}><Plane size={17} /> Play The Daily Chase</button>
           </div>
         </div>
         <div className="expedition-coordinate"><span className="coordinate-cross">+</span><span>{hero.coordinates.lat.toFixed(2)}° N<br />{hero.coordinates.lng.toFixed(2)}° E</span></div>
@@ -118,7 +119,7 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onChall
           <p className="expedition-footsteps-stops">3-STAGE PHOTO ZOOM · 3D GLOBE PIN DROP · {todayPhoto.difficulty?.toUpperCase() || 'DAILY'} MYSTERY</p>
           <div className="expedition-footsteps-actions">
             <button className="expedition-button expedition-button-lime" onClick={onWhereInWorld}><Globe2 size={18} /> Play Today’s Photo Challenge <ArrowUpRight size={18} /></button>
-            <button className="expedition-footsteps-ghost" onClick={onChallenge}>Bonus: Daily City Guess</button>
+            <button className="expedition-footsteps-ghost" onClick={() => (onDailyChase ? onDailyChase() : onChallenge?.())}><Plane size={16} /> Play The Daily Chase (3D Globe)</button>
           </div>
         </div>
       </section>
@@ -166,7 +167,7 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onChall
       </section>
 
       <section className="expedition-plan expedition-section" aria-labelledby="plan-title"><div><p className="expedition-eyebrow dark-eyebrow">04 / TAKE IT ANYWHERE</p><h2 id="plan-title">Your pocket atlas.<br /><em>Every day.</em></h2><p>Play today’s photo mystery, spin the 3D Earth, and listen to landmark audio stories on the go—free on Android or in any classroom browser.</p><div className="expedition-plan-actions"><a className="expedition-button expedition-button-dark" href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}><Smartphone size={18} /> Get it on Google Play <ArrowUpRight size={18} /></a><button className="expedition-text-link" onClick={onTeachers || onClassroom}>Free for classrooms (Grades 6–12) <ArrowUpRight size={16} /></button></div></div><div className="expedition-route-art" aria-hidden="true"><svg viewBox="0 0 480 300" fill="none"><path d="M20 240C100 240 42 70 155 90S225 285 310 175 370 45 450 55" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 7" /><circle cx="20" cy="240" r="7" fill="currentColor" /><circle cx="155" cy="90" r="9" stroke="currentColor" /><circle cx="310" cy="175" r="9" stroke="currentColor" /><circle cx="450" cy="55" r="7" fill="currentColor" /></svg><span className="route-note route-note-one">3D EARTH ATLAS</span><span className="route-note route-note-two">DAILY PHOTO MYSTERY</span><Compass className="route-compass" size={76} strokeWidth={0.7} /></div></section>
-      <footer className="expedition-footer"><div className="expedition-footer-brand"><Compass size={24} strokeWidth={1.2} /> GEONAUTS GUIDE</div><p>Stay curious. Go a little further. <span className="expedition-about-links"><a href="/explore/where-in-the-world/">365 Where in the World?</a><a href="/explore/">World Atlas</a><a href="/explore/footsteps/">365 Footsteps</a><a href="/explore/borders/">Borders &amp; Oddities</a><a href="/explore/today/">On This Day</a><a href="/?view=twins">Hometown Earth Twins</a><a href="/explore/classroom/">Classroom Bell-Ringer</a><a href="/explore/teachers/">School Partnerships</a><a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer">Google Play App</a><a href="?view=about">About & credits</a><a href="mailto:geonautsguide@gmail.com?subject=GeonautsGuide%20feedback">Feedback</a><a href="/privacy-policy.html">Privacy policy</a></span></p><span>© {new Date().getFullYear()} GEONAUTS GUIDE</span></footer>
+      <footer className="expedition-footer"><div className="expedition-footer-brand"><Compass size={24} strokeWidth={1.2} /> GEONAUTS GUIDE</div><p>Stay curious. Go a little further. <span className="expedition-about-links"><a href="/explore/where-in-the-world/">365 Where in the World?</a><a href="/?view=chase">The Daily Chase</a><a href="/explore/">World Atlas</a><a href="/explore/footsteps/">365 Footsteps</a><a href="/explore/borders/">Borders &amp; Oddities</a><a href="/explore/today/">On This Day</a><a href="/?view=twins">Hometown Earth Twins</a><a href="/explore/classroom/">Classroom Bell-Ringer</a><a href="/explore/teachers/">School Partnerships</a><a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer">Google Play App</a><a href="?view=about">About & credits</a><a href="mailto:geonautsguide@gmail.com?subject=GeonautsGuide%20feedback">Feedback</a><a href="/privacy-policy.html">Privacy policy</a></span></p><span>© {new Date().getFullYear()} GEONAUTS GUIDE</span></footer>
       {isLoading && <div className="expedition-loading" role="status"><Compass size={22} className="expedition-loading-icon" /> Finding the story behind this place…</div>}
     </div>
   );

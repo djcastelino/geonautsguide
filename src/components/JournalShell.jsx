@@ -4,6 +4,7 @@ import { GOOGLE_PLAY_URL } from "../constants/links";
 const DESKTOP_PRIMARY_LINKS = [
   ["home", "Home"],
   ["whereintheworld", "365 Photos"],
+  ["chase", "Daily Chase"],
   ["grid", "Discover"],
   ["footsteps", "365 Footsteps"],
   ["classroom", "Classroom"],
@@ -77,6 +78,7 @@ export function JournalFooter() {
         A little more wonder, wherever you go.{" "}
         <span className="journal-footer-links">
           <a href="/explore/where-in-the-world/">Where in the World?</a>
+          <a href="/?view=chase">The Daily Chase</a>
           <a href="/explore/">World Atlas</a>
           <a href="/explore/footsteps/">365 Footsteps</a>
           <a href="/explore/borders/">Borders &amp; Oddities</a>

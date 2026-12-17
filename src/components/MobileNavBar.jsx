@@ -18,6 +18,7 @@ import {
   MapPin,
   Menu,
   Network,
+  Plane,
   Route,
   Smartphone,
   Sparkles,
@@ -71,6 +72,12 @@ const DRAWER_SECTIONS = [
         label: "Where in the World?",
         subtitle: "Flagship 365 photo & 3D pin mystery",
         icon: Camera,
+      },
+      {
+        id: "chase",
+        label: "The Daily Chase",
+        subtitle: "2-min 3D globe detective pursuit",
+        icon: Plane,
       },
       {
         id: "today",
