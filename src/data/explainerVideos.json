@@ -1,5 +1,19 @@
 [
   {
+    "id": "borders-bir-tawil",
+    "series": "borders",
+    "slug": "bir-tawil",
+    "title": "Bir Tawil: The Land Nobody Wants",
+    "eyebrow": "WEIRD BORDERS \u00b7 Egypt / Sudan",
+    "durationSec": 44,
+    "youtubeId": "Gkmy2ulzKAg",
+    "thumbnail": "/images/borders/bir-tawil.webp",
+    "description": "Only true terra nullius outside Antarctica",
+    "uploadDate": "2026-12-17",
+    "ctaView": "borders",
+    "ctaParam": "bir-tawil"
+  },
+  {
     "id": "trending-herculaneum-charred-scrolls",
     "series": "trending",
     "slug": "herculaneum-charred-scrolls",
