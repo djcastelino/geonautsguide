@@ -7,6 +7,14 @@
     {
       "source": "/api/umami/api/send",
       "destination": "/api/umami-send"
+    },
+    {
+      "source": "/pinterest-daily.xml",
+      "destination": "https://reels.192-227-172-231.sslip.io/pinterest/feed.xml"
+    },
+    {
+      "source": "/pinterest-media/:path*",
+      "destination": "https://reels.192-227-172-231.sslip.io/pinterest/:path*"
     }
   ],
   "headers": [
@@ -20,6 +28,19 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/pinterest-daily.xml",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/rss+xml; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=900"
         }
       ]
     }
