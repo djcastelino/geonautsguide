@@ -225,27 +225,33 @@ def img_to_data_uri(rel_or_abs_path: str) -> str:
     if not rel_or_abs_path:
         return ""
     if rel_or_abs_path.startswith(("http://", "https://")):
-        try:
-            req = urllib.request.Request(
-                rel_or_abs_path,
-                headers={"User-Agent": "GeonautsGuidePinterestBot/1.0 (+https://www.geonautsguide.com)"},
-            )
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                data = resp.read()
-                ctype = (resp.headers.get("Content-Type") or "image/jpeg").split(";")[0].strip()
-                if len(data) > 2048 and ctype.startswith("image/"):
-                    return f"data:{ctype};base64,{base64.b64encode(data).decode('ascii')}"
-        except Exception:
-            return ""
+        return _fetch_url_data_uri(rel_or_abs_path)
     p = Path(rel_or_abs_path)
     if not p.is_absolute():
         p = REPO_DIR / "public" / rel_or_abs_path.lstrip("/")
-    if not p.exists():
+    if p.exists():
+        ext = p.suffix.lower()
+        mime = "image/webp" if ext == ".webp" else "image/png" if ext == ".png" else "image/jpeg"
+        b64 = base64.b64encode(p.read_bytes()).decode("ascii")
+        return f"data:{mime};base64,{b64}"
+    # Fallback: fetch directly from live production CDN (geonautsguide.com)
+    return _fetch_url_data_uri(f"{SITE}/{rel_or_abs_path.lstrip('/')}")
+
+
+def _fetch_url_data_uri(url: str) -> str:
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "GeonautsGuidePinterestBot/1.0 (+https://www.geonautsguide.com)"},
+        )
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = resp.read()
+            ctype = (resp.headers.get("Content-Type") or "image/jpeg").split(";")[0].strip()
+            if len(data) > 2048 and ctype.startswith("image/"):
+                return f"data:{ctype};base64,{base64.b64encode(data).decode('ascii')}"
+    except Exception:
         return ""
-    ext = p.suffix.lower()
-    mime = "image/webp" if ext == ".webp" else "image/png" if ext == ".png" else "image/jpeg"
-    b64 = base64.b64encode(p.read_bytes()).decode("ascii")
-    return f"data:{mime};base64,{b64}"
+    return ""
 
 
 def render_html_to_jpg(html_str: str, out_jpg: Path):
@@ -256,6 +262,7 @@ def render_html_to_jpg(html_str: str, out_jpg: Path):
         png_file = td_path / "pin.png"
         html_file.write_text(html_str, encoding="utf-8")
 
+        # Request 1000x1640 window so Chromium viewport is at least 1000x1500, then crop cleanly to exact 1000x1500
         cmd = [
             chrome,
             "--headless=new",
@@ -263,7 +270,7 @@ def render_html_to_jpg(html_str: str, out_jpg: Path):
             "--disable-dev-shm-usage",
             "--no-sandbox",
             "--hide-scrollbars",
-            "--window-size=1000,1500",
+            "--window-size=1000,1640",
             "--force-device-scale-factor=1",
             f"--screenshot={png_file}",
             f"file://{html_file}",
@@ -272,11 +279,11 @@ def render_html_to_jpg(html_str: str, out_jpg: Path):
         if not png_file.exists():
             raise RuntimeError("Chromium failed to render Pin PNG")
 
-        # Convert to crisp Pinterest-optimized JPEG (1000x1500, quality 90%)
         subprocess.run(
             [
                 "ffmpeg", "-y", "-loglevel", "error",
                 "-i", str(png_file),
+                "-vf", "crop=1000:1500:0:0",
                 "-q:v", "3",
                 str(out_jpg),
             ],
@@ -401,13 +408,16 @@ def build_pin_html(
   .photo-frame {{
     position: relative;
     width: 100%;
-    height: 550px;
-    margin: 26px 0 22px;
+    height: 600px;
+    margin: 24px 0 22px;
     border-radius: 28px;
     overflow: hidden;
     border: 2px solid rgba(200, 230, 74, 0.34);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     background: #0d2219;
+  }}
+  .poster.has-compare .photo-frame {{
+    height: 495px;
   }}
   .photo-frame.no-img {{
     display: flex;
@@ -517,7 +527,7 @@ def build_pin_html(
 </style>
 </head>
 <body>
-  <div class="poster">
+  <div class="poster {'has-compare' if compare else ''}">
     <div>
       <div class="top-row">
         <div class="brand-pill">◎ GEONAUTSGUIDE.COM</div>
@@ -642,7 +652,7 @@ def main():
         t_html = build_pin_html(
             kicker="TRENDING EARTH · GEOGRAPHY BEHIND THE NEWS",
             headline=(fresh_trend.get("title") or "Geography Behind Today's World News")[:88],
-            badge_text=f"{fresh_trend.get('location') or fresh_trend.get('country') or 'WORLD MAP'}",
+            badge_text=(fresh_trend.get("eyebrow") or fresh_trend.get("location") or fresh_trend.get("country") or "TRENDING MAP")[:44],
             hero_uri=t_hero,
             body_text=(fresh_trend.get("summary") or fresh_trend.get("deck") or fresh_trend.get("hook") or "Explore the hidden geography shaping today's headlines on a free 3D Earth.")[:220],
             cta_text="READ THE 60-SECOND MAP BREAKDOWN →",
