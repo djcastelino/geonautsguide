@@ -1,5 +1,37 @@
 [
   {
+    "slug": "herculaneum-charred-scrolls",
+    "place": "Herculaneum",
+    "title": "Unlocking the Charred Scrolls of Herculaneum",
+    "region": "Europe",
+    "countries": [
+      "Italy"
+    ],
+    "lat": 40.8062,
+    "lng": 14.3475,
+    "date": "2026-12-17",
+    "whyTrending": "Archaeologists and scientists are making breakthrough strides in deciphering the carbonized ancient papyri of Herculaneum using advanced AI and imaging.",
+    "summary": "Discover how scientists are finally reading the ancient charred scrolls of Herculaneum using breakthrough artificial intelligence and imaging.",
+    "facts": [
+      {
+        "heading": "The Vesuvius Eruption",
+        "text": "When Mount Vesuvius erupted in 79 AD, Herculaneum was buried not by ash, but by superheated pyroclastic surges that instantly carbonized its library."
+      },
+      {
+        "heading": "The Villa of the Papyri",
+        "text": "The only surviving library from the ancient Greco-Roman world was discovered inside a luxurious villa, containing hundreds of philosophical scrolls."
+      },
+      {
+        "heading": "AI Breakthrough",
+        "text": "For centuries the scrolls remained unreadable blocks of charcoal until modern particle accelerators and machine learning unwrapped them virtually."
+      }
+    ],
+    "matchedUrl": "",
+    "durationSec": 50,
+    "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Antigua_ciudad_de_Herculano%2C_Italia%2C_2023-03-27%2C_DD_135-138_PAN.jpg/3840px-Antigua_ciudad_de_Herculano%2C_Italia%2C_2023-03-27%2C_DD_135-138_PAN.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "youtubeId": "AvHJzDFJUoY"
+  },
+  {
     "slug": "sudan-ethiopia-border-military-buildup",
     "place": "Sudan-Ethiopia Border",
     "title": "Sudan-Ethiopia Border Tensions Flare",
