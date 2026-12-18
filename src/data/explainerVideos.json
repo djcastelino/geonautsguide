@@ -1,5 +1,19 @@
 [
   {
+    "id": "borders-pheasant-island",
+    "series": "borders",
+    "slug": "pheasant-island",
+    "title": "Pheasant Island: Swaps Countries Every 6 Months",
+    "eyebrow": "WEIRD BORDERS \u00b7 France / Spain",
+    "durationSec": 42,
+    "youtubeId": "y02QDlJz5no",
+    "thumbnail": "/images/borders/pheasant-island.webp",
+    "description": "Swaps national sovereignty every six months",
+    "uploadDate": "2026-12-18",
+    "ctaView": "borders",
+    "ctaParam": "pheasant-island"
+  },
+  {
     "id": "borders-bir-tawil",
     "series": "borders",
     "slug": "bir-tawil",
