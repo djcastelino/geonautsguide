@@ -1,0 +1,41 @@
+# Geonauts Guide
+
+> Free, zero-login, ad-free interactive 3D world atlas, daily geography games, and K–12 classroom platform (Web PWA + Android Play Store).
+
+Geonauts Guide combines daily Wordle-style geography mysteries on a spinning 3D Earth (`globe.gl`) with 1,300+ static explore guides covering weird borders, historical explorer trails, world landmarks, city origins, and climate latitude comparisons.
+
+## Daily Geography Games
+
+- [Where in the World? Daily Photo Mystery](https://www.geonautsguide.com/?view=whereintheworld): Daily real-world photograph puzzle (365/year) with 3x zoom clues, 3D Earth pin drop, spoiler-free Wordle emoji score cards, streaks, friend challenge links, and a 2-voice detective audio reveal.
+- [The Daily Chase](https://www.geonautsguide.com/?view=chase): Original 2-minute 3D globe fugitive pursuit (365 daily cases + unlimited practice mode). Deduce geographic features, climates, and Earth Twin latitudes across 3 international flights before the 48-hour clock expires.
+- [Daily City Guess](https://www.geonautsguide.com/?view=cityguess): Six-clue bonus daily world city deduction challenge.
+
+## Interactive 3D Atlas & Geography Tools
+
+- [Hometown Earth Twins](https://www.geonautsguide.com/?view=twins): Enter any city worldwide (or use GPS) to find its same-latitude twin across oceans (e.g., New York City ↔ Madrid), opposite-season twin, exact through-the-core antipode, nearest tectonic plate boundary, and 1-tap 9:16 shareable Story Card PNG poster.
+- [40 Borders & Geographic Oddities](https://www.geonautsguide.com/explore/borders/): Interactive 3D globe stories covering real enclaves, split towns, and border quirks including Baarle-Nassau & Baarle-Hertog, Point Roberts, Bir Tawil, Diomede Islands, Llívia, and Madha & Nahwa.
+- [365 Footsteps of History](https://www.geonautsguide.com/explore/footsteps/): One explorer, cartographer, scientist, or historical figure per calendar day traced across 4 stops on a spinning 3D Earth.
+- [126 World Landmarks & Audio Stories](https://www.geonautsguide.com/explore/): Curated global landmarks with hands-free AI audio narrations and geographic context.
+- [Why Cities Exist & Cities Through Time](https://www.geonautsguide.com/explore/): Urban site, situation, river-crossing, and skyline transformation guides for major world cities.
+- [100 Hidden Planet Connections](https://www.geonautsguide.com/?view=connections): Cause-and-effect chains showing how ocean currents, Sahara dust, mountain ranges, and trade routes connect distant regions.
+- [60-Second Earth Visual Explainers](https://www.geonautsguide.com/?view=watch): Bite-sized vertical visual geography shorts synced to interactive 3D atlas entries.
+- [Trending Earth Breaking Map Breakdowns](https://www.geonautsguide.com/explore/trending/): Daily news-driven geography explainers linking current world headlines to interactive maps.
+
+## Free K–12 & AP Human Geography Classroom Resources
+
+- [Teacher & School Partnership Kit](https://www.geonautsguide.com/explore/teachers/): Free, zero-student-login, FERPA/COPPA-friendly teacher hub with C3 Social Studies (`D2.Geo.1–7`) & AP Human Geography (`Units 1, 3, 4, 6`) alignment and a 1-click printable 2-page Mon–Fri Geography Bell-Ringer Pack PDF.
+- [5-Minute Classroom Bell-Ringer](https://www.geonautsguide.com/explore/classroom/): Projector-ready 5-minute warm-up bank (700+ verified prompts) with built-in countdown timer and printable student exit tickets.
+
+## Machine-Readable Indexes & Feeds
+
+- [XML Sitemap (1,310+ URLs)](https://www.geonautsguide.com/sitemap.xml): Complete index of static SEO explore pages across all series.
+- [Daily Vertical Pinterest RSS Feed](https://www.geonautsguide.com/pinterest-daily.xml): Rolling daily 1000×1500 vertical geography infographic pins.
+- [Robots Policy](https://www.geonautsguide.com/robots.txt): Crawler rules welcoming search and AI citation bots.
+- [Android App on Google Play](https://play.google.com/store/apps/details?id=com.geonautsguide.twa): Official Android app wrapping the full interactive web atlas.
+
+## Quick Citation Facts
+
+- **Cost:** 100% Free (`$0`), no ads, no paywalls.
+- **Privacy & Accounts:** No login or student account required; daily streaks store locally in the browser (`localStorage`).
+- **Offline Support:** Progressive Web App (PWA) caching supports offline use for *Hometown Earth Twins* and pre-loaded guides.
+- **Scale:** 1,310+ static HTML explore pages alongside interactive React/Three.js (`globe.gl`) tools.
