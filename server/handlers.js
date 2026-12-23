@@ -1,5 +1,35 @@
 import { readFileSync } from 'node:fs';
 import { generateText, generateSpeech, required, ServiceError } from './providers.js';
+import { checkRateLimit, getClientIp, isBadScraperUa } from './botGuard.js';
+
+const API_RATE_LIMITS = {
+  'generate-trip': { limit: 10, windowMs: 10 * 60 * 1000 },
+  'generate-route': { limit: 10, windowMs: 10 * 60 * 1000 },
+  narration: { limit: 30, windowMs: 10 * 60 * 1000 },
+  speech: { limit: 45, windowMs: 5 * 60 * 1000 },
+  'landmark-narration': { limit: 60, windowMs: 5 * 60 * 1000 },
+  'landmark-image': { limit: 60, windowMs: 5 * 60 * 1000 },
+};
+
+function enforceApiGuard(req, res, bucket) {
+  const ua = req?.headers?.['user-agent'] || '';
+  if (isBadScraperUa(ua)) {
+    res.status(403).json({ error: 'Automated scraper requests are not permitted on this API.' });
+    return false;
+  }
+  if (process.env.DISABLE_RATE_LIMIT === '1') return true;
+  const cfg = API_RATE_LIMITS[bucket] || { limit: 30, windowMs: 5 * 60 * 1000 };
+  const result = checkRateLimit(`${bucket}:${getClientIp(req)}`, cfg);
+  if (!result.allowed) {
+    res.setHeader('Retry-After', String(result.retryAfterSec));
+    res.status(429).json({
+      error: 'Too many requests. Please try again shortly.',
+      retryAfter: result.retryAfterSec,
+    });
+    return false;
+  }
+  return true;
+}
 
 const prompts = JSON.parse(readFileSync(new URL('./prompts.json', import.meta.url), 'utf8'));
 const landmarkData = JSON.parse(readFileSync(new URL('../src/data/landmarks.json', import.meta.url), 'utf8'));
@@ -169,6 +199,7 @@ export async function landmarkNarration(req, res) {
     res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ error: 'Use GET or POST for this endpoint.' });
   }
+  if (!enforceApiGuard(req, res, 'landmark-narration')) return;
   const id = typeof req.query?.id === 'string' ? req.query.id.trim() : '';
   const landmark = landmarks.find(item => item.id === id);
   if (!landmark) return res.status(404).json({ error: 'Unknown landmark.' });
@@ -278,6 +309,7 @@ export async function handleApi(action, req, res) {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Use POST for this endpoint.' });
   }
+  if (!enforceApiGuard(req, res, action)) return;
   try {
     const data = req.body;
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new ServiceError('Expected a JSON object.', 400);
@@ -302,6 +334,7 @@ export async function handleApi(action, req, res) {
 
 export async function landmarkImage(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Use GET.' });
+  if (!enforceApiGuard(req, res, 'landmark-image')) return;
   const landmark = landmarks.find(item => item.id === req.query.id);
   if (!landmark) return res.status(404).json({ error: 'Unknown landmark.' });
   const context = await wikipedia(landmark.wikipediaPage || landmark.name);

@@ -1,6 +1,53 @@
-# Geonauts Guide — Open for Search Engines & AI Search Citations
+# Geonauts Guide — Open for Search Engines, Social Previews & AI Search Citations
 # Machine-readable AI directory: https://www.geonautsguide.com/llms.txt
 
+# Search engines
+User-agent: Googlebot
+Allow: /
+Disallow: /api/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /api/
+
+User-agent: DuckDuckBot
+Allow: /
+Disallow: /api/
+
+User-agent: Applebot
+Allow: /
+Disallow: /api/
+
+# Social link-preview crawlers (Meta/Facebook, X, WhatsApp, LinkedIn, Pinterest)
+User-agent: facebookexternalhit
+Allow: /
+Disallow: /api/
+
+User-agent: Facebot
+Allow: /
+Disallow: /api/
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /api/
+
+User-agent: Twitterbot
+Allow: /
+Disallow: /api/
+
+User-agent: WhatsApp
+Allow: /
+Disallow: /api/
+
+User-agent: LinkedInBot
+Allow: /
+Disallow: /api/
+
+User-agent: Pinterest
+Allow: /
+Disallow: /api/
+
+# Legitimate AI search & citation bots
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /api/
@@ -37,6 +84,32 @@ User-agent: Applebot-Extended
 Allow: /
 Disallow: /api/
 
+# Aggressive commercial scrapers
+User-agent: Bytespider
+Disallow: /
+
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+User-agent: BLEXBot
+Disallow: /
+
+User-agent: DataForSeoBot
+Disallow: /
+
+User-agent: PetalBot
+Disallow: /
+
+# Default rule for all other bots & browsers
 User-agent: *
 Allow: /
 Disallow: /api/
