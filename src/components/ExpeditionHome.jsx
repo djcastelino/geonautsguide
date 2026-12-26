@@ -103,7 +103,6 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onChall
           <img
             src={todayPhoto.image}
             alt="Real-world photo mystery challenge"
-            loading="lazy"
             style={{
               transform: 'scale(1.85)',
               transformOrigin: `${todayPhoto.focalPoint?.x ?? 50}% ${todayPhoto.focalPoint?.y ?? 52}%`,
@@ -126,14 +125,14 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onChall
       )}
 
       <section className="expedition-daily" aria-labelledby="daily-title">
-        <div className="expedition-daily-visual"><LandmarkImage landmark={featured} className="expedition-photo" loading="lazy" /><span className="expedition-daily-stamp"><Compass size={36} strokeWidth={1} /><span>A NEW PERSPECTIVE<br />EVERY DAY</span></span></div>
+        <div className="expedition-daily-visual"><LandmarkImage landmark={featured} className="expedition-photo" /><span className="expedition-daily-stamp"><Compass size={36} strokeWidth={1} /><span>A NEW PERSPECTIVE<br />EVERY DAY</span></span></div>
         <div className="expedition-daily-copy"><p className="expedition-eyebrow">02 / TODAY’S AUDIO STORY</p><h2 id="daily-title">One place.<br />A thousand<br /><em>new details.</em></h2><div className="expedition-daily-name"><span>{featured.city}, {featured.country}</span><h3>{featured.name}</h3><p>{featured.description.replace(/[.!?]$/, '')}. Discover the history, the people, and the details you might otherwise walk past.</p></div><button className="expedition-button expedition-button-lime" onClick={() => onLandmarkSelect(featured)} disabled={isLoading}><Headphones size={18} /> Open today’s audio guide <ArrowUpRight size={18} /></button><p className="expedition-fine-print">AI-powered storytelling. A little more context for your curiosity.</p></div>
       </section>
 
       {todayFigure && (
       <section className="expedition-footsteps-banner" aria-labelledby="footsteps-home-title">
         <div className="expedition-footsteps-media">
-          <img src={todayFigure.image} alt={todayFigure.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          <img src={todayFigure.image} alt={todayFigure.name} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
           <span className="expedition-footsteps-badge">3D SPINNING GLOBE · {todayFigure.dateLabel.toUpperCase()}</span>
         </div>
         <div className="expedition-footsteps-copy">
@@ -159,7 +158,7 @@ export default function ExpeditionHome({ landmarks, featured, onExplore, onChall
         </div>
         <div className="expedition-place-grid" aria-live="polite">
           {filtered.map((place, index) => <button className="expedition-place" key={place.id} onClick={() => onLandmarkSelect(place)} disabled={isLoading}>
-            <div className="expedition-place-image"><LandmarkImage landmark={homeImage(place)} className="expedition-photo" loading="lazy" /><span className="expedition-place-number">{String(index + 1).padStart(2, '0')} / DISCOVERY</span><span className="expedition-place-open"><ArrowUpRight size={23} /></span><span className="expedition-place-audio"><Headphones size={13} /> AUDIO STORY</span></div>
+            <div className="expedition-place-image"><LandmarkImage landmark={homeImage(place)} className="expedition-photo" /><span className="expedition-place-number">{String(index + 1).padStart(2, '0')} / DISCOVERY</span><span className="expedition-place-open"><ArrowUpRight size={23} /></span><span className="expedition-place-audio"><Headphones size={13} /> AUDIO STORY</span></div>
             <div className="expedition-place-caption"><div><span>{place.country} / {place.category}</span><h3>{place.name}</h3></div><ArrowUpRight size={21} /></div>
           </button>)}
         </div>

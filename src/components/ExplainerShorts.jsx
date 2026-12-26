@@ -119,7 +119,6 @@ export function HomeExplainerStrip({ onNavigate, onWatchAll }) {
                 <img
                   src={video.thumbnail || `https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`}
                   alt={video.title}
-                  loading="lazy"
                   decoding="async"
                 />
                 <span className="exp-play-badge" aria-hidden="true">

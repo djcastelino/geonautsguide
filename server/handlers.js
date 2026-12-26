@@ -11,9 +11,9 @@ const API_RATE_LIMITS = {
   'landmark-image': { limit: 60, windowMs: 5 * 60 * 1000 },
 };
 
-function enforceApiGuard(req, res, bucket) {
+function enforceApiGuard(req, res, bucket, options = {}) {
   const ua = req?.headers?.['user-agent'] || '';
-  if (isBadScraperUa(ua)) {
+  if (!options.skipUaBlock && isBadScraperUa(ua)) {
     res.status(403).json({ error: 'Automated scraper requests are not permitted on this API.' });
     return false;
   }
@@ -152,6 +152,45 @@ async function wikipedia(title) {
     return { title: data.title, extract: data.extract, thumbnail: data.thumbnail?.source || null,
       url: data.content_urls?.desktop?.page || null };
   } catch { return null; }
+}
+
+async function wikipediaSearchThumbnail(query) {
+  if (!query) return null;
+  try {
+    const url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=3&prop=pageimages|info&inprop=url&pithumbsize=900&format=json`;
+    const response = await fetch(url, {
+      headers: { 'User-Agent': 'GeonautsGuide/1.0 (https://geonautsguide.com)' }, signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    const pages = Object.values(data?.query?.pages || {}).sort((a, b) => (a.index ?? 99) - (b.index ?? 99));
+    const match = pages.find(page => page?.thumbnail?.source);
+    if (!match) return null;
+    return { thumbnail: match.thumbnail.source, url: match.fullurl || null };
+  } catch { return null; }
+}
+
+function localFallbackImage(landmark) {
+  const country = String(landmark?.country || '').toLowerCase();
+  const name = String(landmark?.name || '').toLowerCase();
+  const category = String(landmark?.category || '').toLowerCase();
+  const type = String(landmark?.type || '').toLowerCase();
+  let chosen = '/images/home/machu-picchu.webp';
+  if (country.includes('norway') || name.includes('fjord')) {
+    chosen = '/images/home/trolltunga.webp';
+  } else if (type === 'natural') {
+    chosen = '/images/home/dolomites.webp';
+  } else if (category.includes('ancient') || category.includes('archaeological')) {
+    chosen = '/images/home/petra.webp';
+  } else if (category.includes('historic') || country.includes('italy')) {
+    chosen = '/images/home/colosseum.webp';
+  }
+  if (landmark?.imageUrl === chosen) {
+    return chosen === '/images/home/dolomites.webp'
+      ? '/images/home/taj-mahal.webp'
+      : '/images/home/dolomites.webp';
+  }
+  return chosen;
 }
 
 export async function narration(data) {
@@ -334,11 +373,18 @@ export async function handleApi(action, req, res) {
 
 export async function landmarkImage(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Use GET.' });
-  if (!enforceApiGuard(req, res, 'landmark-image')) return;
+  if (!enforceApiGuard(req, res, 'landmark-image', { skipUaBlock: true })) return;
   const landmark = landmarks.find(item => item.id === req.query.id);
   if (!landmark) return res.status(404).json({ error: 'Unknown landmark.' });
-  const context = await wikipedia(landmark.wikipediaPage || landmark.name);
-  if (!context?.thumbnail) return res.status(404).json({ error: 'Photograph unavailable.' });
-  res.setHeader('Cache-Control', 'public, max-age=86400');
-  return res.json({ imageUrl: context.thumbnail, sourceUrl: context.url });
+  let context = await wikipedia(landmark.wikipediaPage || landmark.name);
+  if (!context?.thumbnail) {
+    const searchQuery = `${landmark.name} ${landmark.country && landmark.country !== 'N/A' ? landmark.country : ''}`.trim();
+    context = await wikipediaSearchThumbnail(searchQuery);
+  }
+  if (context?.thumbnail) {
+    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+    return res.json({ imageUrl: context.thumbnail, sourceUrl: context.url });
+  }
+  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300');
+  return res.json({ imageUrl: localFallbackImage(landmark), sourceUrl: null, fallback: true });
 }
