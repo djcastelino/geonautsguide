@@ -1,25 +1,40 @@
 import { readFileSync } from 'node:fs';
 import { generateText, generateSpeech, required, ServiceError } from './providers.js';
-import { checkRateLimit, getClientIp, isBadScraperUa } from './botGuard.js';
+import {
+  checkRateLimit,
+  getClientIp,
+  isAbusiveScraperUa,
+  isBadScraperUa,
+  isSameOriginBrowserRequest,
+} from './botGuard.js';
 
 const API_RATE_LIMITS = {
   'generate-trip': { limit: 10, windowMs: 10 * 60 * 1000 },
   'generate-route': { limit: 10, windowMs: 10 * 60 * 1000 },
   narration: { limit: 30, windowMs: 10 * 60 * 1000 },
   speech: { limit: 45, windowMs: 5 * 60 * 1000 },
+  'speech-headless': { limit: 15, windowMs: 10 * 60 * 1000 },
   'landmark-narration': { limit: 60, windowMs: 5 * 60 * 1000 },
   'landmark-image': { limit: 60, windowMs: 5 * 60 * 1000 },
 };
 
 function enforceApiGuard(req, res, bucket, options = {}) {
   const ua = req?.headers?.['user-agent'] || '';
+  let effectiveBucket = bucket;
   if (!options.skipUaBlock && isBadScraperUa(ua)) {
-    res.status(403).json({ error: 'Automated scraper requests are not permitted on this API.' });
-    return false;
+    if (options.allowSameOriginHeadless && !isAbusiveScraperUa(ua) && isSameOriginBrowserRequest(req)) {
+      effectiveBucket = `${bucket}-headless`;
+    } else {
+      res.status(403).json({ error: 'Automated scraper requests are not permitted on this API.' });
+      return false;
+    }
   }
   if (process.env.DISABLE_RATE_LIMIT === '1') return true;
-  const cfg = API_RATE_LIMITS[bucket] || { limit: 30, windowMs: 5 * 60 * 1000 };
-  const result = checkRateLimit(`${bucket}:${getClientIp(req)}`, cfg);
+  const fallbackCfg = effectiveBucket.endsWith('-headless')
+    ? { limit: 15, windowMs: 10 * 60 * 1000 }
+    : { limit: 30, windowMs: 5 * 60 * 1000 };
+  const cfg = API_RATE_LIMITS[effectiveBucket] || fallbackCfg;
+  const result = checkRateLimit(`${effectiveBucket}:${getClientIp(req)}`, cfg);
   if (!result.allowed) {
     res.setHeader('Retry-After', String(result.retryAfterSec));
     res.status(429).json({
@@ -348,7 +363,7 @@ export async function handleApi(action, req, res) {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Use POST for this endpoint.' });
   }
-  if (!enforceApiGuard(req, res, action)) return;
+  if (!enforceApiGuard(req, res, action, { allowSameOriginHeadless: action === 'speech' })) return;
   try {
     const data = req.body;
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new ServiceError('Expected a JSON object.', 400);

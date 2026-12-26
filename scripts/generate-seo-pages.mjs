@@ -615,7 +615,7 @@ function pageShell({
       var take = (document.querySelector('.takeaway') || {}).textContent || '';
       var firstP = (document.querySelector('.article-card p') || {}).textContent || '';
       var parts = [h1, lead, take || firstP].filter(Boolean).join('. ');
-      return parts.replace(/\s+/g, ' ').trim().slice(0, 680);
+      return parts.replace(/\\s+/g, ' ').trim().slice(0, 680);
     }
 
     function setLabels(playing, label) {

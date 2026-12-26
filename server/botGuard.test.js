@@ -4,7 +4,9 @@ import {
   checkRateLimit,
   clearRateLimits,
   getClientIp,
+  isAbusiveScraperUa,
   isBadScraperUa,
+  isSameOriginBrowserRequest,
 } from './botGuard.js';
 
 test('allows normal desktop, mobile, in-app webview, and Android TWA user agents', () => {
@@ -76,4 +78,25 @@ test('checkRateLimit enforces sliding window and resets cleanly', () => {
   // After window expires, allowed again
   assert.equal(checkRateLimit('trip:1.2.3.4', { limit: 2, windowMs: 10_000, now: base + 11_000 }).allowed, true);
   clearRateLimits();
+});
+
+test('isAbusiveScraperUa distinguishes abusive scrapers from headless browsers', () => {
+  assert.equal(isAbusiveScraperUa('Scrapy/2.11.2'), true);
+  assert.equal(isAbusiveScraperUa('Mozilla/5.0 (compatible; Bytespider; spider-feedback@bytedance.com)'), true);
+  assert.equal(isAbusiveScraperUa('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 HeadlessChrome/131.0.0.0 Safari/537.36'), false);
+  assert.equal(isAbusiveScraperUa('Playwright/1.48.0'), false);
+  assert.equal(isAbusiveScraperUa('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'), false);
+});
+
+test('isSameOriginBrowserRequest allows geonautsguide and local dev origins and rejects cross-site/missing headers', () => {
+  assert.equal(isSameOriginBrowserRequest({ headers: { origin: 'https://www.geonautsguide.com' } }), true);
+  assert.equal(isSameOriginBrowserRequest({ headers: { origin: 'https://geonautsguide.com' } }), true);
+  assert.equal(isSameOriginBrowserRequest({ headers: { origin: 'https://geonautsguide-abc123.vercel.app' } }), true);
+  assert.equal(isSameOriginBrowserRequest({ headers: { referer: 'https://www.geonautsguide.com/explore/footsteps/' } }), true);
+  assert.equal(isSameOriginBrowserRequest({ headers: { origin: 'http://127.0.0.1:4173' } }), true);
+  assert.equal(isSameOriginBrowserRequest({ headers: { origin: 'http://localhost:5173' } }), true);
+  assert.equal(isSameOriginBrowserRequest({ headers: {} }), false);
+  assert.equal(isSameOriginBrowserRequest({ headers: { origin: 'https://evil.example' } }), false);
+  assert.equal(isSameOriginBrowserRequest({ headers: { origin: 'https://www.geonautsguide.com', 'sec-fetch-site': 'cross-site' } }), false);
+  assert.equal(isSameOriginBrowserRequest({ headers: { origin: 'not-a-url' } }), false);
 });

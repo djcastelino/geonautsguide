@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { generateText, generateSpeech } from './providers.js';
 import { narration, route, trip, tripInput, formatTrip, clearNarrationCache } from './handlers.js';
+import { clearRateLimits } from './botGuard.js';
 import { app } from './index.js';
 
 const originalFetch = globalThis.fetch;
@@ -273,5 +274,83 @@ test('SEO page generator publishes index pages for all /explore/ collections', (
         );
       }
     }
+  }
+  const footstepsPath = new URL('../dist/explore/footsteps/index.html', import.meta.url);
+  if (existsSync(footstepsPath)) {
+    const html = readFileSync(footstepsPath, 'utf8');
+    assert.ok(html.includes("parts.replace(/\\s+/g, ' ')"), 'buildSummary must collapse whitespace with /\\s+/g');
+    assert.ok(!html.includes("parts.replace(/s+/g, ' ')"), 'buildSummary must not strip lowercase s characters');
+  }
+});
+
+test('POST /api/speech allows same-origin headless checks and blocks external/no-origin/scraper requests', async () => {
+  clearRateLimits();
+  process.env.AZURE_SPEECH_KEY = 'test-key';
+  process.env.AZURE_SPEECH_REGION = 'eastus';
+  globalThis.fetch = async (url) => {
+    assert.match(String(url), /^https:\/\/eastus\.tts\.speech\.microsoft\.com/);
+    return new Response(new Uint8Array([73, 68, 51]));
+  };
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const body = JSON.stringify({ text: '365 Footsteps of History.', voice: 'en-US-AndrewNeural', rate: 1 });
+  try {
+    for (const ua of [
+      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 HeadlessChrome/131.0.0.0 Safari/537.36',
+      'Playwright/1.48.0',
+    ]) {
+      const okRes = await originalFetch(url + '/api/speech', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'User-Agent': ua, Origin: 'https://www.geonautsguide.com' },
+        body,
+      });
+      assert.equal(okRes.status, 200);
+      assert.match(okRes.headers.get('content-type') || '', /audio\/mpeg/);
+      assert.equal(Buffer.from(await okRes.arrayBuffer()).toString(), 'ID3');
+    }
+
+    const noOriginRes = await originalFetch(url + '/api/speech', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 HeadlessChrome/131.0.0.0' },
+      body,
+    });
+    assert.equal(noOriginRes.status, 403);
+
+    const extOriginRes = await originalFetch(url + '/api/speech', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': 'Mozilla/5.0 HeadlessChrome/131.0.0.0',
+        Origin: 'https://evil.example',
+      },
+      body,
+    });
+    assert.equal(extOriginRes.status, 403);
+
+    const scraperRes = await originalFetch(url + '/api/speech', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': 'Scrapy/2.11.2',
+        Origin: 'https://www.geonautsguide.com',
+      },
+      body,
+    });
+    assert.equal(scraperRes.status, 403);
+
+    const bytespiderRes = await originalFetch(url + '/api/speech', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': 'Mozilla/5.0 (compatible; Bytespider; spider-feedback@bytedance.com)',
+        Origin: 'https://www.geonautsguide.com',
+      },
+      body,
+    });
+    assert.equal(bytespiderRes.status, 403);
+  } finally {
+    clearRateLimits();
+    await new Promise(resolve => server.close(resolve));
   }
 });
