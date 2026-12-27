@@ -28,8 +28,59 @@ const CityGuess = lazy(() => import("./components/CityGuess"));
 const WhereInTheWorld = lazy(() => import("./components/WhereInTheWorld"));
 const DailyChase = lazy(() => import("./components/DailyChase"));
 const ExplainerShorts = lazy(() => import("./components/ExplainerShorts"));
+const MySkyRightNow = lazy(() => import("./components/MySkyRightNow"));
+const OrbitFlyover = lazy(() => import("./components/OrbitFlyover"));
+
+const getSkyCityFromLocation = () => {
+  const pathMatch = window.location.pathname.match(/^\/sky\/([a-z0-9-]+)\/?$/i);
+  if (pathMatch) return decodeURIComponent(pathMatch[1]);
+  return new URLSearchParams(window.location.search).get("city") || "";
+};
+
+const getFlyoverRequest = () => {
+  const params = new URLSearchParams(window.location.search);
+  const raw = params.get("flyover");
+  if (!raw) return null;
+  const clean = params.get("clean") === "1" || params.get("clean") === "true";
+  const aspect = params.get("aspect") === "9x16" ? "9x16" : "16x9";
+  const slug = raw.trim().toLowerCase();
+  const lm = (landmarksData.landmarks || []).find(
+    (item) =>
+      item.id.toLowerCase() === slug ||
+      item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") === slug
+  );
+  if (lm) {
+    return {
+      lat: lm.coordinates.lat,
+      lng: lm.coordinates.lng,
+      title: lm.name,
+      subtitle: lm.city || "",
+      country: lm.country || "",
+      clean,
+      aspect,
+    };
+  }
+  const lat = Number(params.get("lat"));
+  const lng = Number(params.get("lng"));
+  if (Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+    return {
+      lat,
+      lng,
+      title: params.get("title") || "Geonauts Flyover",
+      subtitle: params.get("subtitle") || "",
+      country: params.get("country") || "",
+      clean,
+      aspect,
+    };
+  }
+  return null;
+};
 
 const routeView = () => {
+  const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (pathname === "/sky" || /^\/sky\/[a-z0-9-]+$/i.test(pathname)) {
+    return "sky";
+  }
   const value = new URLSearchParams(window.location.search).get("view");
   return [
     "connections",
@@ -50,6 +101,7 @@ const routeView = () => {
     "teachers",
     "twins",
     "watch",
+    "sky",
   ].includes(value)
     ? value
     : "home";
@@ -80,8 +132,11 @@ function ViewFallback() {
 
 function App() {
   const [view, setView] = useState(routeView);
-  const [whyCity, setWhyCity] = useState(
-    () => new URLSearchParams(window.location.search).get("city") || ""
+  const [flyoverReq, setFlyoverReq] = useState(getFlyoverRequest);
+  const [whyCity, setWhyCity] = useState(() =>
+    routeView() === "sky"
+      ? getSkyCityFromLocation()
+      : new URLSearchParams(window.location.search).get("city") || ""
   );
   const [footstepsFigure, setFootstepsFigure] = useState(
     () => new URLSearchParams(window.location.search).get("figure") || ""
@@ -104,9 +159,12 @@ function App() {
 
   const onNavigate = (next, city = "") => {
     const url = new URL(window.location.href);
+    if (url.pathname.startsWith("/sky") && next !== "sky") {
+      url.pathname = "/";
+    }
     if (next === "home") url.searchParams.delete("view");
     else url.searchParams.set("view", next);
-    if (["whyhere", "throughtime", "twins"].includes(next) && city)
+    if (["whyhere", "throughtime", "twins", "sky"].includes(next) && city)
       url.searchParams.set("city", city);
     else url.searchParams.delete("city");
     if (next === "footsteps" && city) url.searchParams.set("figure", city);
@@ -140,8 +198,14 @@ function App() {
   useEffect(() => {
     const restore = () => {
       generation.current++;
-      setView(routeView());
-      setWhyCity(new URLSearchParams(window.location.search).get("city") || "");
+      const nextView = routeView();
+      setView(nextView);
+      setFlyoverReq(getFlyoverRequest());
+      setWhyCity(
+        nextView === "sky"
+          ? getSkyCityFromLocation()
+          : new URLSearchParams(window.location.search).get("city") || ""
+      );
       setFootstepsFigure(
         new URLSearchParams(window.location.search).get("figure") || ""
       );
@@ -184,6 +248,17 @@ function App() {
   };
 
   const renderView = () => {
+    if (view === "sky")
+      return (
+        <Suspense fallback={<ViewFallback />}>
+          <MySkyRightNow
+            key={whyCity || "default"}
+            initialCity={whyCity}
+            onHome={() => onNavigate("home")}
+            onOpenMenu={() => setDrawerOpen(true)}
+          />
+        </Suspense>
+      );
     if (view === "footsteps")
       return (
         <Suspense fallback={<ViewFallback />}>
@@ -405,9 +480,45 @@ function App() {
     );
   };
 
+  if (flyoverReq?.clean) {
+    return (
+      <Suspense fallback={<ViewFallback />}>
+        <OrbitFlyover
+          lat={flyoverReq.lat}
+          lng={flyoverReq.lng}
+          title={flyoverReq.title}
+          subtitle={flyoverReq.subtitle}
+          country={flyoverReq.country}
+          aspect={flyoverReq.aspect}
+          cinematicMode
+        />
+      </Suspense>
+    );
+  }
+
   return (
     <>
       {renderView()}
+      {flyoverReq && (
+        <Suspense fallback={null}>
+          <OrbitFlyover
+            lat={flyoverReq.lat}
+            lng={flyoverReq.lng}
+            title={flyoverReq.title}
+            subtitle={flyoverReq.subtitle}
+            country={flyoverReq.country}
+            aspect={flyoverReq.aspect}
+            onClose={() => {
+              setFlyoverReq(null);
+              const url = new URL(window.location.href);
+              url.searchParams.delete("flyover");
+              url.searchParams.delete("clean");
+              url.searchParams.delete("aspect");
+              window.history.replaceState({}, "", url);
+            }}
+          />
+        </Suspense>
+      )}
       <MobileNavBar
         current={view === "detail" ? "grid" : view}
         drawerOpen={drawerOpen}

@@ -1,0 +1,649 @@
+.sky-page {
+  min-height: 100vh;
+  background: radial-gradient(circle at 20% 0%, #163026 0%, #0b1612 52%, #070e0b 100%);
+  color: #edf5ef;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  padding-bottom: 96px;
+}
+
+.sky-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 20px 8px;
+}
+
+.sky-back-btn,
+.sky-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(200, 230, 74, 0.25);
+  background: rgba(16, 33, 28, 0.72);
+  color: #edf5ef;
+  border-radius: 999px;
+  padding: 9px 15px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.sky-back-btn:hover,
+.sky-menu-btn:hover {
+  border-color: rgba(200, 230, 74, 0.65);
+  background: rgba(24, 49, 41, 0.9);
+}
+
+.sky-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #c8e64a;
+}
+
+.sky-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c8e64a;
+  box-shadow: 0 0 0 0 rgba(200, 230, 74, 0.65);
+  animation: skyPulse 1.8s infinite;
+}
+
+@keyframes skyPulse {
+  0% { box-shadow: 0 0 0 0 rgba(200, 230, 74, 0.65); }
+  70% { box-shadow: 0 0 0 9px rgba(200, 230, 74, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(200, 230, 74, 0); }
+}
+
+.sky-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 20px 0;
+}
+
+.sky-hero-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.sky-eyebrow {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #c8e64a;
+}
+
+.sky-hero-head h1 {
+  margin: 0;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(2.1rem, 4.4vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+
+.sky-hero-head h1 em {
+  color: #dfeb99;
+  font-style: italic;
+}
+
+.sky-subtitle {
+  margin: 8px 0 0;
+  color: #a9bfb1;
+  font-size: 14px;
+  max-width: 620px;
+}
+
+.sky-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.sky-gps-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: #c8e64a;
+  color: #0b1612;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.sky-gps-btn:hover {
+  background: #d8f26a;
+  transform: translateY(-1px);
+}
+
+.sky-gps-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.sky-search-wrap {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 380px;
+}
+
+.sky-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(16, 33, 28, 0.85);
+  border-radius: 999px;
+  padding: 0 14px;
+}
+
+.sky-search-box input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #edf5ef;
+  padding: 10px 0;
+  font-size: 13px;
+  outline: none;
+}
+
+.sky-search-box input::placeholder {
+  color: #849d8e;
+}
+
+.sky-search-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background: #10211c;
+  border: 1px solid rgba(200, 230, 74, 0.25);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.sky-search-option {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  background: transparent;
+  color: #edf5ef;
+  padding: 9px 12px;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sky-search-option:hover {
+  background: rgba(200, 230, 74, 0.12);
+}
+
+.sky-search-option small {
+  color: #93ad9c;
+  font-size: 11px;
+}
+
+.sky-privacy-note {
+  font-size: 11px;
+  color: #849d8e;
+  margin-left: auto;
+}
+
+.sky-chip-rail {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0 14px;
+  scrollbar-width: thin;
+}
+
+.sky-chip {
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(16, 33, 28, 0.72);
+  color: #d7e5dc;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.sky-chip:hover {
+  border-color: rgba(200, 230, 74, 0.5);
+  color: #fff;
+}
+
+.sky-chip.is-active {
+  background: rgba(200, 230, 74, 0.18);
+  border-color: #c8e64a;
+  color: #dfeb99;
+}
+
+.sky-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.sky-card {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(16, 33, 28, 0.86);
+  border-radius: 22px;
+  padding: 20px;
+  backdrop-filter: blur(12px);
+}
+
+.sky-spotlight {
+  border-color: rgba(200, 230, 74, 0.34);
+  background: linear-gradient(160deg, rgba(25, 52, 41, 0.95) 0%, rgba(12, 26, 21, 0.95) 100%);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.sky-spotlight-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.sky-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(200, 230, 74, 0.15);
+  color: #dfeb99;
+  border: 1px solid rgba(200, 230, 74, 0.35);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sky-dist-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: #c8e64a;
+}
+
+.sky-spotlight h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.sky-route-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #dfeb99;
+  margin: 6px 0 14px;
+}
+
+.sky-route-banner.is-muted {
+  color: #93ad9c;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.sky-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.sky-stat-box {
+  background: rgba(7, 16, 13, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.sky-stat-box span {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8da698;
+  margin-bottom: 3px;
+}
+
+.sky-stat-box strong {
+  font-size: 14px;
+  color: #f3f9f5;
+  font-weight: 700;
+}
+
+.sky-spotlight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sky-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: #c8e64a;
+  color: #0b1612;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sky-share-btn:hover {
+  background: #d8f26a;
+}
+
+.sky-aircraft-meta {
+  font-size: 12px;
+  color: #a9bfb1;
+}
+
+/* Mini-Radar */
+.sky-radar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.sky-radar-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #a9bfb1;
+}
+
+.sky-radar-header strong {
+  color: #edf5ef;
+}
+
+.sky-radar-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(35, 80, 62, 0.42) 0%, rgba(11, 24, 19, 0.96) 72%);
+  border: 1px solid rgba(200, 230, 74, 0.28);
+  overflow: hidden;
+}
+
+.sky-radar-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(200, 230, 74, 0.22) 0deg, rgba(200, 230, 74, 0.04) 48deg, transparent 78deg);
+  animation: skySweep 5.5s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes skySweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.sky-radar-svg {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sky-radar-blip {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.sky-radar-blip:hover {
+  opacity: 1;
+}
+
+.sky-radar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  font-size: 11px;
+  color: #9bb1a3;
+}
+
+.sky-legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+/* Toolbar & Flight List */
+.sky-list-section {
+  margin-top: 18px;
+}
+
+.sky-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.sky-filter-tabs,
+.sky-refresh-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sky-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(16, 33, 28, 0.78);
+  color: #d7e5dc;
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sky-pill-btn.is-active {
+  border-color: #c8e64a;
+  background: rgba(200, 230, 74, 0.16);
+  color: #dfeb99;
+}
+
+.sky-radius-select {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(16, 33, 28, 0.9);
+  color: #edf5ef;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sky-flight-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.sky-flight-card {
+  width: 100%;
+  text-align: left;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(16, 33, 28, 0.8);
+  color: #edf5ef;
+  border-radius: 16px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s, background 0.15s;
+}
+
+.sky-flight-card:hover {
+  border-color: rgba(200, 230, 74, 0.45);
+  transform: translateY(-1px);
+}
+
+.sky-flight-card.is-selected {
+  border-color: #c8e64a;
+  background: rgba(29, 58, 46, 0.92);
+}
+
+.sky-flight-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.sky-flight-card-head strong {
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.sky-flight-card-head span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #c8e64a;
+  white-space: nowrap;
+}
+
+.sky-flight-route {
+  font-size: 12px;
+  color: #dfeb99;
+  margin-bottom: 8px;
+  min-height: 16px;
+}
+
+.sky-flight-route.is-muted {
+  color: #849d8e;
+}
+
+.sky-flight-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11px;
+  color: #b4c8bc;
+}
+
+.sky-error-box,
+.sky-empty-box {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(16, 33, 28, 0.78);
+  border-radius: 18px;
+  padding: 24px;
+  text-align: center;
+  color: #c9d9cf;
+}
+
+.sky-spin {
+  animation: skySpin 0.9s linear infinite;
+}
+
+@keyframes skySpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.sky-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  background: #c8e64a;
+  color: #0b1612;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.sky-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #93ad9c;
+}
+
+.sky-summary-strip strong {
+  color: #edf5ef;
+}
+
+@media (max-width: 900px) {
+  .sky-main-grid {
+    grid-template-columns: 1fr;
+  }
+  .sky-privacy-note {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .sky-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

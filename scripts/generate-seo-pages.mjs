@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { SKY_PRESET_CITIES } from "../src/data/skyCities.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -1862,6 +1863,7 @@ function main() {
       <h2>Explore ${landmarks.length + whyHere.length + throughTime.length + connections.length + journeys.length + footsteps.length + borders.length + whereInWorld.length} Geography &amp; History Stories</h2>
       <p>Every guide below is free to read, search, and project in class—or launch the interactive audio guide, Daily City Guess, and 5-Minute Classroom Bell-Ringer.</p>
       <div class="related-grid" style="margin-top:16px;">
+        <a class="related-card" href="/explore/sky/"><span class="related-meta">NEW · Free Live ADS-B Radar</span><strong>My Sky Right Now — Live Flights Overhead →</strong></a>
         <a class="related-card" href="/explore/where-in-the-world/"><span class="related-meta">NEW · 365 Real Photos + 3D Pin Drop</span><strong>Where in the World? Daily Game →</strong></a>
         <a class="related-card" href="/explore/footsteps/"><span class="related-meta">3D Globe · 365 Trailblazers</span><strong>365 Footsteps of History →</strong></a>
         <a class="related-card" href="/explore/borders/"><span class="related-meta">NEW · 40 Map Quirks</span><strong>Borders &amp; Geographic Oddities →</strong></a>
@@ -1912,6 +1914,107 @@ function main() {
       bodyHtml: hubBody,
       ctaHref: "/?view=whereintheworld",
       ctaLabel: "Play Today’s Photo Challenge",
+    })
+  );
+
+  // 7b. My Sky Right Now — Live Overhead Flights SEO Hub & City Landing Pages
+  const skyCityLinks = SKY_PRESET_CITIES.map((city) => ({
+    city,
+    href: `/explore/sky/${city.slug}/`,
+  }));
+  sitemapUrls.push({ loc: `${SITE}/sky`, changefreq: "daily", priority: "0.9" });
+  sitemapUrls.push({ loc: `${SITE}/explore/sky/`, changefreq: "daily", priority: "0.85" });
+  for (const { city, href } of skyCityLinks) {
+    sitemapUrls.push({ loc: `${SITE}${href}`, changefreq: "daily", priority: "0.8" });
+    const cityBody = `
+      <article class="article-card">
+        <h2>Live Aircraft Flying Above ${esc(city.name)}, ${esc(city.country)}</h2>
+        <p>${esc(city.tagline)}</p>
+        <div class="fact-grid">
+          <div class="fact-box"><span>Airports Served</span><strong>${esc(city.airports)}</strong></div>
+          <div class="fact-box"><span>Coordinates</span><strong>${city.lat.toFixed(2)}° ${city.lat >= 0 ? "N" : "S"}, ${Math.abs(city.lng).toFixed(2)}° ${city.lng >= 0 ? "E" : "W"}</strong></div>
+          <div class="fact-box"><span>Cost &amp; Account</span><strong>100% Free · No Login</strong></div>
+        </div>
+        <p style="margin-top:16px;">Launch the live overhead radar for <strong>${esc(city.name)}</strong> to see the closest commercial and private aircraft flying above you right now, complete with origin-to-destination routes (validated along the great-circle corridor), altitude, ground speed, aircraft model, and a 1-tap 9:16 share card.</p>
+        <p style="margin-top:16px;"><a class="btn-primary" href="/?view=sky&amp;city=${esc(city.slug)}" style="display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:#c8e64a;color:#0b1612;font-weight:700;text-decoration:none;">Launch Live Radar Over ${esc(city.name)} →</a></p>
+      </article>
+      <article class="article-card">
+        <h2>Explore Other Live City Skies</h2>
+        <div class="related-grid">${skyCityLinks
+          .filter((x) => x.city.slug !== city.slug)
+          .map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">${esc(x.city.airports)} · ${esc(x.city.country)}</span><strong>Live Flights Over ${esc(x.city.name)} →</strong></a>`)
+          .join("")}</div>
+      </article>
+    `;
+    writeHtml(
+      outRoot,
+      href,
+      pageShell({
+        title: `Live Flights Over ${city.name} Right Now (${city.airports}) — My Sky Radar | Geonauts Guide`,
+        description: `See real aircraft flying above ${city.name}, ${city.country} (${city.airports}) right now. Free live radar with routes, altitude, speed, aircraft model, and shareable 9:16 sky cards.`,
+        canonicalPath: href,
+        image: "/icon-512.png",
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: `My Sky Right Now — ${city.name}`,
+          url: `${SITE}${href}`,
+          applicationCategory: "ReferenceApplication",
+          operatingSystem: "Any",
+          isAccessibleForFree: true,
+          areaServed: {
+            "@type": "City",
+            name: city.name,
+            geo: {
+              "@type": "GeoCoordinates",
+              latitude: city.lat,
+              longitude: city.lng,
+            },
+          },
+        },
+        eyebrow: `My Sky Right Now · ${city.airports}`,
+        h1: `Live Flights Over ${city.name}`,
+        lead: city.tagline,
+        bodyHtml: cityBody,
+        ctaHref: `/?view=sky&city=${city.slug}`,
+        ctaLabel: `Open Live ${city.name} Radar`,
+      })
+    );
+  }
+  const skyHubBody = `
+    <article class="article-card">
+      <h2>Track Real Aircraft Overhead — Free, No Login, Zero Ads</h2>
+      <p>Use your browser’s private GPS location (never stored) or jump straight into any of our ${skyCityLinks.length} major global aviation hubs to inspect the closest plane flying overhead right now, its verified corridor route, aircraft model, altitude, and ground speed.</p>
+      <p style="margin-top:16px;"><a class="btn-primary" href="/sky" style="display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:#c8e64a;color:#0b1612;font-weight:700;text-decoration:none;">Open Live Overhead Flight Radar →</a></p>
+    </article>
+    <article class="article-card">
+      <h2>${skyCityLinks.length} Global City Radar Hubs</h2>
+      <div class="related-grid">${skyCityLinks
+        .map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">${esc(x.city.airports)} · ${esc(x.city.country)}</span><strong>${esc(x.city.name)} Live Sky →</strong></a>`)
+        .join("")}</div>
+    </article>
+  `;
+  writeHtml(
+    outRoot,
+    "/explore/sky/",
+    pageShell({
+      title: "My Sky Right Now — Live Overhead Flight Radar for 15 World Cities | Geonauts Guide",
+      description:
+        "Free, zero-login live flight radar showing real aircraft flying overhead above your GPS location or 15 global hubs including New York, London, Tokyo, Atlanta, Dallas, Delhi, and Raleigh.",
+      canonicalPath: "/explore/sky/",
+      image: "/icon-512.png",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "My Sky Right Now — Global City Flight Radar Hubs",
+        url: `${SITE}/explore/sky/`,
+      },
+      eyebrow: "Live Overhead Aviation Radar",
+      h1: "My Sky Right Now",
+      lead: "Real aircraft flying directly above your location or 15 global aviation hubs — free, private, zero login, with 1-tap 9:16 share cards.",
+      bodyHtml: skyHubBody,
+      ctaHref: "/sky",
+      ctaLabel: "Open Live Flight Radar",
     })
   );
 

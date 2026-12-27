@@ -2,6 +2,7 @@ import express from 'express';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { handleApi, landmarkImage, landmarkNarration } from './handlers.js';
+import { skyFlights } from './skyFlights.js';
 import assetlinks from '../api/assetlinks.js';
 
 export const app = express();
@@ -22,6 +23,7 @@ app.get('/healthz', (req, res) => res.json({ status: 'ok' }));
 app.get(['/.well-known/assetlinks.json', '/api/assetlinks'], assetlinks);
 app.get('/api/landmark-image', landmarkImage);
 app.get('/api/narration', landmarkNarration);
+app.get('/api/sky-flights', skyFlights);
 app.all('/api/:action', (req, res) => handleApi(req.params.action, req, res));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Unknown API endpoint.' }));
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));

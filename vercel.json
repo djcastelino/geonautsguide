@@ -15,6 +15,14 @@
     {
       "source": "/pinterest-media/:path*",
       "destination": "https://reels.192-227-172-231.sslip.io/pinterest/:path*"
+    },
+    {
+      "source": "/sky",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/sky/:city",
+      "destination": "/index.html"
     }
   ],
   "headers": [

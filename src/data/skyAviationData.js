@@ -1,0 +1,230 @@
+// Shared ICAO aircraft type & airline prefix lookup table (importable by Node & browser)
+
+export const AIRCRAFT_TYPES = {
+  // Boeing widebodies
+  B744: 'Boeing 747-400',
+  B748: 'Boeing 747-8',
+  B762: 'Boeing 767-200',
+  B763: 'Boeing 767-300',
+  B764: 'Boeing 767-400ER',
+  B772: 'Boeing 777-200',
+  B77L: 'Boeing 777-200LR',
+  B773: 'Boeing 777-300',
+  B77W: 'Boeing 777-300ER',
+  B788: 'Boeing 787-8 Dreamliner',
+  B789: 'Boeing 787-9 Dreamliner',
+  B78X: 'Boeing 787-10 Dreamliner',
+  // Boeing narrowbodies
+  B712: 'Boeing 717-200',
+  B733: 'Boeing 737-300',
+  B734: 'Boeing 737-400',
+  B735: 'Boeing 737-500',
+  B736: 'Boeing 737-600',
+  B737: 'Boeing 737-700',
+  B738: 'Boeing 737-800',
+  B739: 'Boeing 737-900',
+  B37M: 'Boeing 737 MAX 7',
+  B38M: 'Boeing 737 MAX 8',
+  B39M: 'Boeing 737 MAX 9',
+  B3XM: 'Boeing 737 MAX 10',
+  B752: 'Boeing 757-200',
+  B753: 'Boeing 757-300',
+  // Airbus widebodies
+  A306: 'Airbus A300-600',
+  A310: 'Airbus A310',
+  A332: 'Airbus A330-200',
+  A333: 'Airbus A330-300',
+  A338: 'Airbus A330-800neo',
+  A339: 'Airbus A330-900neo',
+  A342: 'Airbus A340-200',
+  A343: 'Airbus A340-300',
+  A345: 'Airbus A340-500',
+  A346: 'Airbus A340-600',
+  A359: 'Airbus A350-900',
+  A35K: 'Airbus A350-1000',
+  A388: 'Airbus A380-800',
+  // Airbus narrowbodies
+  A318: 'Airbus A318',
+  A319: 'Airbus A319',
+  A19N: 'Airbus A319neo',
+  A320: 'Airbus A320',
+  A20N: 'Airbus A320neo',
+  A321: 'Airbus A321',
+  A21N: 'Airbus A321neo',
+  BCS1: 'Airbus A220-100',
+  BCS3: 'Airbus A220-300',
+  // Regional jets & turboprops
+  E135: 'Embraer ERJ-135',
+  E145: 'Embraer ERJ-145',
+  E170: 'Embraer E170',
+  E75L: 'Embraer E175',
+  E75S: 'Embraer E175',
+  E190: 'Embraer E190',
+  E195: 'Embraer E195',
+  E290: 'Embraer E190-E2',
+  E295: 'Embraer E195-E2',
+  E35L: 'Embraer Legacy 650',
+  CRJ2: 'Bombardier CRJ-200',
+  CRJ7: 'Bombardier CRJ-700',
+  CRJ9: 'Bombardier CRJ-900',
+  CRJX: 'Bombardier CRJ-1000',
+  DH8A: 'Dash 8-100',
+  DH8B: 'Dash 8-200',
+  DH8C: 'Dash 8-300',
+  DH8D: 'Dash 8 Q400',
+  AT72: 'ATR 72',
+  AT76: 'ATR 72-600',
+  AT45: 'ATR 42-500',
+  // Cargo / tri-jets
+  MD11: 'McDonnell Douglas MD-11',
+  MD82: 'McDonnell Douglas MD-82',
+  MD88: 'McDonnell Douglas MD-88',
+  DC10: 'Douglas DC-10',
+  // Business jets & general aviation
+  CL30: 'Bombardier Challenger 300',
+  CL35: 'Bombardier Challenger 350',
+  CL60: 'Bombardier Challenger 600',
+  GL5T: 'Bombardier Global 5000',
+  GLEX: 'Bombardier Global Express',
+  GL7T: 'Bombardier Global 7500',
+  G280: 'Gulfstream G280',
+  GLF4: 'Gulfstream G-IV',
+  GLF5: 'Gulfstream G550',
+  GLF6: 'Gulfstream G650',
+  GA5C: 'Gulfstream G500',
+  GA6C: 'Gulfstream G600',
+  C525: 'Cessna CitationJet',
+  C56X: 'Cessna Citation Excel',
+  C68A: 'Cessna Citation Latitude',
+  C700: 'Cessna Citation Longitude',
+  LJ45: 'Learjet 45',
+  LJ60: 'Learjet 60',
+  FA7X: 'Dassault Falcon 7X',
+  F900: 'Dassault Falcon 900',
+  F2TH: 'Dassault Falcon 2000',
+  PC12: 'Pilatus PC-12',
+  PC24: 'Pilatus PC-24',
+  TBM9: 'Daher TBM 900',
+  SR22: 'Cirrus SR22',
+  C172: 'Cessna 172 Skyhawk',
+  C182: 'Cessna 182 Skylane',
+  C208: 'Cessna 208 Caravan',
+  PA28: 'Piper PA-28 Cherokee',
+  BE20: 'Beechcraft King Air 200',
+  BE35: 'Beechcraft Bonanza',
+  B350: 'Beechcraft King Air 350',
+  EC35: 'Airbus H135 Helicopter',
+  R44: 'Robinson R44 Helicopter',
+  S76: 'Sikorsky S-76 Helicopter',
+};
+
+export const AIRLINE_PREFIXES = {
+  AAL: { name: 'American Airlines', iata: 'AA' },
+  ACA: { name: 'Air Canada', iata: 'AC' },
+  AFR: { name: 'Air France', iata: 'AF' },
+  AIC: { name: 'Air India', iata: 'AI' },
+  AMX: { name: 'Aeroméxico', iata: 'AM' },
+  ANA: { name: 'ANA', iata: 'NH' },
+  ASA: { name: 'Alaska Airlines', iata: 'AS' },
+  ASH: { name: 'Mesa Airlines', iata: 'YV' },
+  AUA: { name: 'Austrian Airlines', iata: 'OS' },
+  AVA: { name: 'Avianca', iata: 'AV' },
+  AWI: { name: 'Air Wisconsin', iata: 'ZW' },
+  AZA: { name: 'ITA Airways', iata: 'AZ' },
+  BAW: { name: 'British Airways', iata: 'BA' },
+  BEL: { name: 'Brussels Airlines', iata: 'SN' },
+  CCA: { name: 'Air China', iata: 'CA' },
+  CES: { name: 'China Eastern', iata: 'MU' },
+  CFG: { name: 'Condor', iata: 'DE' },
+  CLX: { name: 'Cargolux', iata: 'CV' },
+  CMP: { name: 'Copa Airlines', iata: 'CM' },
+  CPA: { name: 'Cathay Pacific', iata: 'CX' },
+  CSN: { name: 'China Southern', iata: 'CZ' },
+  DAL: { name: 'Delta Air Lines', iata: 'DL' },
+  DLH: { name: 'Lufthansa', iata: 'LH' },
+  EDV: { name: 'Endeavor Air', iata: '9E' },
+  EIN: { name: 'Aer Lingus', iata: 'EI' },
+  EJA: { name: 'NetJets', iata: '1I' },
+  ENY: { name: 'Envoy Air', iata: 'MQ' },
+  ETD: { name: 'Etihad Airways', iata: 'EY' },
+  ETH: { name: 'Ethiopian Airlines', iata: 'ET' },
+  EVA: { name: 'EVA Air', iata: 'BR' },
+  EZY: { name: 'easyJet', iata: 'U2' },
+  FDX: { name: 'FedEx Express', iata: 'FX' },
+  FFT: { name: 'Frontier Airlines', iata: 'F9' },
+  FIN: { name: 'Finnair', iata: 'AY' },
+  GEC: { name: 'Lufthansa Cargo', iata: 'LH' },
+  GJS: { name: 'GoJet Airlines', iata: 'G7' },
+  GTI: { name: 'Atlas Air', iata: '5Y' },
+  HAL: { name: 'Hawaiian Airlines', iata: 'HA' },
+  IBE: { name: 'Iberia', iata: 'IB' },
+  ICE: { name: 'Icelandair', iata: 'FI' },
+  IGO: { name: 'IndiGo', iata: '6E' },
+  JAI: { name: 'Jet Airways', iata: '9W' },
+  JAL: { name: 'Japan Airlines', iata: 'JL' },
+  JBU: { name: 'JetBlue', iata: 'B6' },
+  JIA: { name: 'PSA Airlines', iata: 'OH' },
+  KAL: { name: 'Korean Air', iata: 'KE' },
+  KLM: { name: 'KLM', iata: 'KL' },
+  LAN: { name: 'LATAM Airlines', iata: 'LA' },
+  LOT: { name: 'LOT Polish Airlines', iata: 'LO' },
+  LXJ: { name: 'Flexjet', iata: '' },
+  NAX: { name: 'Norwegian Air', iata: 'DY' },
+  NKS: { name: 'Spirit Airlines', iata: 'NK' },
+  NOZ: { name: 'Norwegian', iata: 'DY' },
+  PAL: { name: 'Philippine Airlines', iata: 'PR' },
+  PDT: { name: 'Piedmont Airlines', iata: 'PT' },
+  QFA: { name: 'Qantas', iata: 'QF' },
+  QTR: { name: 'Qatar Airways', iata: 'QR' },
+  QXE: { name: 'Horizon Air', iata: 'QX' },
+  RPA: { name: 'Republic Airways', iata: 'YX' },
+  RYR: { name: 'Ryanair', iata: 'FR' },
+  SAS: { name: 'SAS', iata: 'SK' },
+  SEJ: { name: 'SpiceJet', iata: 'SG' },
+  SIA: { name: 'Singapore Airlines', iata: 'SQ' },
+  SKW: { name: 'SkyWest Airlines', iata: 'OO' },
+  SWA: { name: 'Southwest Airlines', iata: 'WN' },
+  SWR: { name: 'SWISS', iata: 'LX' },
+  TAP: { name: 'TAP Air Portugal', iata: 'TP' },
+  THA: { name: 'Thai Airways', iata: 'TG' },
+  THY: { name: 'Turkish Airlines', iata: 'TK' },
+  UAE: { name: 'Emirates', iata: 'EK' },
+  UAL: { name: 'United Airlines', iata: 'UA' },
+  UPS: { name: 'UPS Airlines', iata: '5X' },
+  VIR: { name: 'Virgin Atlantic', iata: 'VS' },
+  VOZ: { name: 'Virgin Australia', iata: 'VA' },
+  VTI: { name: 'Vistara', iata: 'UK' },
+  WJA: { name: 'WestJet', iata: 'WS' },
+  WZZ: { name: 'Wizz Air', iata: 'W6' },
+};
+
+const COMMERCIAL_CALLSIGN_RE = /^[A-Z]{3}\d[A-Z0-9]{0,4}$/;
+
+export function resolveAircraftType(icaoType) {
+  const code = String(icaoType || '').trim().toUpperCase();
+  if (!code) return 'Aircraft';
+  return AIRCRAFT_TYPES[code] || code;
+}
+
+export function resolveAirlineFromCallsign(callsign) {
+  const cs = String(callsign || '').trim().toUpperCase();
+  if (cs.length < 4) return null;
+  const prefix = cs.slice(0, 3);
+  if (!/^[A-Z]{3}$/.test(prefix)) return null;
+  return AIRLINE_PREFIXES[prefix] || null;
+}
+
+export function isLikelyCommercialCallsign(callsign) {
+  const cs = String(callsign || '').trim().toUpperCase();
+  return COMMERCIAL_CALLSIGN_RE.test(cs);
+}
+
+export function formatFlightNumber(callsign, airline) {
+  const cs = String(callsign || '').trim().toUpperCase();
+  if (!cs) return 'Unknown';
+  const match = cs.match(/^[A-Z]{3}(\d[A-Z0-9]*)$/);
+  if (match && airline?.iata) {
+    return `${airline.iata}${match[1]}`;
+  }
+  return cs;
+}

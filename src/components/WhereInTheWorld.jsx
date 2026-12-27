@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Camera,
@@ -9,6 +9,7 @@ import {
   Headphones,
   Loader2,
   MapPin,
+  Orbit,
   Pause,
   Play,
   RotateCcw,
@@ -23,6 +24,8 @@ import land from "../data/connection-land.json";
 import { createDialogueBlob } from "../services/backend";
 import { trackUmami } from "../utils/analytics";
 import "./WhereInTheWorld.css";
+
+const OrbitFlyover = lazy(() => import("./OrbitFlyover"));
 
 const MAX_GUESSES = 4;
 const BULLSEYE_KM = 175;
@@ -613,6 +616,7 @@ export default function WhereInTheWorld({ onNavigate }) {
   const [zoomStage, setZoomStage] = useState(1);
   const [inputMode, setInputMode] = useState("city");
   const [query, setQuery] = useState("");
+  const [showFlyover, setShowFlyover] = useState(false);
   const [guesses, setGuesses] = useState([]);
   const [won, setWon] = useState(false);
   const [revealed, setRevealed] = useState(false);
@@ -1190,6 +1194,16 @@ export default function WhereInTheWorld({ onNavigate }) {
                   {challenged ? <Check size={16} /> : <Swords size={16} />}
                   {challenged ? "Challenge Link Copied!" : "Challenge a Friend"}
                 </button>
+                <button
+                  type="button"
+                  className="witw-challenge-btn"
+                  onClick={() => {
+                    trackUmami("flyover_opened", { landmark: currentItem.city, source: "where_in_world" });
+                    setShowFlyover(true);
+                  }}
+                >
+                  <Orbit size={16} /> 3D Flyover Reveal
+                </button>
               </div>
             </div>
 
@@ -1292,6 +1306,18 @@ export default function WhereInTheWorld({ onNavigate }) {
           </section>
         )}
       </div>
+      {showFlyover && currentItem && (
+        <Suspense fallback={null}>
+          <OrbitFlyover
+            lat={currentItem.lat}
+            lng={currentItem.lng}
+            title={currentItem.city}
+            subtitle={`Day #${currentItem.dayOfYear} Mystery`}
+            country={currentItem.country || ""}
+            onClose={() => setShowFlyover(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

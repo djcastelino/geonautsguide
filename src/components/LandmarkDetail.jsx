@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Headphones,
+  Orbit,
   Pause,
   Play,
   Square,
@@ -9,7 +10,10 @@ import {
 import LandmarkImage from "./LandmarkImage";
 import { createNarrationPlayback } from "../services/narrationPlayback";
 import { createSpeechBlob } from "../services/backend";
-import { useState, useRef, useEffect } from "react";
+import { trackUmami } from "../utils/analytics";
+import { lazy, Suspense, useState, useRef, useEffect } from "react";
+
+const OrbitFlyover = lazy(() => import("./OrbitFlyover"));
 
 const speechBlobCache = new Map();
 
@@ -38,6 +42,7 @@ function LandmarkDetail({
   const [musicEnabled, setMusicEnabled] = useState(false);
   const musicEnabledRef = useRef(false);
   const [musicError, setMusicError] = useState("");
+  const [showFlyover, setShowFlyover] = useState(false);
 
   const stopBrowserVoice = () => {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -336,6 +341,17 @@ function LandmarkDetail({
             >
               View on map <ArrowUpRight size={16} />
             </a>
+            <button
+              type="button"
+              className="journal-player-stop"
+              style={{ marginTop: 8, display: "inline-flex", alignItems: "center", gap: 6 }}
+              onClick={() => {
+                trackUmami("flyover_opened", { landmark: landmark.name, source: "landmark_detail" });
+                setShowFlyover(true);
+              }}
+            >
+              <Orbit size={15} /> Launch 3D Orbit-to-Ground Flyover
+            </button>
           </section>
         </div>
         <aside className="journal-player">
@@ -439,6 +455,18 @@ function LandmarkDetail({
           </span>
         </aside>
       </div>
+      {showFlyover && (
+        <Suspense fallback={null}>
+          <OrbitFlyover
+            lat={landmark.coordinates.lat}
+            lng={landmark.coordinates.lng}
+            title={landmark.name}
+            subtitle={landmark.city || ""}
+            country={landmark.country || ""}
+            onClose={() => setShowFlyover(false)}
+          />
+        </Suspense>
+      )}
     </article>
   );
 }

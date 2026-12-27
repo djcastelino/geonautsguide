@@ -121,6 +121,12 @@ const DRAWER_SECTIONS = [
     title: "Lab",
     items: [
       {
+        id: "sky",
+        label: "My Sky Right Now",
+        subtitle: "Live flights overhead near any city",
+        icon: Plane,
+      },
+      {
         id: "twins",
         label: "Hometown Earth Twins",
         subtitle: "Your antipode, latitude & climate twins",
