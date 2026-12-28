@@ -15,11 +15,93 @@ const ROUTE_CACHE_HIT_TTL_MS = 12 * 60 * 60 * 1000;
 const ROUTE_CACHE_MISS_TTL_MS = 30 * 60 * 1000;
 const ROUTE_CACHE_MAX = 1500;
 const SKY_RATE_LIMIT = { limit: 60, windowMs: 5 * 60 * 1000 };
+const PROVIDER_COOLDOWN_MS = 5 * 60 * 1000;
+const RESPONSE_CACHE_TTL_MS = 5 * 60 * 1000;
+const RESPONSE_CACHE_MAX = 200;
 
 const routeCache = new Map();
+const responseCache = new Map();
+const providerCooldownUntil = {
+  'adsb.lol': 0,
+  'adsb.fi': 0,
+};
 
 export function clearSkyCaches() {
   routeCache.clear();
+  responseCache.clear();
+  providerCooldownUntil['adsb.lol'] = 0;
+  providerCooldownUntil['adsb.fi'] = 0;
+}
+
+function getCachedResponse(cacheKey) {
+  const entry = responseCache.get(cacheKey);
+  if (!entry) return null;
+  if (Date.now() - entry.cachedAt > RESPONSE_CACHE_TTL_MS) {
+    responseCache.delete(cacheKey);
+    return null;
+  }
+  return entry.payload;
+}
+
+function setCachedResponse(cacheKey, payload) {
+  if (responseCache.size >= RESPONSE_CACHE_MAX) {
+    const oldestKey = responseCache.keys().next().value;
+    if (oldestKey !== undefined) responseCache.delete(oldestKey);
+  }
+  responseCache.delete(cacheKey);
+  responseCache.set(cacheKey, { cachedAt: Date.now(), payload });
+}
+
+function cleanAircraftDesc(raw) {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  return trimmed
+    .toLowerCase()
+    .replace(/\b([a-z])/g, (m) => m.toUpperCase());
+}
+
+async function fetchLiveAircraft(rLat, rLon, distNm) {
+  const providers = [
+    {
+      name: 'adsb.lol',
+      url: `https://api.adsb.lol/v2/point/${rLat}/${rLon}/${distNm}`,
+    },
+    {
+      name: 'adsb.fi',
+      url: `https://opendata.adsb.fi/api/v2/lat/${rLat}/lon/${rLon}/dist/${distNm}`,
+    },
+  ];
+  const errors = [];
+  for (const provider of providers) {
+    if (Date.now() < providerCooldownUntil[provider.name]) {
+      errors.push(`${provider.name} in cooldown`);
+      continue;
+    }
+    try {
+      const upstream = await fetch(provider.url, {
+        headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
+        signal: AbortSignal.timeout(7000),
+      });
+      if (upstream.status === 429) {
+        providerCooldownUntil[provider.name] = Date.now() + PROVIDER_COOLDOWN_MS;
+        errors.push(`${provider.name} HTTP 429`);
+        continue;
+      }
+      if (!upstream.ok) {
+        errors.push(`${provider.name} HTTP ${upstream.status}`);
+        continue;
+      }
+      const raw = await upstream.json();
+      const aircraft = Array.isArray(raw?.ac)
+        ? raw.ac
+        : (Array.isArray(raw?.aircraft) ? raw.aircraft : []);
+      return { provider: provider.name, aircraft };
+    } catch (err) {
+      errors.push(`${provider.name} ${err?.message || 'timeout'}`);
+    }
+  }
+  throw new Error(errors.join('; ') || 'All live ADS-B providers unavailable');
 }
 
 export function haversineMiles(lat1, lon1, lat2, lon2) {
@@ -108,7 +190,11 @@ export function normalizeAircraft(ac, centerLat, centerLon) {
   const airlineInfo = resolveAirlineFromCallsign(rawFlight);
   const flightCode = formatFlightNumber(rawFlight || callsign, airlineInfo);
   const aircraftCode = typeof ac.t === 'string' ? ac.t.trim().toUpperCase() : '';
-  const aircraftType = resolveAircraftType(aircraftCode);
+  const resolvedType = resolveAircraftType(aircraftCode);
+  const aircraftType =
+    resolvedType === aircraftCode && typeof ac.desc === 'string' && ac.desc.trim()
+      ? cleanAircraftDesc(ac.desc)
+      : resolvedType;
   const isCommercial = Boolean(airlineInfo) || isLikelyCommercialCallsign(rawFlight);
 
   return {
@@ -135,6 +221,7 @@ export function normalizeAircraft(ac, centerLat, centerLon) {
     verticalStatus,
     squawk: typeof ac.squawk === 'string' ? ac.squawk.trim() : '',
     route: null,
+    routeStatus: isCommercial ? 'unverified' : 'private',
   };
 }
 
@@ -250,18 +337,17 @@ export async function skyFlights(req, res) {
   const rLat = Math.round(rawLat * 100) / 100;
   const rLon = Math.round(rawLon * 100) / 100;
 
-  let upstreamData;
+  const cacheKey = `${rLat},${rLon},${distNm}`;
+  let liveResult;
   try {
-    const upstream = await fetch(`https://api.adsb.lol/v2/point/${rLat}/${rLon}/${distNm}`, {
-      headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
-      signal: AbortSignal.timeout(7000),
-    });
-    if (!upstream.ok) {
-      throw new Error(`adsb.lol returned HTTP ${upstream.status}`);
-    }
-    upstreamData = await upstream.json();
+    liveResult = await fetchLiveAircraft(rLat, rLon, distNm);
   } catch (err) {
     console.warn('sky-flights upstream error:', err?.message || err);
+    const stalePayload = getCachedResponse(cacheKey);
+    if (stalePayload) {
+      res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=60');
+      return res.json({ ...stalePayload, stale: true });
+    }
     res.setHeader('Cache-Control', 'no-store');
     return res.status(503).json({
       error: 'Live flight radar is momentarily busy. Please tap Refresh in a few seconds.',
@@ -269,7 +355,7 @@ export async function skyFlights(req, res) {
     });
   }
 
-  const rawAircraft = Array.isArray(upstreamData?.ac) ? upstreamData.ac : [];
+  const rawAircraft = liveResult.aircraft;
   const normalized = rawAircraft
     .map((ac) => normalizeAircraft(ac, rLat, rLon))
     .filter(Boolean)
@@ -311,22 +397,37 @@ export async function skyFlights(req, res) {
           destination: routeData.destination,
           label: routeData.label,
         };
+        flight.routeStatus = 'verified';
       } else {
         flight.route = null;
+        flight.routeStatus = 'unverified';
       }
     });
   }
 
-  res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=30, stale-while-revalidate=60');
-  return res.json({
+  // Sort verified From -> To commercial flights ahead of unverified/private aircraft,
+  // closest-first within each group.
+  flights.sort((a, b) => {
+    const aVerified = a.route?.label ? 1 : 0;
+    const bVerified = b.route?.label ? 1 : 0;
+    if (bVerified !== aVerified) return bVerified - aVerified;
+    return a.distanceMi - b.distanceMi;
+  });
+
+  const payload = {
     lat: rLat,
     lon: rLon,
     distNm,
     radiusMi: Math.round(distNm * NM_TO_MI),
+    provider: liveResult.provider,
     updatedAt: new Date().toISOString(),
     totalOverhead,
     commercialCount,
     closestFlight: flights[0] || null,
     flights,
-  });
+  };
+  setCachedResponse(cacheKey, payload);
+
+  res.setHeader('Cache-Control', 'public, s-maxage=45, stale-while-revalidate=120');
+  return res.json(payload);
 }

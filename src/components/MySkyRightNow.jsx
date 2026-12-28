@@ -23,6 +23,8 @@ import landmarksData from "../data/landmarks.json";
 import { trackUmami } from "../utils/analytics";
 import "./MySkyRightNow.css";
 
+const AUTO_REFRESH_SEC = 45;
+
 const RADIUS_OPTIONS = [
   { label: "15 mi", nm: 13 },
   { label: "25 mi", nm: 22 },
@@ -36,6 +38,14 @@ const EXTRA_SEARCH_PLACES = (landmarksData?.landmarks || []).map((lm) => ({
   lat: lm.coordinates?.lat,
   lng: lm.coordinates?.lng,
 }));
+
+function formatRouteFallback(flight) {
+  if (flight?.route?.label) return flight.route.label;
+  if (flight?.routeStatus === "unverified" || flight?.isCommercial) {
+    return "Route unverified";
+  }
+  return "Private / General Aviation";
+}
 
 function formatAltitude(ft) {
   if (typeof ft !== "number" || !Number.isFinite(ft)) return "—";
@@ -139,12 +149,12 @@ async function generateSkyCardPng({ cityName, flight, totalOverhead, radiusMi })
   ctx.font = "700 62px system-ui, -apple-system, sans-serif";
   ctx.fillText((flight.flightLabel || flight.callsign || "Live Aircraft").slice(0, 26), 540, 910);
 
-  const routeText = flight.route?.label || flight.aircraftType || "Private / General Aviation";
+  const routeText = flight.route?.label || formatRouteFallback(flight);
   ctx.fillStyle = "#dfeb99";
   ctx.font = "600 40px system-ui, -apple-system, sans-serif";
   ctx.fillText(routeText.slice(0, 38), 540, 990);
 
-  if (flight.route?.label && flight.aircraftType) {
+  if (flight.aircraftType) {
     ctx.fillStyle = "#9bb1a3";
     ctx.font = "500 30px system-ui, -apple-system, sans-serif";
     ctx.fillText(flight.aircraftType.slice(0, 36), 540, 1050);
@@ -287,7 +297,7 @@ export default function MySkyRightNow({ initialCity = "", onHome, onOpenMenu }) 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(true);
-  const [countdown, setCountdown] = useState(30);
+  const [countdown, setCountdown] = useState(AUTO_REFRESH_SEC);
   const [geoLoading, setGeoLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -296,6 +306,7 @@ export default function MySkyRightNow({ initialCity = "", onHome, onOpenMenu }) 
   const [sharing, setSharing] = useState(false);
   const [toast, setToast] = useState("");
   const searchBoxRef = useRef(null);
+  const wasHiddenRef = useRef(false);
 
   const showToast = useCallback((msg) => {
     setToast(msg);
@@ -343,7 +354,7 @@ export default function MySkyRightNow({ initialCity = "", onHome, onOpenMenu }) 
         throw new Error(payload?.error || `HTTP ${res.status}`);
       }
       setData(payload);
-      setCountdown(30);
+      setCountdown(AUTO_REFRESH_SEC);
     } catch (err) {
       setError(err?.message || "Live flight radar is momentarily busy. Please tap Refresh.");
     } finally {
@@ -355,19 +366,37 @@ export default function MySkyRightNow({ initialCity = "", onHome, onOpenMenu }) 
     fetchFlights();
   }, [fetchFlights]);
 
-  // 30s auto-refresh timer
+  // 45s auto-refresh timer — pauses when tab is hidden
   useEffect(() => {
     if (!autoRefresh) return undefined;
     const timer = window.setInterval(() => {
+      if (document.hidden) return;
       setCountdown((prev) => {
         if (prev <= 1) {
           fetchFlights({ silent: true });
-          return 30;
+          return AUTO_REFRESH_SEC;
         }
         return prev - 1;
       });
     }, 1000);
     return () => window.clearInterval(timer);
+  }, [autoRefresh, fetchFlights]);
+
+  // Refresh immediately when returning to a previously hidden tab
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        wasHiddenRef.current = true;
+      } else if (wasHiddenRef.current) {
+        wasHiddenRef.current = false;
+        if (autoRefresh) {
+          setCountdown(AUTO_REFRESH_SEC);
+          fetchFlights({ silent: true });
+        }
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   }, [autoRefresh, fetchFlights]);
 
   // Close search dropdown on outside click
@@ -388,14 +417,23 @@ export default function MySkyRightNow({ initialCity = "", onHome, onOpenMenu }) 
 
   const visibleFlights = useMemo(() => {
     const list = Array.isArray(data?.flights) ? [...data.flights] : [];
+    const byVerifiedThenClosest = (a, b) => {
+      const aVerified = a.route?.label ? 1 : 0;
+      const bVerified = b.route?.label ? 1 : 0;
+      if (bVerified !== aVerified) return bVerified - aVerified;
+      return a.distanceMi - b.distanceMi;
+    };
     if (filter === "commercial") {
-      return list.filter((f) => f.isCommercial);
+      return list.filter((f) => f.isCommercial).sort(byVerifiedThenClosest);
+    }
+    if (filter === "closest") {
+      return list.sort((a, b) => a.distanceMi - b.distanceMi);
     }
     if (filter === "highest") {
       return list.sort((a, b) => (b.altitudeFt ?? -1) - (a.altitudeFt ?? -1));
     }
-    // 'all' and 'closest' are closest-first
-    return list.sort((a, b) => a.distanceMi - b.distanceMi);
+    // 'all': verified From -> To commercial flights first, closest-first within each group
+    return list.sort(byVerifiedThenClosest);
   }, [data, filter]);
 
   const spotlightFlight = useMemo(() => {
@@ -584,7 +622,7 @@ export default function MySkyRightNow({ initialCity = "", onHome, onOpenMenu }) 
                   <span className="sky-tag">
                     <Plane size={12} />
                     {spotlightFlight.id === data?.closestFlight?.id
-                      ? "#1 Closest Overhead"
+                      ? (spotlightFlight.route?.label ? "#1 Closest Verified Flight" : "#1 Closest Overhead")
                       : "Selected Aircraft"}
                   </span>
                   <span className="sky-dist-badge">
@@ -600,7 +638,7 @@ export default function MySkyRightNow({ initialCity = "", onHome, onOpenMenu }) 
                   </p>
                 ) : (
                   <p className="sky-route-banner is-muted">
-                    Route unavailable · Private / General Aviation or unmapped callsign
+                    {formatRouteFallback(spotlightFlight)}
                   </p>
                 )}
 
@@ -756,7 +794,7 @@ export default function MySkyRightNow({ initialCity = "", onHome, onOpenMenu }) 
                     <span>{flight.distanceMi} mi</span>
                   </div>
                   <div className={`sky-flight-route ${flight.route?.label ? "" : "is-muted"}`}>
-                    {flight.route?.label || flight.aircraftType || "Route unavailable · Private / Unmapped"}
+                    {flight.route?.label || formatRouteFallback(flight)}
                   </div>
                   <div className="sky-flight-metrics">
                     <span>Alt: {formatAltitude(flight.altitudeFt)}</span>

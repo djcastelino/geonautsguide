@@ -123,14 +123,17 @@ test('skyFlights sorts closest-first, calls adsbdb directly (skips routeset), ca
     const res1 = mockRes();
     await skyFlights({ method: 'GET', query: { lat: '40.7128', lon: '-74.006', dist: '25' }, headers: {} }, res1);
     assert.equal(res1.code, 200);
-    assert.match(res1.headers['Cache-Control'], /s-maxage=30/);
-    assert.match(res1.headers['Cache-Control'], /stale-while-revalidate=60/);
+    assert.equal(res1.headers['Cache-Control'], 'public, s-maxage=45, stale-while-revalidate=120');
+    assert.equal(res1.body.provider, 'adsb.lol');
     assert.equal(res1.body.totalOverhead, 3);
     assert.equal(res1.body.flights[0].callsign, 'DAL412');
     assert.equal(res1.body.flights[0].route.label, 'Atlanta (ATL) → London (LHR)');
+    assert.equal(res1.body.flights[0].routeStatus, 'verified');
     assert.equal(res1.body.flights[1].callsign, 'UAL1909');
     assert.equal(res1.body.flights[1].route, null);
+    assert.equal(res1.body.flights[1].routeStatus, 'unverified');
     assert.equal(res1.body.flights[2].callsign, 'N999GA');
+    assert.equal(res1.body.flights[2].routeStatus, 'private');
     assert.equal(seenUrls.some((u) => u.includes('/routeset')), false, 'Must skip api.adsb.lol/api/0/routeset');
     assert.ok(seenUrls.some((u) => u.includes('api.adsb.lol/v2/point/40.71/-74.01/25')), 'Must round lat/lon to 2 decimals for CDN caching');
 
@@ -147,8 +150,9 @@ test('skyFlights sorts closest-first, calls adsbdb directly (skips routeset), ca
   }
 });
 
-test('skyFlights returns graceful 503 JSON when adsb.lol fails', async () => {
+test('skyFlights returns graceful 503 JSON when both adsb.lol and adsb.fi fail with no cache', async () => {
   clearRateLimits();
+  clearSkyCaches();
   const origFetch = globalThis.fetch;
   globalThis.fetch = async () => ({ ok: false, status: 502 });
   try {
@@ -159,6 +163,169 @@ test('skyFlights returns graceful 503 JSON when adsb.lol fails', async () => {
     assert.equal(res.headers['Cache-Control'], 'no-store');
   } finally {
     globalThis.fetch = origFetch;
+    clearSkyCaches();
+    clearRateLimits();
+  }
+});
+
+test('skyFlights fails over to adsb.fi on HTTP 429, honors 5-min cooldown, and reads aircraft array', async () => {
+  clearRateLimits();
+  clearSkyCaches();
+  const origFetch = globalThis.fetch;
+  const seenUrls = [];
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    seenUrls.push(u);
+    if (u.startsWith('https://api.adsb.lol/v2/point/')) {
+      return { ok: false, status: 429 };
+    }
+    if (u.startsWith('https://opendata.adsb.fi/api/v2/lat/')) {
+      return {
+        ok: true,
+        json: async () => ({
+          aircraft: [
+            { hex: 'fi1', flight: 'DAL3033', t: 'B712', desc: 'BOEING 717-200', alt_baro: 10925, gs: 326, track: 271, lat: 33.7, lon: -84.8, dst: 12, dir: 262 },
+          ],
+        }),
+      };
+    }
+    if (u.includes('api.adsbdb.com/v0/callsign/')) {
+      return { ok: false, status: 404 };
+    }
+    throw new Error(`Unexpected URL: ${u}`);
+  };
+  try {
+    const res1 = mockRes();
+    await skyFlights({ method: 'GET', query: { lat: '33.75', lon: '-84.39', dist: '25' }, headers: {} }, res1);
+    assert.equal(res1.code, 200);
+    assert.equal(res1.body.provider, 'adsb.fi');
+    assert.equal(res1.body.totalOverhead, 1);
+    assert.equal(res1.body.flights[0].callsign, 'DAL3033');
+    assert.equal(res1.headers['Cache-Control'], 'public, s-maxage=45, stale-while-revalidate=120');
+
+    const lolCallsAfterFirst = seenUrls.filter((u) => u.includes('adsb.lol')).length;
+    assert.equal(lolCallsAfterFirst, 1);
+
+    // Second request should skip adsb.lol due to 5-min 429 cooldown
+    const res2 = mockRes();
+    await skyFlights({ method: 'GET', query: { lat: '33.75', lon: '-84.39', dist: '25' }, headers: {} }, res2);
+    assert.equal(res2.code, 200);
+    assert.equal(res2.body.provider, 'adsb.fi');
+    assert.equal(seenUrls.filter((u) => u.includes('adsb.lol')).length, 1, 'Should skip rate-limited adsb.lol during cooldown');
+  } finally {
+    globalThis.fetch = origFetch;
+    clearSkyCaches();
+    clearRateLimits();
+  }
+});
+
+test('skyFlights serves last-good stale cache when both upstream providers fail', async () => {
+  clearRateLimits();
+  clearSkyCaches();
+  const origFetch = globalThis.fetch;
+  let failAll = false;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (failAll) return { ok: false, status: 429 };
+    if (u.startsWith('https://api.adsb.lol/v2/point/')) {
+      return {
+        ok: true,
+        json: async () => ({
+          ac: [
+            { hex: 'c1', flight: 'N123AB', t: 'C172', alt_baro: 3500, gs: 105, track: 90, lat: 33.76, lon: -84.38, dst: 2, dir: 20 },
+          ],
+        }),
+      };
+    }
+    return { ok: false, status: 404 };
+  };
+  try {
+    const warm = mockRes();
+    await skyFlights({ method: 'GET', query: { lat: '33.75', lon: '-84.39', dist: '25' }, headers: {} }, warm);
+    assert.equal(warm.code, 200);
+    assert.equal(warm.body.totalOverhead, 1);
+
+    failAll = true;
+    const stale = mockRes();
+    await skyFlights({ method: 'GET', query: { lat: '33.75', lon: '-84.39', dist: '25' }, headers: {} }, stale);
+    assert.equal(stale.code, 200);
+    assert.equal(stale.body.stale, true);
+    assert.equal(stale.body.totalOverhead, 1);
+    assert.equal(stale.body.flights[0].callsign, 'N123AB');
+  } finally {
+    globalThis.fetch = origFetch;
+    clearSkyCaches();
+    clearRateLimits();
+  }
+});
+
+test('skyFlights sorts verified routes ahead of closer unverified/private aircraft and drops stale routes outside corridor', async () => {
+  clearRateLimits();
+  clearSkyCaches();
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.startsWith('https://api.adsb.lol/v2/point/')) {
+      return {
+        ok: true,
+        json: async () => ({
+          ac: [
+            { hex: 'priv1', flight: 'N555GA', t: 'C172', alt_baro: 3000, gs: 110, track: 0, lat: 35.78, lon: -78.64, dst: 1.2, dir: 10 },
+            { hex: 'stale1', flight: 'AAL404', t: 'A321', alt_baro: 29000, gs: 440, track: 45, lat: 35.79, lon: -78.63, dst: 2.5, dir: 30 },
+            { hex: 'ver1', flight: 'DAL100', t: 'B738', alt_baro: 18000, gs: 380, track: 10, lat: 35.85, lon: -78.6, dst: 9.0, dir: 15 },
+          ],
+        }),
+      };
+    }
+    if (u.includes('api.adsbdb.com/v0/callsign/AAL404')) {
+      return {
+        ok: true,
+        json: async () => ({
+          response: {
+            flightroute: {
+              callsign_iata: 'AA404',
+              airline: { name: 'American Airlines', iata: 'AA' },
+              origin: { iata_code: 'SFO', municipality: 'San Francisco', name: 'SFO', country_name: 'USA', latitude: 37.62, longitude: -122.38 },
+              destination: { iata_code: 'DFW', municipality: 'Dallas', name: 'DFW', country_name: 'USA', latitude: 32.9, longitude: -97.04 },
+            },
+          },
+        }),
+      };
+    }
+    if (u.includes('api.adsbdb.com/v0/callsign/DAL100')) {
+      return {
+        ok: true,
+        json: async () => ({
+          response: {
+            flightroute: {
+              callsign_iata: 'DL100',
+              airline: { name: 'Delta Air Lines', iata: 'DL' },
+              origin: { iata_code: 'ATL', municipality: 'Atlanta', name: 'ATL', country_name: 'USA', latitude: 33.64, longitude: -84.42 },
+              destination: { iata_code: 'RDU', municipality: 'Raleigh', name: 'RDU', country_name: 'USA', latitude: 35.88, longitude: -78.79 },
+            },
+          },
+        }),
+      };
+    }
+    return { ok: false, status: 404 };
+  };
+  try {
+    const res = mockRes();
+    await skyFlights({ method: 'GET', query: { lat: '35.78', lon: '-78.64', dist: '25' }, headers: {} }, res);
+    assert.equal(res.code, 200);
+    // Verified DAL100 (9 mi) must come ahead of closer private N555GA (1.2 mi) and unverified AAL404 (2.5 mi)
+    assert.deepEqual(
+      res.body.flights.map((f) => f.callsign),
+      ['DAL100', 'N555GA', 'AAL404']
+    );
+    assert.equal(res.body.flights[0].routeStatus, 'verified');
+    assert.equal(res.body.flights[0].route.label, 'Atlanta (ATL) → Raleigh (RDU)');
+    assert.equal(res.body.flights[2].route, null);
+    assert.equal(res.body.flights[2].routeStatus, 'unverified');
+    assert.equal(res.body.flights[2].airline, 'American Airlines');
+  } finally {
+    globalThis.fetch = origFetch;
+    clearSkyCaches();
     clearRateLimits();
   }
 });
