@@ -14,7 +14,8 @@
     "explainer": "node scripts/make-explainer.mjs",
     "motion": "node scripts/render-motion-video.mjs",
     "queue": "node scripts/export-publish-queue.mjs",
-    "build:voyages": "node scripts/build-audio-voyages.mjs"
+    "build:voyages": "node scripts/build-audio-voyages.mjs",
+    "build:meridian": "node scripts/build-meridian-data.mjs"
   },
   "dependencies": {
     "@googlemaps/js-api-loader": "^2.0.2",

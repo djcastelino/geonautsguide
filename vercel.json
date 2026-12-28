@@ -31,6 +31,14 @@
     {
       "source": "/voyages/:slug",
       "destination": "/index.html"
+    },
+    {
+      "source": "/meridian",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/meridian/:city",
+      "destination": "/index.html"
     }
   ],
   "headers": [

@@ -2,6 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SKY_PRESET_CITIES } from "../src/data/skyCities.js";
+import {
+  MERIDIAN_SEO_CITIES,
+  filterMeridianStops,
+  formatLatitude,
+  formatLongitude,
+  formatRelativeDistance,
+  getLandOceanStats,
+} from "../src/utils/meridianMath.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -1863,6 +1871,7 @@ function main() {
       <h2>Explore ${landmarks.length + whyHere.length + throughTime.length + connections.length + journeys.length + footsteps.length + borders.length + whereInWorld.length} Geography &amp; History Stories</h2>
       <p>Every guide below is free to read, search, and project in class—or launch the interactive audio guide, Daily City Guess, and 5-Minute Classroom Bell-Ringer.</p>
       <div class="related-grid" style="margin-top:16px;">
+        <a class="related-card" href="/explore/meridian/"><span class="related-meta">NEW · Pole-to-Pole Explorer</span><strong>Your Meridian Journey →</strong></a>
         <a class="related-card" href="/explore/voyages/"><span class="related-meta">NEW · 8 Map-Synced Audiobooks</span><strong>Audio Voyages — Classic Expeditions →</strong></a>
         <a class="related-card" href="/explore/sky/"><span class="related-meta">NEW · Free Live ADS-B Radar</span><strong>My Sky Right Now — Live Flights Overhead →</strong></a>
         <a class="related-card" href="/explore/where-in-the-world/"><span class="related-meta">NEW · 365 Real Photos + 3D Pin Drop</span><strong>Where in the World? Daily Game →</strong></a>
@@ -2162,6 +2171,151 @@ function main() {
         bodyHtml: voyHubBody,
         ctaHref: "/voyages",
         ctaLabel: "Open Audio Voyages",
+      })
+    );
+  }
+
+  // 7d. Your Meridian Journey — Pole-to-Pole SEO Hub & 10 Famous Starter City Meridians
+  let meridianCatalog = null;
+  try {
+    meridianCatalog = readJson("meridianPlaces.json");
+  } catch {
+    meridianCatalog = null;
+  }
+  if (meridianCatalog && Array.isArray(meridianCatalog.places)) {
+    sitemapUrls.push({ loc: `${SITE}/meridian`, changefreq: "weekly", priority: "0.9" });
+    sitemapUrls.push({ loc: `${SITE}/explore/meridian/`, changefreq: "weekly", priority: "0.85" });
+    const merLinks = MERIDIAN_SEO_CITIES.map((city) => ({
+      city,
+      href: `/explore/meridian/${city.slug}/`,
+    }));
+
+    for (const { city, href } of merLinks) {
+      sitemapUrls.push({ loc: `${SITE}${href}`, changefreq: "monthly", priority: "0.85" });
+      const { stops, corridorDeg } = filterMeridianStops(meridianCatalog.places, city.lon, city.lat, { maxStops: 24 });
+      const { landPct, oceanPct } = getLandOceanStats(city.lon, meridianCatalog.landPctByLon);
+      const lonText = formatLongitude(city.lon);
+      const rows = stops
+        .map(
+          (s) =>
+            `<tr><td><strong>${esc(formatLatitude(s.lat))}</strong></td><td>${esc(s.name)}</td><td>${esc(s.country)}</td><td>${esc(s.meta.label)}</td><td>${esc(formatRelativeDistance(s.lat, city.lat, city.name))}</td></tr>`
+        )
+        .join("");
+
+      const cityBody = `
+        <article class="article-card">
+          <h2>What Lies Directly North &amp; South of ${esc(city.name)}?</h2>
+          <p>Drop a continuous line straight from the North Pole to the South Pole through <strong>${esc(city.name)}</strong> at <strong>${esc(lonText)}</strong>. Along this meridian corridor (±${corridorDeg.toFixed(1)}°), approximately <strong>${landPct}%</strong> crosses dry land and <strong>${oceanPct}%</strong> crosses open ocean.</p>
+          <div class="fact-grid">
+            <div class="fact-box"><span>Exact Meridian</span><strong>${esc(lonText)}</strong></div>
+            <div class="fact-box"><span>Land vs. Ocean</span><strong>${landPct}% Land · ${oceanPct}% Ocean</strong></div>
+            <div class="fact-box"><span>Mapped Stops</span><strong>${stops.length} highlights shown</strong></div>
+          </div>
+          <p style="margin-top:16px;"><a class="btn-primary" href="/?view=meridian&amp;city=${esc(city.slug)}" style="display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:#c8e64a;color:#0b1612;font-weight:700;text-decoration:none;">Explore ${esc(city.name)} Meridian Live →</a></p>
+        </article>
+        <article class="article-card">
+          <h2>North-to-South Highlights Along ${esc(lonText)}</h2>
+          <div style="overflow-x:auto;margin-top:12px;">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+              <thead><tr style="text-align:left;border-bottom:1px solid rgba(255,255,255,0.16);"><th>Latitude</th><th>Place</th><th>Country</th><th>Type</th><th>Distance from ${esc(city.name)}</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </article>
+        <article class="article-card">
+          <h2>Explore Other Famous City Meridians</h2>
+          <div class="related-grid">${merLinks
+            .filter((x) => x.city.slug !== city.slug)
+            .map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">${esc(formatLongitude(x.city.lon))}</span><strong>${esc(x.city.name)} Meridian →</strong></a>`)
+            .join("")}</div>
+        </article>
+      `;
+
+      writeHtml(
+        outRoot,
+        href,
+        pageShell({
+          title: `${city.name} Meridian (${lonText}) — Everything Due North & South | Geonauts Guide`,
+          description: `Trace the ${lonText} line from the North Pole through ${city.name} to Antarctica (${landPct}% land, ${oceanPct}% ocean). Explore cities, peaks, deserts, and landmarks directly north and south.`,
+          canonicalPath: href,
+          image: "/icon-512.png",
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "WebApplication",
+                name: `${city.name} Meridian Journey`,
+                url: `${SITE}${href}`,
+                applicationCategory: "EducationalApplication",
+                operatingSystem: "Any",
+                isAccessibleForFree: true,
+              },
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+                  { "@type": "ListItem", position: 2, name: "Meridian Journey", item: `${SITE}/explore/meridian/` },
+                  { "@type": "ListItem", position: 3, name: `${city.name} (${lonText})`, item: `${SITE}${href}` },
+                ],
+              },
+            ],
+          },
+          eyebrow: `Meridian Journey · ${lonText}`,
+          h1: `The ${city.name} Meridian`,
+          lead: `From the Arctic Circle through ${city.name} (${lonText}) to Antarctica — ${landPct}% land, ${oceanPct}% ocean.`,
+          bodyHtml: cityBody,
+          ctaHref: `/?view=meridian&city=${city.slug}`,
+          ctaLabel: `Open Live ${city.name} Meridian Map`,
+        })
+      );
+    }
+
+    const merHubBody = `
+      <article class="article-card">
+        <h2>Drop a Pole-to-Pole Line Through Any City on Earth</h2>
+        <p>Search over ${meridianCatalog.places.length.toLocaleString()} cities, capitals, mountain peaks, deserts, lakes, islands, and all 126 Geonauts Guide landmarks — or tap anywhere on the interactive map to compute instant offline Land % vs. Ocean % and Today’s Daylight Curve.</p>
+        <p style="margin-top:16px;"><a class="btn-primary" href="/meridian" style="display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:#c8e64a;color:#0b1612;font-weight:700;text-decoration:none;">Launch Meridian Journey →</a></p>
+      </article>
+      <article class="article-card">
+        <h2>10 Famous Starter City Meridians</h2>
+        <div class="related-grid">${merLinks
+          .map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">${esc(formatLongitude(x.city.lon))} · ${esc(x.city.country)}</span><strong>${esc(x.city.name)} Meridian →</strong></a>`)
+          .join("")}</div>
+      </article>
+    `;
+
+    writeHtml(
+      outRoot,
+      "/explore/meridian/",
+      pageShell({
+        title: "Your Meridian Journey — Pole-to-Pole Line Through Any City | Geonauts Guide",
+        description:
+          "Drop a North Pole to South Pole meridian through London, New York, Tokyo, Mumbai, Cairo, Paris, Sydney, Chicago, Rio, Los Angeles, or any place on Earth. Free, zero login, offline-ready.",
+        canonicalPath: "/explore/meridian/",
+        image: "/icon-512.png",
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "CollectionPage",
+              name: "Geonauts Guide — Your Meridian Journey",
+              url: `${SITE}/explore/meridian/`,
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+                { "@type": "ListItem", position: 2, name: "Meridian Journey", item: `${SITE}/explore/meridian/` },
+              ],
+            },
+          ],
+        },
+        eyebrow: "Interactive Pole-to-Pole Atlas",
+        h1: "Your Meridian Journey",
+        lead: "What sits directly north and south of your hometown? Explore 3,300+ places, instant Land vs. Ocean %, and Today’s Daylight Curve.",
+        bodyHtml: merHubBody,
+        ctaHref: "/meridian",
+        ctaLabel: "Open Meridian Journey",
       })
     );
   }

@@ -32,7 +32,7 @@ const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 app.use(express.static(dist));
 app.get('/{*path}', (req, res) => {
   if (path.extname(req.path)) return res.sendStatus(404);
-  res.sendFile(path.join(dist, 'index.html'));
+  res.sendFile('index.html', { root: dist });
 });
 // Keep parse errors JSON so the app can show a useful error instead of HTML.
 app.use((error, req, res, next) => { // eslint-disable-line no-unused-vars

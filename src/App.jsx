@@ -30,6 +30,7 @@ const DailyChase = lazy(() => import("./components/DailyChase"));
 const ExplainerShorts = lazy(() => import("./components/ExplainerShorts"));
 const MySkyRightNow = lazy(() => import("./components/MySkyRightNow"));
 const AudioVoyages = lazy(() => import("./components/AudioVoyages"));
+const MeridianJourney = lazy(() => import("./components/MeridianJourney"));
 const OrbitFlyover = lazy(() => import("./components/OrbitFlyover"));
 
 const getSkyCityFromLocation = () => {
@@ -42,6 +43,19 @@ const getVoyageSlugFromLocation = () => {
   const pathMatch = window.location.pathname.match(/^\/voyages\/([a-z0-9-]+)\/?$/i);
   if (pathMatch) return decodeURIComponent(pathMatch[1]);
   return new URLSearchParams(window.location.search).get("book") || "";
+};
+
+const getMeridianCityFromLocation = () => {
+  const pathMatch = window.location.pathname.match(/^\/meridian\/([a-z0-9-]+)\/?$/i);
+  if (pathMatch) return decodeURIComponent(pathMatch[1]);
+  return new URLSearchParams(window.location.search).get("city") || "";
+};
+
+const getMeridianLonParam = () => {
+  const raw = new URLSearchParams(window.location.search).get("lon");
+  if (raw === null || raw === "") return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= -180 && n <= 180 ? n : null;
 };
 
 const getFlyoverRequest = () => {
@@ -91,6 +105,9 @@ const routeView = () => {
   if (pathname === "/voyages" || /^\/voyages\/[a-z0-9-]+$/i.test(pathname)) {
     return "voyages";
   }
+  if (pathname === "/meridian" || /^\/meridian\/[a-z0-9-]+$/i.test(pathname)) {
+    return "meridian";
+  }
   const value = new URLSearchParams(window.location.search).get("view");
   return [
     "connections",
@@ -113,6 +130,7 @@ const routeView = () => {
     "watch",
     "sky",
     "voyages",
+    "meridian",
   ].includes(value)
     ? value
     : "home";
@@ -149,7 +167,9 @@ function App() {
       ? getSkyCityFromLocation()
       : routeView() === "voyages"
         ? getVoyageSlugFromLocation()
-        : new URLSearchParams(window.location.search).get("city") || ""
+        : routeView() === "meridian"
+          ? getMeridianCityFromLocation()
+          : new URLSearchParams(window.location.search).get("city") || ""
   );
   const [footstepsFigure, setFootstepsFigure] = useState(
     () => new URLSearchParams(window.location.search).get("figure") || ""
@@ -178,11 +198,18 @@ function App() {
     if (url.pathname.startsWith("/voyages") && next !== "voyages") {
       url.pathname = "/";
     }
+    if (url.pathname.startsWith("/meridian") && next !== "meridian") {
+      url.pathname = "/";
+    }
     if (next === "home") url.searchParams.delete("view");
     else url.searchParams.set("view", next);
-    if (["whyhere", "throughtime", "twins", "sky"].includes(next) && city)
+    if (["whyhere", "throughtime", "twins", "sky", "meridian"].includes(next) && city)
       url.searchParams.set("city", city);
     else url.searchParams.delete("city");
+    if (next !== "meridian") {
+      url.searchParams.delete("lon");
+      url.searchParams.delete("name");
+    }
     if (next === "voyages" && city) url.searchParams.set("book", city);
     else if (next !== "voyages") url.searchParams.delete("book");
     if (next === "footsteps" && city) url.searchParams.set("figure", city);
@@ -224,7 +251,9 @@ function App() {
           ? getSkyCityFromLocation()
           : nextView === "voyages"
             ? getVoyageSlugFromLocation()
-            : new URLSearchParams(window.location.search).get("city") || ""
+            : nextView === "meridian"
+              ? getMeridianCityFromLocation()
+              : new URLSearchParams(window.location.search).get("city") || ""
       );
       setFootstepsFigure(
         new URLSearchParams(window.location.search).get("figure") || ""
@@ -268,6 +297,26 @@ function App() {
   };
 
   const renderView = () => {
+    if (view === "meridian") {
+      const mLon = getMeridianLonParam();
+      const mName = new URLSearchParams(window.location.search).get("name") || "";
+      return (
+        <Suspense fallback={<ViewFallback />}>
+          <MeridianJourney
+            key={`${whyCity}-${mLon ?? ""}`}
+            initialCitySlug={whyCity}
+            initialLon={mLon}
+            initialName={mName}
+            onHome={() => onNavigate("home")}
+            onOpenMenu={() => setDrawerOpen(true)}
+            onLandmarkSelect={(landmarkId) => {
+              const found = landmarksData.landmarks.find((l) => l.id === landmarkId);
+              if (found) onLandmarkSelect(found);
+            }}
+          />
+        </Suspense>
+      );
+    }
     if (view === "voyages")
       return (
         <Suspense fallback={<ViewFallback />}>

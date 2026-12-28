@@ -127,6 +127,12 @@ const DRAWER_SECTIONS = [
         icon: BookOpen,
       },
       {
+        id: "meridian",
+        label: "Meridian Journey",
+        subtitle: "North-to-South line through any city",
+        icon: Compass,
+      },
+      {
         id: "sky",
         label: "My Sky Right Now",
         subtitle: "Live flights overhead near any city",
