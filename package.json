@@ -13,7 +13,8 @@
     "test": "node --test server/*.test.js",
     "explainer": "node scripts/make-explainer.mjs",
     "motion": "node scripts/render-motion-video.mjs",
-    "queue": "node scripts/export-publish-queue.mjs"
+    "queue": "node scripts/export-publish-queue.mjs",
+    "build:voyages": "node scripts/build-audio-voyages.mjs"
   },
   "dependencies": {
     "@googlemaps/js-api-loader": "^2.0.2",

@@ -1,0 +1,714 @@
+.voy-page {
+  min-height: 100vh;
+  background: radial-gradient(circle at 18% 0%, #153125 0%, #0b1612 52%, #060c09 100%);
+  color: #edf5ef;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  padding-bottom: 96px;
+}
+
+.voy-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 18px 20px 8px;
+}
+
+.voy-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(200, 230, 74, 0.28);
+  background: rgba(16, 33, 28, 0.78);
+  color: #edf5ef;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.voy-nav-btn:hover {
+  border-color: #c8e64a;
+  background: rgba(25, 52, 41, 0.92);
+}
+
+.voy-brand-pill {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c8e64a;
+}
+
+.voy-container {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 12px 20px 0;
+}
+
+/* SHELF VIEW */
+.voy-hero {
+  margin-bottom: 24px;
+}
+
+.voy-eyebrow {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #c8e64a;
+}
+
+.voy-hero h1 {
+  margin: 0;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1.03;
+}
+
+.voy-hero h1 em {
+  color: #dfeb99;
+  font-style: italic;
+}
+
+.voy-hero p {
+  margin: 10px 0 0;
+  max-width: 680px;
+  color: #a9bfb1;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.voy-shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.voy-shelf-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(16, 33, 28, 0.85);
+  border-radius: 20px;
+  overflow: hidden;
+  text-align: left;
+  color: #edf5ef;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.voy-shelf-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(200, 230, 74, 0.55);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+}
+
+.voy-shelf-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #0e1e18;
+  overflow: hidden;
+}
+
+.voy-shelf-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.voy-shelf-card:hover .voy-shelf-art img {
+  transform: scale(1.04);
+}
+
+.voy-shelf-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(11, 22, 18, 0.85);
+  border: 1px solid rgba(200, 230, 74, 0.45);
+  color: #dfeb99;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+
+.voy-shelf-resume {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: #c8e64a;
+  color: #0b1612;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.voy-shelf-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 16px 18px 18px;
+}
+
+.voy-shelf-author {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c8e64a;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.voy-shelf-body h2 {
+  margin: 0 0 8px;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.voy-shelf-body p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #b2c6b9;
+  flex: 1;
+}
+
+.voy-shelf-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11px;
+  color: #8fa89a;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.voy-shelf-cta {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #dfeb99;
+}
+
+/* ACTIVE VOYAGE ROOM */
+.voy-book-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.voy-book-header h1 {
+  margin: 0;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(1.9rem, 3.8vw, 2.9rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.voy-book-sub {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #a9bfb1;
+}
+
+.voy-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.voy-lime-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: none;
+  background: #c8e64a;
+  color: #0b1612;
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.voy-lime-btn:hover {
+  background: #d9f369;
+}
+
+.voy-room-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.voy-card {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(16, 33, 28, 0.88);
+  border-radius: 22px;
+  padding: 18px;
+  backdrop-filter: blur(12px);
+}
+
+/* Map Card */
+.voy-map-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.voy-map-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  color: #c2d4c8;
+}
+
+.voy-map-canvas {
+  width: 100%;
+  height: 360px;
+  background: #0b1612;
+  filter: saturate(0.86) contrast(1.04) brightness(0.92);
+}
+
+.voy-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid #dfeb99;
+  background: #10211c;
+  color: #edf5ef;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.voy-pin.is-active {
+  width: 32px;
+  height: 32px;
+  background: #c8e64a;
+  color: #0b1612;
+  border-color: #ffffff;
+  box-shadow: 0 0 0 6px rgba(200, 230, 74, 0.25), 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+.voy-pin.is-visited {
+  background: #23503e;
+  border-color: #6ee7b7;
+  color: #d1fae5;
+}
+
+.voy-stop-dispatch {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 14px;
+  padding: 16px;
+  align-items: center;
+}
+
+.voy-stop-thumb {
+  width: 112px;
+  height: 84px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0d1c16;
+}
+
+.voy-stop-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.voy-stop-dispatch h3 {
+  margin: 2px 0 4px;
+  font-size: 16px;
+  color: #ffffff;
+}
+
+.voy-stop-dispatch p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #b4c8bc;
+}
+
+.voy-stop-coords {
+  font-size: 11px;
+  color: #c8e64a;
+  font-weight: 600;
+}
+
+.voy-art-credit {
+  padding: 0 16px 12px;
+  font-size: 10.5px;
+  color: #7d9687;
+}
+
+/* Audio Player Card */
+.voy-player-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.voy-now-playing-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #c8e64a;
+  font-weight: 700;
+}
+
+.voy-player-card h2 {
+  margin: 2px 0 0;
+  font-size: 1.25rem;
+  color: #fff;
+  line-height: 1.25;
+}
+
+.voy-scrub-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.voy-scrub-wrap input[type="range"] {
+  width: 100%;
+  accent-color: #c8e64a;
+  cursor: pointer;
+}
+
+.voy-time-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #9ab2a3;
+  font-variant-numeric: tabular-nums;
+}
+
+.voy-transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.voy-play-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: none;
+  background: #c8e64a;
+  color: #0b1612;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(200, 230, 74, 0.28);
+  transition: transform 0.12s;
+}
+
+.voy-play-btn:hover {
+  transform: scale(1.05);
+}
+
+.voy-skip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(11, 22, 18, 0.72);
+  color: #edf5ef;
+  border-radius: 999px;
+  padding: 9px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.voy-skip-btn:hover {
+  border-color: rgba(200, 230, 74, 0.55);
+}
+
+.voy-mini-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.voy-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.voy-pill {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(9, 19, 15, 0.75);
+  color: #cad9cf;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.voy-pill.is-active {
+  border-color: #c8e64a;
+  background: rgba(200, 230, 74, 0.18);
+  color: #dfeb99;
+}
+
+.voy-select {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(9, 19, 15, 0.9);
+  color: #edf5ef;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.voy-ambience-box {
+  background: rgba(9, 19, 15, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.voy-ambience-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #9eb6a7;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Chapter List */
+.voy-chapters-box {
+  max-height: 290px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.voy-ch-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(9, 19, 15, 0.6);
+  color: #d6e3da;
+  border-radius: 12px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.voy-ch-item:hover {
+  border-color: rgba(200, 230, 74, 0.4);
+}
+
+.voy-ch-item.is-active {
+  border-color: #c8e64a;
+  background: rgba(200, 230, 74, 0.14);
+  color: #ffffff;
+}
+
+.voy-ch-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.voy-ch-title small {
+  font-size: 10.5px;
+  color: #8fa89a;
+  font-weight: 500;
+}
+
+.voy-ch-dur {
+  font-size: 11px;
+  color: #9bb1a3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Read-Along Panel */
+.voy-reader-card {
+  margin-top: 18px;
+}
+
+.voy-reader-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 14px;
+}
+
+.voy-reader-body {
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 8px;
+  line-height: 1.75;
+  color: #e4ede6;
+}
+
+.voy-reader-body.is-serif {
+  font-family: "Instrument Serif", Georgia, serif;
+}
+
+.voy-reader-body.is-sans {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.voy-reader-body.size-sm { font-size: 15px; }
+.voy-reader-body.size-md { font-size: 18px; }
+.voy-reader-body.size-lg { font-size: 21px; }
+
+.voy-reader-body p {
+  margin: 0 0 14px;
+}
+
+.voy-word {
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.12s, color 0.12s;
+}
+
+.voy-word:hover {
+  background: rgba(200, 230, 74, 0.2);
+  color: #dfeb99;
+}
+
+.voy-dict-popover {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 80;
+  width: min(340px, calc(100vw - 32px));
+  background: #10211c;
+  border: 1px solid rgba(200, 230, 74, 0.55);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.voy-dict-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.voy-dict-head strong {
+  font-size: 16px;
+  color: #dfeb99;
+  text-transform: capitalize;
+}
+
+.voy-dict-popover p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #d6e3da;
+  line-height: 1.45;
+}
+
+.voy-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  background: #c8e64a;
+  color: #0b1612;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.voy-audio-err {
+  font-size: 12px;
+  color: #fbbf24;
+  text-align: center;
+}
+
+.voy-sleep-status {
+  font-size: 11px;
+  color: #dfeb99;
+}
+
+@media (max-width: 960px) {
+  .voy-room-grid {
+    grid-template-columns: 1fr;
+  }
+  .voy-map-canvas {
+    height: 300px;
+  }
+}
+
+@media (max-width: 560px) {
+  .voy-stop-dispatch {
+    grid-template-columns: 1fr;
+  }
+  .voy-stop-thumb {
+    width: 100%;
+    height: 150px;
+  }
+}

@@ -1863,6 +1863,7 @@ function main() {
       <h2>Explore ${landmarks.length + whyHere.length + throughTime.length + connections.length + journeys.length + footsteps.length + borders.length + whereInWorld.length} Geography &amp; History Stories</h2>
       <p>Every guide below is free to read, search, and project in class—or launch the interactive audio guide, Daily City Guess, and 5-Minute Classroom Bell-Ringer.</p>
       <div class="related-grid" style="margin-top:16px;">
+        <a class="related-card" href="/explore/voyages/"><span class="related-meta">NEW · 8 Map-Synced Audiobooks</span><strong>Audio Voyages — Classic Expeditions →</strong></a>
         <a class="related-card" href="/explore/sky/"><span class="related-meta">NEW · Free Live ADS-B Radar</span><strong>My Sky Right Now — Live Flights Overhead →</strong></a>
         <a class="related-card" href="/explore/where-in-the-world/"><span class="related-meta">NEW · 365 Real Photos + 3D Pin Drop</span><strong>Where in the World? Daily Game →</strong></a>
         <a class="related-card" href="/explore/footsteps/"><span class="related-meta">3D Globe · 365 Trailblazers</span><strong>365 Footsteps of History →</strong></a>
@@ -2017,6 +2018,153 @@ function main() {
       ctaLabel: "Open Live Flight Radar",
     })
   );
+
+  // 7c. Audio Voyages — Map-Synced Public-Domain Audiobook SEO Hub & 8 Book Pages
+  let voyagesCatalog = [];
+  try {
+    const rawVoyages = readJson("audioVoyages.json");
+    voyagesCatalog = Array.isArray(rawVoyages?.voyages) ? rawVoyages.voyages : [];
+  } catch {
+    voyagesCatalog = [];
+  }
+  if (voyagesCatalog.length > 0) {
+    sitemapUrls.push({ loc: `${SITE}/voyages`, changefreq: "weekly", priority: "0.9" });
+    sitemapUrls.push({ loc: `${SITE}/explore/voyages/`, changefreq: "weekly", priority: "0.85" });
+    const voyageLinks = voyagesCatalog.map((v) => ({
+      v,
+      href: `/explore/voyages/${v.slug}/`,
+    }));
+    const fmtHrs = (sec) => `${Math.round(((Number(sec) || 0) / 3600) * 10) / 10} hrs`;
+    for (const { v, href } of voyageLinks) {
+      sitemapUrls.push({ loc: `${SITE}${href}`, changefreq: "monthly", priority: "0.85" });
+      const stopsRows = v.stops
+        .map(
+          (s) =>
+            `<tr><td><strong>${s.order}</strong></td><td>${esc(s.placeName)}</td><td>${esc(s.region)}</td><td>Ch. ${s.startChapter}–${s.endChapter}</td><td>${esc(s.stopNote)}</td></tr>`
+        )
+        .join("");
+      const bookBody = `
+        <article class="article-card">
+          <h2>About This Map-Synced Audiobook</h2>
+          <p>${esc(v.tagline)}</p>
+          <div class="fact-grid">
+            <div class="fact-box"><span>Author &amp; Year</span><strong>${esc(v.author)} (${v.year})</strong></div>
+            <div class="fact-box"><span>Narrator</span><strong>${esc(v.narrator)}</strong></div>
+            <div class="fact-box"><span>Length</span><strong>${v.totalChapters} chapters · ${fmtHrs(v.totalDurationSec)}</strong></div>
+            <div class="fact-box"><span>License</span><strong>100% Free Public Domain</strong></div>
+          </div>
+          <p style="margin-top:16px;"><a class="btn-primary" href="/voyages/${esc(v.slug)}" style="display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:#c8e64a;color:#0b1612;font-weight:700;text-decoration:none;">Launch Interactive Audio Voyage →</a></p>
+        </article>
+        <article class="article-card">
+          <h2>Mapped Route Itinerary (${v.stops.length} Stops)</h2>
+          <p>As you listen on Geonauts Guide, the interactive map flies automatically between each stop along ${esc(v.author)}’s journey.</p>
+          <div style="overflow-x:auto;margin-top:12px;">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+              <thead><tr style="text-align:left;border-bottom:1px solid rgba(255,255,255,0.16);"><th>#</th><th>Location</th><th>Region</th><th>Chapters</th><th>Field Note</th></tr></thead>
+              <tbody>${stopsRows}</tbody>
+            </table>
+          </div>
+        </article>
+        <article class="article-card">
+          <h2>More Editor’s Audio Voyages</h2>
+          <div class="related-grid">${voyageLinks
+            .filter((x) => x.v.slug !== v.slug)
+            .map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">${esc(x.v.author)} · ${x.v.stops.length} stops</span><strong>${esc(x.v.title)} →</strong></a>`)
+            .join("")}</div>
+        </article>
+      `;
+      writeHtml(
+        outRoot,
+        href,
+        pageShell({
+          title: `${v.title} — Free Map-Synced Audiobook by ${v.author} | Geonauts Guide`,
+          description: `Listen free to ${v.title} by ${v.author} (${fmtHrs(v.totalDurationSec)}, narrated by ${v.narrator}) synced across ${v.stops.length} interactive map stops with read-along text and zero login.`,
+          canonicalPath: href,
+          image: v.artwork?.imageUrl || "/icon-512.png",
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "Audiobook",
+                name: v.title,
+                author: { "@type": "Person", name: v.author },
+                readBy: { "@type": "Person", name: v.narrator },
+                inLanguage: "en",
+                datePublished: String(v.year),
+                duration: `PT${Math.max(1, Math.round(v.totalDurationSec / 60))}M`,
+                isAccessibleForFree: true,
+                image: v.artwork?.imageUrl || `${SITE}/icon-512.png`,
+                description: v.tagline,
+                url: `${SITE}/voyages/${v.slug}`,
+              },
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+                  { "@type": "ListItem", position: 2, name: "Audio Voyages", item: `${SITE}/explore/voyages/` },
+                  { "@type": "ListItem", position: 3, name: v.title, item: `${SITE}${href}` },
+                ],
+              },
+            ],
+          },
+          eyebrow: `Audio Voyages · ${v.era}`,
+          h1: v.title,
+          lead: `${v.author} (${v.year}) — ${v.regionSummary}`,
+          bodyHtml: bookBody,
+          ctaHref: `/voyages/${v.slug}`,
+          ctaLabel: `Listen Free to ${v.title}`,
+        })
+      );
+    }
+
+    const voyHubBody = `
+      <article class="article-card">
+        <h2>Eight Iconic Expeditions, Read Aloud on the Map</h2>
+        <p>Zero login, zero ads, 100% public domain. Every voyage streams verified LibriVox narration synced stop by stop across an interactive Leaflet map with Project Gutenberg read-along chapters, tap-to-define dictionary lookups, cozy Web Audio ambience, sleep timer, and shareable PNG postcards.</p>
+        <p style="margin-top:16px;"><a class="btn-primary" href="/voyages" style="display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:#c8e64a;color:#0b1612;font-weight:700;text-decoration:none;">Open Audio Voyages Room →</a></p>
+      </article>
+      <article class="article-card">
+        <h2>Editor’s Voyages (${voyageLinks.length} Hand-Mapped Classics)</h2>
+        <div class="related-grid">${voyageLinks
+          .map((x) => `<a class="related-card" href="${esc(x.href)}"><span class="related-meta">${esc(x.v.author)} · ${x.v.year} · ${x.v.stops.length} stops</span><strong>${esc(x.v.title)} →</strong></a>`)
+          .join("")}</div>
+      </article>
+    `;
+    writeHtml(
+      outRoot,
+      "/explore/voyages/",
+      pageShell({
+        title: "Audio Voyages — 8 Free Map-Synced Classic Expedition Audiobooks | Geonauts Guide",
+        description:
+          "Listen free to 8 iconic public-domain expedition audiobooks (Jules Verne, Shackleton, Marco Polo, Darwin, Stevenson, Mark Twain) synced across interactive maps with read-along text and zero login.",
+        canonicalPath: "/explore/voyages/",
+        image: voyagesCatalog[0]?.artwork?.imageUrl || "/icon-512.png",
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "CollectionPage",
+              name: "Geonauts Guide Audio Voyages",
+              url: `${SITE}/explore/voyages/`,
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+                { "@type": "ListItem", position: 2, name: "Audio Voyages", item: `${SITE}/explore/voyages/` },
+              ],
+            },
+          ],
+        },
+        eyebrow: "Public-Domain Expedition Audiobooks",
+        h1: "Audio Voyages",
+        lead: "Eight classic journeys hand-mapped stop by stop — with verified LibriVox narration, read-along text, tap-to-define dictionary, and cozy ambient soundscapes.",
+        bodyHtml: voyHubBody,
+        ctaHref: "/voyages",
+        ctaLabel: "Open Audio Voyages",
+      })
+    );
+  }
 
   // 8. Write Sitemap XML (to both dist/ and public/)
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>

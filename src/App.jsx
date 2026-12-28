@@ -29,12 +29,19 @@ const WhereInTheWorld = lazy(() => import("./components/WhereInTheWorld"));
 const DailyChase = lazy(() => import("./components/DailyChase"));
 const ExplainerShorts = lazy(() => import("./components/ExplainerShorts"));
 const MySkyRightNow = lazy(() => import("./components/MySkyRightNow"));
+const AudioVoyages = lazy(() => import("./components/AudioVoyages"));
 const OrbitFlyover = lazy(() => import("./components/OrbitFlyover"));
 
 const getSkyCityFromLocation = () => {
   const pathMatch = window.location.pathname.match(/^\/sky\/([a-z0-9-]+)\/?$/i);
   if (pathMatch) return decodeURIComponent(pathMatch[1]);
   return new URLSearchParams(window.location.search).get("city") || "";
+};
+
+const getVoyageSlugFromLocation = () => {
+  const pathMatch = window.location.pathname.match(/^\/voyages\/([a-z0-9-]+)\/?$/i);
+  if (pathMatch) return decodeURIComponent(pathMatch[1]);
+  return new URLSearchParams(window.location.search).get("book") || "";
 };
 
 const getFlyoverRequest = () => {
@@ -81,6 +88,9 @@ const routeView = () => {
   if (pathname === "/sky" || /^\/sky\/[a-z0-9-]+$/i.test(pathname)) {
     return "sky";
   }
+  if (pathname === "/voyages" || /^\/voyages\/[a-z0-9-]+$/i.test(pathname)) {
+    return "voyages";
+  }
   const value = new URLSearchParams(window.location.search).get("view");
   return [
     "connections",
@@ -102,6 +112,7 @@ const routeView = () => {
     "twins",
     "watch",
     "sky",
+    "voyages",
   ].includes(value)
     ? value
     : "home";
@@ -136,7 +147,9 @@ function App() {
   const [whyCity, setWhyCity] = useState(() =>
     routeView() === "sky"
       ? getSkyCityFromLocation()
-      : new URLSearchParams(window.location.search).get("city") || ""
+      : routeView() === "voyages"
+        ? getVoyageSlugFromLocation()
+        : new URLSearchParams(window.location.search).get("city") || ""
   );
   const [footstepsFigure, setFootstepsFigure] = useState(
     () => new URLSearchParams(window.location.search).get("figure") || ""
@@ -162,11 +175,16 @@ function App() {
     if (url.pathname.startsWith("/sky") && next !== "sky") {
       url.pathname = "/";
     }
+    if (url.pathname.startsWith("/voyages") && next !== "voyages") {
+      url.pathname = "/";
+    }
     if (next === "home") url.searchParams.delete("view");
     else url.searchParams.set("view", next);
     if (["whyhere", "throughtime", "twins", "sky"].includes(next) && city)
       url.searchParams.set("city", city);
     else url.searchParams.delete("city");
+    if (next === "voyages" && city) url.searchParams.set("book", city);
+    else if (next !== "voyages") url.searchParams.delete("book");
     if (next === "footsteps" && city) url.searchParams.set("figure", city);
     else if (next !== "footsteps") url.searchParams.delete("figure");
     if (next === "borders" && city) url.searchParams.set("oddity", city);
@@ -204,7 +222,9 @@ function App() {
       setWhyCity(
         nextView === "sky"
           ? getSkyCityFromLocation()
-          : new URLSearchParams(window.location.search).get("city") || ""
+          : nextView === "voyages"
+            ? getVoyageSlugFromLocation()
+            : new URLSearchParams(window.location.search).get("city") || ""
       );
       setFootstepsFigure(
         new URLSearchParams(window.location.search).get("figure") || ""
@@ -248,6 +268,17 @@ function App() {
   };
 
   const renderView = () => {
+    if (view === "voyages")
+      return (
+        <Suspense fallback={<ViewFallback />}>
+          <AudioVoyages
+            key={whyCity || "shelf"}
+            initialBookSlug={whyCity}
+            onHome={() => onNavigate("home")}
+            onOpenMenu={() => setDrawerOpen(true)}
+          />
+        </Suspense>
+      );
     if (view === "sky")
       return (
         <Suspense fallback={<ViewFallback />}>

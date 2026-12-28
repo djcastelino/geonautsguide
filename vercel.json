@@ -23,6 +23,14 @@
     {
       "source": "/sky/:city",
       "destination": "/index.html"
+    },
+    {
+      "source": "/voyages",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/voyages/:slug",
+      "destination": "/index.html"
     }
   ],
   "headers": [

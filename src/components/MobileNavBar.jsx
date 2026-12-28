@@ -121,6 +121,12 @@ const DRAWER_SECTIONS = [
     title: "Lab",
     items: [
       {
+        id: "voyages",
+        label: "Audio Voyages",
+        subtitle: "8 map-synced public-domain audiobooks",
+        icon: BookOpen,
+      },
+      {
         id: "sky",
         label: "My Sky Right Now",
         subtitle: "Live flights overhead near any city",

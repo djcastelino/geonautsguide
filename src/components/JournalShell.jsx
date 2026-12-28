@@ -5,6 +5,7 @@ const DESKTOP_PRIMARY_LINKS = [
   ["home", "Home"],
   ["whereintheworld", "365 Photos"],
   ["sky", "Live Sky"],
+  ["voyages", "Voyages"],
   ["chase", "Daily Chase"],
   ["grid", "Discover"],
   ["footsteps", "365 Footsteps"],
@@ -79,6 +80,7 @@ export function JournalFooter() {
         A little more wonder, wherever you go.{" "}
         <span className="journal-footer-links">
           <a href="/sky">My Sky Right Now</a>
+          <a href="/voyages">Audio Voyages</a>
           <a href="/explore/where-in-the-world/">Where in the World?</a>
           <a href="/?view=chase">The Daily Chase</a>
           <a href="/explore/">World Atlas</a>

@@ -1,0 +1,3286 @@
+{
+  "generatedAt": "2026-12-28T23:17:37.158Z",
+  "voyages": [
+    {
+      "slug": "around-the-world-in-eighty-days",
+      "title": "Around the World in Eighty Days",
+      "author": "Jules Verne",
+      "year": 1872,
+      "era": "Victorian Steam Age",
+      "regionSummary": "London → Suez → India → East Asia → North America → London",
+      "tagline": "A £20,000 Reform Club wager sends Phileas Fogg racing the globe by steamer, rail, and elephant.",
+      "narrator": "Mark F. Smith",
+      "isSoloNarrator": true,
+      "librivoxId": 1989,
+      "librivoxUrl": "https://librivox.org/around-the-world-in-80-days-by-jules-verne-2/",
+      "archiveUrl": "https://archive.org/details/around_world_80_days_mfs_librivox",
+      "gutenbergId": 103,
+      "gutenbergUrl": "https://www.gutenberg.org/ebooks/103",
+      "totalChapters": 37,
+      "totalDurationSec": 27310,
+      "artwork": {
+        "imageUrl": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-23290-001.jpg",
+        "title": "Ship by Moonlight",
+        "artist": "Ivan Konstantinovich Aivazovsky (Hovhannes Aivazian)",
+        "date": "",
+        "credit": "The Metropolitan Museum of Art (Open Access CC0)",
+        "sourceUrl": "https://www.metmuseum.org/art/collection/search/437979"
+      },
+      "stops": [
+        {
+          "id": "london-start",
+          "order": 1,
+          "placeName": "London (Reform Club)",
+          "region": "United Kingdom",
+          "lat": 51.5066,
+          "lon": -0.1328,
+          "startChapter": 1,
+          "endChapter": 6,
+          "stopNote": "Phileas Fogg accepts a £20,000 wager at Pall Mall and departs Charing Cross with Passepartout at 8:45 p.m. sharp."
+        },
+        {
+          "id": "suez",
+          "order": 2,
+          "placeName": "Suez Canal",
+          "region": "Egypt",
+          "lat": 29.9668,
+          "lon": 32.5498,
+          "startChapter": 7,
+          "endChapter": 9,
+          "stopNote": "Freshly opened in 1869, the Suez Canal slashes weeks off the passage to India as Detective Fix picks up the trail."
+        },
+        {
+          "id": "bombay",
+          "order": 3,
+          "placeName": "Bombay (Mumbai)",
+          "region": "India",
+          "lat": 18.922,
+          "lon": 72.8347,
+          "startChapter": 10,
+          "endChapter": 13,
+          "stopNote": "Two days ahead of schedule, Fogg boards the Great Indian Peninsula Railway heading east across the Deccan Plateau."
+        },
+        {
+          "id": "allahabad",
+          "order": 4,
+          "placeName": "Allahabad & Calcutta",
+          "region": "India",
+          "lat": 25.4358,
+          "lon": 81.8463,
+          "startChapter": 14,
+          "endChapter": 18,
+          "stopNote": "Where the unfinished rail ends, Fogg buys an elephant named Kiouni, rescues Aouda, and presses on to the Hooghly River."
+        },
+        {
+          "id": "hong-kong",
+          "order": 5,
+          "placeName": "Hong Kong",
+          "region": "China",
+          "lat": 22.3193,
+          "lon": 114.1694,
+          "startChapter": 19,
+          "endChapter": 22,
+          "stopNote": "Bustling Victorian treaty port where Passepartout is drugged by Fix while Fogg charters a pilot schooner across the China Sea."
+        },
+        {
+          "id": "yokohama",
+          "order": 6,
+          "placeName": "Yokohama",
+          "region": "Japan",
+          "lat": 35.4437,
+          "lon": 139.638,
+          "startChapter": 23,
+          "endChapter": 26,
+          "stopNote": "Passepartout performs with a troupe of Japanese acrobats before reuniting with Fogg aboard the General Grant bound for California."
+        },
+        {
+          "id": "san-francisco",
+          "order": 7,
+          "placeName": "San Francisco",
+          "region": "United States",
+          "lat": 37.7749,
+          "lon": -122.4194,
+          "startChapter": 27,
+          "endChapter": 29,
+          "stopNote": "Crossing the Pacific complete, Fogg leaps aboard the newly built Transcontinental Railroad toward the Sierra Nevada."
+        },
+        {
+          "id": "omaha-ny",
+          "order": 8,
+          "placeName": "Omaha & New York",
+          "region": "United States",
+          "lat": 40.7128,
+          "lon": -74.006,
+          "startChapter": 30,
+          "endChapter": 34,
+          "stopNote": "After snowdrifts, plains, and a wind-powered sledge chase, Fogg charters the Henrietta across the North Atlantic."
+        },
+        {
+          "id": "london-finish",
+          "order": 9,
+          "placeName": "Liverpool & London",
+          "region": "United Kingdom",
+          "lat": 51.5074,
+          "lon": -0.1278,
+          "startChapter": 35,
+          "endChapter": 37,
+          "stopNote": "Arrested at Liverpool and seemingly a day late, Fogg wins on the International Date Line — gaining an entire day heading east."
+        }
+      ],
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Chapter 1",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_01_verne_64kb.mp3",
+          "durationSec": 668,
+          "stopId": "london-start"
+        },
+        {
+          "number": 2,
+          "title": "Chapter 2",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_02_verne_64kb.mp3",
+          "durationSec": 524,
+          "stopId": "london-start"
+        },
+        {
+          "number": 3,
+          "title": "Chapter 3",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_03_verne_64kb.mp3",
+          "durationSec": 916,
+          "stopId": "london-start"
+        },
+        {
+          "number": 4,
+          "title": "Chapter 4",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_04_verne_64kb.mp3",
+          "durationSec": 469,
+          "stopId": "london-start"
+        },
+        {
+          "number": 5,
+          "title": "Chapter 5",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_05_verne_64kb.mp3",
+          "durationSec": 432,
+          "stopId": "london-start"
+        },
+        {
+          "number": 6,
+          "title": "Chapter 6",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_06_verne_64kb.mp3",
+          "durationSec": 570,
+          "stopId": "london-start"
+        },
+        {
+          "number": 7,
+          "title": "Chapter 7",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_07_verne_64kb.mp3",
+          "durationSec": 371,
+          "stopId": "suez"
+        },
+        {
+          "number": 8,
+          "title": "Chapter 8",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_08_verne_64kb.mp3",
+          "durationSec": 505,
+          "stopId": "suez"
+        },
+        {
+          "number": 9,
+          "title": "Chapter 9",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_09_verne_64kb.mp3",
+          "durationSec": 699,
+          "stopId": "suez"
+        },
+        {
+          "number": 10,
+          "title": "Chapter 10",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_10_verne_64kb.mp3",
+          "durationSec": 708,
+          "stopId": "bombay"
+        },
+        {
+          "number": 11,
+          "title": "Chapter 11",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_11_verne_64kb.mp3",
+          "durationSec": 1135,
+          "stopId": "bombay"
+        },
+        {
+          "number": 12,
+          "title": "Chapter 12",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_12_verne_64kb.mp3",
+          "durationSec": 918,
+          "stopId": "bombay"
+        },
+        {
+          "number": 13,
+          "title": "Chapter 13",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_13_verne_64kb.mp3",
+          "durationSec": 844,
+          "stopId": "bombay"
+        },
+        {
+          "number": 14,
+          "title": "Chapter 14",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_14_verne_64kb.mp3",
+          "durationSec": 832,
+          "stopId": "allahabad"
+        },
+        {
+          "number": 15,
+          "title": "Chapter 15",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_15_verne_64kb.mp3",
+          "durationSec": 809,
+          "stopId": "allahabad"
+        },
+        {
+          "number": 16,
+          "title": "Chapter 16",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_16_verne_64kb.mp3",
+          "durationSec": 691,
+          "stopId": "allahabad"
+        },
+        {
+          "number": 17,
+          "title": "Chapter 17",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_17_verne_64kb.mp3",
+          "durationSec": 758,
+          "stopId": "allahabad"
+        },
+        {
+          "number": 18,
+          "title": "Chapter 18",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_18_verne_64kb.mp3",
+          "durationSec": 567,
+          "stopId": "allahabad"
+        },
+        {
+          "number": 19,
+          "title": "Chapter 19",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_19_verne_64kb.mp3",
+          "durationSec": 904,
+          "stopId": "hong-kong"
+        },
+        {
+          "number": 20,
+          "title": "Chapter 20",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_20_verne_64kb.mp3",
+          "durationSec": 761,
+          "stopId": "hong-kong"
+        },
+        {
+          "number": 21,
+          "title": "Chapter 21",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_21_verne_64kb.mp3",
+          "durationSec": 1043,
+          "stopId": "hong-kong"
+        },
+        {
+          "number": 22,
+          "title": "Chapter 22",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_22_verne_64kb.mp3",
+          "durationSec": 890,
+          "stopId": "hong-kong"
+        },
+        {
+          "number": 23,
+          "title": "Chapter 23",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_23_verne_64kb.mp3",
+          "durationSec": 832,
+          "stopId": "yokohama"
+        },
+        {
+          "number": 24,
+          "title": "Chapter 24",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_24_verne_64kb.mp3",
+          "durationSec": 835,
+          "stopId": "yokohama"
+        },
+        {
+          "number": 25,
+          "title": "Chapter 25",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_25_verne_64kb.mp3",
+          "durationSec": 873,
+          "stopId": "yokohama"
+        },
+        {
+          "number": 26,
+          "title": "Chapter 26",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_26_verne_64kb.mp3",
+          "durationSec": 695,
+          "stopId": "yokohama"
+        },
+        {
+          "number": 27,
+          "title": "Chapter 27",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_27_verne_64kb.mp3",
+          "durationSec": 827,
+          "stopId": "san-francisco"
+        },
+        {
+          "number": 28,
+          "title": "Chapter 28",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_28_verne_64kb.mp3",
+          "durationSec": 1028,
+          "stopId": "san-francisco"
+        },
+        {
+          "number": 29,
+          "title": "Chapter 29",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_29_verne_64kb.mp3",
+          "durationSec": 896,
+          "stopId": "san-francisco"
+        },
+        {
+          "number": 30,
+          "title": "Chapter 30",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_30_verne_64kb.mp3",
+          "durationSec": 902,
+          "stopId": "omaha-ny"
+        },
+        {
+          "number": 31,
+          "title": "Chapter 31",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_31_verne_64kb.mp3",
+          "durationSec": 754,
+          "stopId": "omaha-ny"
+        },
+        {
+          "number": 32,
+          "title": "Chapter 32",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_32_verne_64kb.mp3",
+          "durationSec": 485,
+          "stopId": "omaha-ny"
+        },
+        {
+          "number": 33,
+          "title": "Chapter 33",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_33_verne_64kb.mp3",
+          "durationSec": 1053,
+          "stopId": "omaha-ny"
+        },
+        {
+          "number": 34,
+          "title": "Chapter 34",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_34_verne_64kb.mp3",
+          "durationSec": 439,
+          "stopId": "omaha-ny"
+        },
+        {
+          "number": 35,
+          "title": "Chapter 35",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_35_verne_64kb.mp3",
+          "durationSec": 716,
+          "stopId": "london-finish"
+        },
+        {
+          "number": 36,
+          "title": "Chapter 36",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_36_verne_64kb.mp3",
+          "durationSec": 492,
+          "stopId": "london-finish"
+        },
+        {
+          "number": 37,
+          "title": "Chapter 37",
+          "audioUrl": "https://archive.org/download/around_world_80_days_mfs_librivox/around_world_in_80_days_37_verne_64kb.mp3",
+          "durationSec": 469,
+          "stopId": "london-finish"
+        }
+      ]
+    },
+    {
+      "slug": "twenty-thousand-leagues-under-the-seas",
+      "title": "Twenty Thousand Leagues Under the Seas",
+      "author": "Jules Verne",
+      "year": 1870,
+      "era": "Deep-Sea Speculative Voyage",
+      "regionSummary": "Atlantic → Pacific → Coral Sea → Suez → Atlantis → South Pole → Lofoten",
+      "tagline": "Aboard Captain Nemo’s electric submarine Nautilus, Professor Aronnax maps an unseen world beneath the waves.",
+      "narrator": "Michele Fry",
+      "isSoloNarrator": true,
+      "librivoxId": 8216,
+      "librivoxUrl": "https://librivox.org/twenty-thousand-leagues-under-the-sea-by-jules-verne-2/",
+      "archiveUrl": "https://archive.org/details/twentythousandleagues_1311_librivox",
+      "gutenbergId": 164,
+      "gutenbergUrl": "https://www.gutenberg.org/ebooks/164",
+      "totalChapters": 48,
+      "totalDurationSec": 60383,
+      "artwork": {
+        "imageUrl": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-27364-001.jpg",
+        "title": "A Ship in a Stormy Sea",
+        "artist": "Ivan Konstantinovich Aivazovsky (Hovhannes Aivazian)",
+        "date": "1892",
+        "credit": "The Metropolitan Museum of Art (Open Access CC0)",
+        "sourceUrl": "https://www.metmuseum.org/art/collection/search/435570"
+      },
+      "stops": [
+        {
+          "id": "brooklyn-atlantic",
+          "order": 1,
+          "placeName": "Brooklyn & North Atlantic",
+          "region": "United States",
+          "lat": 40.6782,
+          "lon": -73.9442,
+          "startChapter": 1,
+          "endChapter": 7,
+          "stopNote": "Reports of a giant glowing sea monster send the frigate Abraham Lincoln steaming out of New York Harbor."
+        },
+        {
+          "id": "pacific-boarding",
+          "order": 2,
+          "placeName": "Central Pacific Ocean",
+          "region": "Pacific",
+          "lat": 10,
+          "lon": -165,
+          "startChapter": 8,
+          "endChapter": 14,
+          "stopNote": "Thrown overboard during the night clash, Aronnax, Conseil, and Ned Land discover the iron hull of Captain Nemo’s Nautilus."
+        },
+        {
+          "id": "crespo-torres",
+          "order": 3,
+          "placeName": "Torres Strait & Coral Sea",
+          "region": "Australia / Papua",
+          "lat": -9.8,
+          "lon": 142.2,
+          "startChapter": 15,
+          "endChapter": 22,
+          "stopNote": "Walking across sunlit seabed forests, the crew later runs aground on the treacherous coral reefs of the Torres Strait."
+        },
+        {
+          "id": "ceylon-pearls",
+          "order": 4,
+          "placeName": "Ceylon Pearl Banks",
+          "region": "Sri Lanka",
+          "lat": 8.85,
+          "lon": 79.85,
+          "startChapter": 23,
+          "endChapter": 27,
+          "stopNote": "In the Gulf of Mannar, Captain Nemo defends a pearl diver from a shark and leaves a pouch of pearls on the seabed."
+        },
+        {
+          "id": "arabian-tunnel",
+          "order": 5,
+          "placeName": "Red Sea & Arabian Tunnel",
+          "region": "Egypt / Suez",
+          "lat": 24.5,
+          "lon": 36.2,
+          "startChapter": 28,
+          "endChapter": 33,
+          "stopNote": "Nemo navigates a secret subterranean passage linking the Red Sea beneath Suez straight into the Mediterranean."
+        },
+        {
+          "id": "vigo-atlantis",
+          "order": 6,
+          "placeName": "Vigo Bay & Atlantis",
+          "region": "Spain / Mid-Atlantic",
+          "lat": 42.2406,
+          "lon": -8.7207,
+          "startChapter": 34,
+          "endChapter": 39,
+          "stopNote": "After salvaging sunken Spanish galleon gold in Vigo Bay, Aronnax beholds the ruined columns of Atlantis by submarine glow."
+        },
+        {
+          "id": "south-pole",
+          "order": 7,
+          "placeName": "Antarctic South Pole",
+          "region": "Antarctica",
+          "lat": -80,
+          "lon": -90,
+          "startChapter": 40,
+          "endChapter": 44,
+          "stopNote": "Diving beneath the vast polar ice shelf, Nautilus surfaces in an open polar sea before narrowly escaping a crushing ice trap."
+        },
+        {
+          "id": "maelstrom",
+          "order": 8,
+          "placeName": "Moskstraumen Maelstrom",
+          "region": "Lofoten, Norway",
+          "lat": 67.82,
+          "lon": 12.82,
+          "startChapter": 45,
+          "endChapter": 48,
+          "stopNote": "Swept into the roaring tidal whirlpool off the Lofoten Islands, the captives escape into Norway while Nautilus vanishes."
+        }
+      ],
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Introduction",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_00_verne_64kb.mp3",
+          "durationSec": 721,
+          "stopId": "brooklyn-atlantic"
+        },
+        {
+          "number": 2,
+          "title": "1-1. A Runaway Reef",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_01_verne_64kb.mp3",
+          "durationSec": 1023,
+          "stopId": "brooklyn-atlantic"
+        },
+        {
+          "number": 3,
+          "title": "1-2. The Pros and Cons",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_02_verne_64kb.mp3",
+          "durationSec": 832,
+          "stopId": "brooklyn-atlantic"
+        },
+        {
+          "number": 4,
+          "title": "1-3. As Master Wishes",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_03_verne_64kb.mp3",
+          "durationSec": 729,
+          "stopId": "brooklyn-atlantic"
+        },
+        {
+          "number": 5,
+          "title": "1-4. Ned Land",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_04_verne_64kb.mp3",
+          "durationSec": 970,
+          "stopId": "brooklyn-atlantic"
+        },
+        {
+          "number": 6,
+          "title": "1-5. At Random!",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_05_verne_64kb.mp3",
+          "durationSec": 901,
+          "stopId": "brooklyn-atlantic"
+        },
+        {
+          "number": 7,
+          "title": "1-6. At Full Steam",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_06_verne_64kb.mp3",
+          "durationSec": 1096,
+          "stopId": "brooklyn-atlantic"
+        },
+        {
+          "number": 8,
+          "title": "1-7. A Whale of Unknown Species",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_07_verne_64kb.mp3",
+          "durationSec": 1029,
+          "stopId": "pacific-boarding"
+        },
+        {
+          "number": 9,
+          "title": "1-8. \"Mobilis in Mobili\"",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_08_verne_64kb.mp3",
+          "durationSec": 1178,
+          "stopId": "pacific-boarding"
+        },
+        {
+          "number": 10,
+          "title": "1-9. The Tantrums of Ned Land",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_09_verne_64kb.mp3",
+          "durationSec": 980,
+          "stopId": "pacific-boarding"
+        },
+        {
+          "number": 11,
+          "title": "1-10. The Man Of The Waters",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_10_verne_64kb.mp3",
+          "durationSec": 1264,
+          "stopId": "pacific-boarding"
+        },
+        {
+          "number": 12,
+          "title": "1-11. The Nautilus",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_11_verne_64kb.mp3",
+          "durationSec": 1183,
+          "stopId": "pacific-boarding"
+        },
+        {
+          "number": 13,
+          "title": "1-12. Everything through Electricity",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_12_verne_64kb.mp3",
+          "durationSec": 1004,
+          "stopId": "pacific-boarding"
+        },
+        {
+          "number": 14,
+          "title": "1-13. Some Figures",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_13_verne_64kb.mp3",
+          "durationSec": 1016,
+          "stopId": "pacific-boarding"
+        },
+        {
+          "number": 15,
+          "title": "1-14. The Black Current",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_14_verne_64kb.mp3",
+          "durationSec": 1668,
+          "stopId": "crespo-torres"
+        },
+        {
+          "number": 16,
+          "title": "1-15. An Invitation in Writing",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_15_verne_64kb.mp3",
+          "durationSec": 1148,
+          "stopId": "crespo-torres"
+        },
+        {
+          "number": 17,
+          "title": "1-16. Strolling the Plains",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_16_verne_64kb.mp3",
+          "durationSec": 920,
+          "stopId": "crespo-torres"
+        },
+        {
+          "number": 18,
+          "title": "1-17. An Underwater Forest",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_17_verne_64kb.mp3",
+          "durationSec": 1012,
+          "stopId": "crespo-torres"
+        },
+        {
+          "number": 19,
+          "title": "1-18. Four Thousand Leagues Under the Pacific",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_18_verne_64kb.mp3",
+          "durationSec": 1239,
+          "stopId": "crespo-torres"
+        },
+        {
+          "number": 20,
+          "title": "1-19. Vanikoro",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_19_verne_64kb.mp3",
+          "durationSec": 1500,
+          "stopId": "crespo-torres"
+        },
+        {
+          "number": 21,
+          "title": "1-20. The Torres Strait",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_20_verne_64kb.mp3",
+          "durationSec": 1221,
+          "stopId": "crespo-torres"
+        },
+        {
+          "number": 22,
+          "title": "1-21. Some Days Ashore",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_21_verne_64kb.mp3",
+          "durationSec": 1500,
+          "stopId": "crespo-torres"
+        },
+        {
+          "number": 23,
+          "title": "1-22. The Lightning Bolts of Captain Nemo",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_22_verne_64kb.mp3",
+          "durationSec": 1489,
+          "stopId": "ceylon-pearls"
+        },
+        {
+          "number": 24,
+          "title": "1-23. \"Aegri Somnia\"",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_23_verne_64kb.mp3",
+          "durationSec": 1239,
+          "stopId": "ceylon-pearls"
+        },
+        {
+          "number": 25,
+          "title": "1-24. The Coral Realm",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_24_verne_64kb.mp3",
+          "durationSec": 1196,
+          "stopId": "ceylon-pearls"
+        },
+        {
+          "number": 26,
+          "title": "2-1. The Indian Ocean",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_25_verne_64kb.mp3",
+          "durationSec": 1537,
+          "stopId": "ceylon-pearls"
+        },
+        {
+          "number": 27,
+          "title": "2-2. A New Proposition from Captain Nemo",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_26_verne_64kb.mp3",
+          "durationSec": 1407,
+          "stopId": "ceylon-pearls"
+        },
+        {
+          "number": 28,
+          "title": "2-3. A Pearl Worth Ten Million",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_27_verne_64kb.mp3",
+          "durationSec": 1691,
+          "stopId": "arabian-tunnel"
+        },
+        {
+          "number": 29,
+          "title": "2-4. The Red Sea",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_28_verne_64kb.mp3",
+          "durationSec": 1826,
+          "stopId": "arabian-tunnel"
+        },
+        {
+          "number": 30,
+          "title": "2-5. Arabian Tunnel",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_29_verne_64kb.mp3",
+          "durationSec": 1254,
+          "stopId": "arabian-tunnel"
+        },
+        {
+          "number": 31,
+          "title": "2-6. The Greek Islands",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_30_verne_64kb.mp3",
+          "durationSec": 1532,
+          "stopId": "arabian-tunnel"
+        },
+        {
+          "number": 32,
+          "title": "2-7. The Mediterranean in Forty–Eight Hours",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_31_verne_64kb.mp3",
+          "durationSec": 1507,
+          "stopId": "arabian-tunnel"
+        },
+        {
+          "number": 33,
+          "title": "2-8. The Bay of Vigo",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_32_verne_64kb.mp3",
+          "durationSec": 1506,
+          "stopId": "arabian-tunnel"
+        },
+        {
+          "number": 34,
+          "title": "2-9. A Lost Continent",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_33_verne_64kb.mp3",
+          "durationSec": 1568,
+          "stopId": "vigo-atlantis"
+        },
+        {
+          "number": 35,
+          "title": "2-10. The Underwater Coalfields",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_34_verne_64kb.mp3",
+          "durationSec": 1588,
+          "stopId": "vigo-atlantis"
+        },
+        {
+          "number": 36,
+          "title": "2-11. The Sargasso Sea",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_35_verne_64kb.mp3",
+          "durationSec": 1323,
+          "stopId": "vigo-atlantis"
+        },
+        {
+          "number": 37,
+          "title": "2-12. Sperm Whales and Baleen Whales",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_36_verne_64kb.mp3",
+          "durationSec": 1494,
+          "stopId": "vigo-atlantis"
+        },
+        {
+          "number": 38,
+          "title": "2-13. The Ice Bank",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_37_verne_64kb.mp3",
+          "durationSec": 1642,
+          "stopId": "vigo-atlantis"
+        },
+        {
+          "number": 39,
+          "title": "2-14. The South Pole",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_38_verne_64kb.mp3",
+          "durationSec": 1947,
+          "stopId": "vigo-atlantis"
+        },
+        {
+          "number": 40,
+          "title": "2-15. Accident or Incident?",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_39_verne_64kb.mp3",
+          "durationSec": 1054,
+          "stopId": "south-pole"
+        },
+        {
+          "number": 41,
+          "title": "2-16. Shortage of Air",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_40_verne_64kb.mp3",
+          "durationSec": 1416,
+          "stopId": "south-pole"
+        },
+        {
+          "number": 42,
+          "title": "2-17. From Cape Horn to the Amazon",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_41_verne_64kb.mp3",
+          "durationSec": 1398,
+          "stopId": "south-pole"
+        },
+        {
+          "number": 43,
+          "title": "2-18. The Devilfish",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_42_verne_64kb.mp3",
+          "durationSec": 1421,
+          "stopId": "south-pole"
+        },
+        {
+          "number": 44,
+          "title": "2-19. The Gulf Stream",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_43_verne_64kb.mp3",
+          "durationSec": 1498,
+          "stopId": "south-pole"
+        },
+        {
+          "number": 45,
+          "title": "2-20. In Latitude 47° 24' and Longitude 17° 28'",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_44_verne_64kb.mp3",
+          "durationSec": 1189,
+          "stopId": "maelstrom"
+        },
+        {
+          "number": 46,
+          "title": "2-21. A Mass Execution",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_45_verne_64kb.mp3",
+          "durationSec": 1229,
+          "stopId": "maelstrom"
+        },
+        {
+          "number": 47,
+          "title": "2-22. The Last Words of Captain Nemo",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_46_verne_64kb.mp3",
+          "durationSec": 1043,
+          "stopId": "maelstrom"
+        },
+        {
+          "number": 48,
+          "title": "2-23. Conclusion",
+          "audioUrl": "https://archive.org/download/twentythousandleagues_1311_librivox/twentythousandleagues_47_verne_64kb.mp3",
+          "durationSec": 255,
+          "stopId": "maelstrom"
+        }
+      ]
+    },
+    {
+      "slug": "journey-to-the-center-of-the-earth",
+      "title": "Journey to the Center of the Earth",
+      "author": "Jules Verne",
+      "year": 1864,
+      "era": "19th-Century Geological Quest",
+      "regionSummary": "Hamburg → Copenhagen → Reykjavik → Snæfellsjökull → Stromboli",
+      "tagline": "Decoding a runic Icelandic cipher, Professor Lidenbrock descends an extinct volcano toward a hidden subterranean sea.",
+      "narrator": "Lars Rolander (1942-2016) & LibriVox Ensemble",
+      "isSoloNarrator": false,
+      "librivoxId": 5332,
+      "librivoxUrl": "https://librivox.org/journey-to-the-centre-of-the-earth-by-jules-verne-griffith-and-farran-publishers/",
+      "archiveUrl": "https://archive.org/details/journey_centre_earth_1108_librivox",
+      "gutenbergId": 18857,
+      "gutenbergUrl": "https://www.gutenberg.org/ebooks/18857",
+      "totalChapters": 44,
+      "totalDurationSec": 38159,
+      "artwork": {
+        "imageUrl": "https://images.metmuseum.org/CRDImages/dp/web-large/DP820614.jpg",
+        "title": "Hand-painted Fan with Three Views of Mount Vesuvius",
+        "artist": "Anonymous, Italian, 18th century",
+        "date": "ca. 1770–80",
+        "credit": "The Metropolitan Museum of Art (Open Access CC0)",
+        "sourceUrl": "https://www.metmuseum.org/art/collection/search/393910"
+      },
+      "stops": [
+        {
+          "id": "hamburg",
+          "order": 1,
+          "placeName": "Hamburg",
+          "region": "Germany",
+          "lat": 53.5511,
+          "lon": 9.9937,
+          "startChapter": 1,
+          "endChapter": 8,
+          "stopNote": "Inside an old runic manuscript, Professor Otto Lidenbrock and nephew Axel decode Arne Saknussemm’s secret message."
+        },
+        {
+          "id": "copenhagen",
+          "order": 2,
+          "placeName": "Copenhagen",
+          "region": "Denmark",
+          "lat": 55.6761,
+          "lon": 12.5683,
+          "startChapter": 9,
+          "endChapter": 12,
+          "stopNote": "Passing through Denmark’s maritime capital, the pair board the schooner Valkyrie bound across the North Atlantic."
+        },
+        {
+          "id": "reykjavik",
+          "order": 3,
+          "placeName": "Reykjavik",
+          "region": "Iceland",
+          "lat": 64.1466,
+          "lon": -21.9426,
+          "startChapter": 13,
+          "endChapter": 18,
+          "stopNote": "In Iceland’s quiet port capital, they hire the calm, resourceful eider-down hunter Hans Bjelke as their guide."
+        },
+        {
+          "id": "snaefellsjokull",
+          "order": 4,
+          "placeName": "Snæfellsjökull Crater",
+          "region": "West Iceland",
+          "lat": 64.8069,
+          "lon": -23.7769,
+          "startChapter": 19,
+          "endChapter": 25,
+          "stopNote": "As the June solstice shadow touches Scartaris peak, the three explorers rope down into the volcano’s central chimney."
+        },
+        {
+          "id": "hansbach",
+          "order": 5,
+          "placeName": "The Hansbach Gallery",
+          "region": "Subterranean Crust",
+          "lat": 63,
+          "lon": -19,
+          "startChapter": 26,
+          "endChapter": 32,
+          "stopNote": "Following an underground stream tapped from solid granite, Axel gets lost in total darkness miles below the Atlantic."
+        },
+        {
+          "id": "lidenbrock-sea",
+          "order": 6,
+          "placeName": "The Lidenbrock Sea",
+          "region": "Inner Earth",
+          "lat": 50,
+          "lon": 2,
+          "startChapter": 33,
+          "endChapter": 39,
+          "stopNote": "Under a towering luminous cavern sky, they build a raft to cross a prehistoric sea lit by electrical storms."
+        },
+        {
+          "id": "stromboli",
+          "order": 7,
+          "placeName": "Mount Stromboli",
+          "region": "Sicily, Italy",
+          "lat": 38.7891,
+          "lon": 15.2131,
+          "startChapter": 40,
+          "endChapter": 44,
+          "stopNote": "Blasted upward on a column of rising lava, the trio pops out of an active volcanic cone thousands of miles south in Italy."
+        }
+      ],
+      "chapters": [
+        {
+          "number": 1,
+          "title": "My Uncle makes a great Discovery",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_01_verne_64kb.mp3",
+          "durationSec": 924,
+          "stopId": "hamburg"
+        },
+        {
+          "number": 2,
+          "title": "The Mysterious Parchment",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_02_verne_64kb.mp3",
+          "durationSec": 658,
+          "stopId": "hamburg"
+        },
+        {
+          "number": 3,
+          "title": "An Astounding Discovery",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_03_verne_64kb.mp3",
+          "durationSec": 1133,
+          "stopId": "hamburg"
+        },
+        {
+          "number": 4,
+          "title": "We Start on the Journey",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_04_verne_64kb.mp3",
+          "durationSec": 577,
+          "stopId": "hamburg"
+        },
+        {
+          "number": 5,
+          "title": "First Lessons in Climbing",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_05_verne_64kb.mp3",
+          "durationSec": 579,
+          "stopId": "hamburg"
+        },
+        {
+          "number": 6,
+          "title": "Our Voyage to Iceland",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_06_verne_64kb.mp3",
+          "durationSec": 782,
+          "stopId": "hamburg"
+        },
+        {
+          "number": 7,
+          "title": "Conversation and Discovery",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_07_verne_64kb.mp3",
+          "durationSec": 504,
+          "stopId": "hamburg"
+        },
+        {
+          "number": 8,
+          "title": "The Eider-Down Hunter-- Off at Last",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_08_verne_64kb.mp3",
+          "durationSec": 817,
+          "stopId": "hamburg"
+        },
+        {
+          "number": 9,
+          "title": "Our Start - We Meet with Adventures by the Way",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_09_verne_64kb.mp3",
+          "durationSec": 650,
+          "stopId": "copenhagen"
+        },
+        {
+          "number": 10,
+          "title": "Traveling in Iceland",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_10_verne_64kb.mp3",
+          "durationSec": 650,
+          "stopId": "copenhagen"
+        },
+        {
+          "number": 11,
+          "title": "We Reach Mount Sneffels - The \"Reykir\"",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_11_verne_64kb.mp3",
+          "durationSec": 927,
+          "stopId": "copenhagen"
+        },
+        {
+          "number": 12,
+          "title": "The Ascent of Mount Sneffels",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_12_verne_64kb.mp3",
+          "durationSec": 1164,
+          "stopId": "copenhagen"
+        },
+        {
+          "number": 13,
+          "title": "The Shadow of Scartaris",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_13_verne_64kb.mp3",
+          "durationSec": 867,
+          "stopId": "reykjavik"
+        },
+        {
+          "number": 14,
+          "title": "The Real Journey Commences",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_14_verne_64kb.mp3",
+          "durationSec": 678,
+          "stopId": "reykjavik"
+        },
+        {
+          "number": 15,
+          "title": "We Continue Our Descent",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_15_verne_64kb.mp3",
+          "durationSec": 666,
+          "stopId": "reykjavik"
+        },
+        {
+          "number": 16,
+          "title": "The Eastern Tunnel",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_16_verne_64kb.mp3",
+          "durationSec": 837,
+          "stopId": "reykjavik"
+        },
+        {
+          "number": 17,
+          "title": "Deeper and Deeper - The Coal Mine",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_17_verne_64kb.mp3",
+          "durationSec": 876,
+          "stopId": "reykjavik"
+        },
+        {
+          "number": 18,
+          "title": "The Wrong Road!",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_18_verne_64kb.mp3",
+          "durationSec": 793,
+          "stopId": "reykjavik"
+        },
+        {
+          "number": 19,
+          "title": "The Western Gallery - A New Route",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_19_verne_64kb.mp3",
+          "durationSec": 588,
+          "stopId": "snaefellsjokull"
+        },
+        {
+          "number": 20,
+          "title": "Water, Where is it? A Bitter Disappointment",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_20_verne_64kb.mp3",
+          "durationSec": 908,
+          "stopId": "snaefellsjokull"
+        },
+        {
+          "number": 21,
+          "title": "Under the Ocean",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_21_verne_64kb.mp3",
+          "durationSec": 626,
+          "stopId": "snaefellsjokull"
+        },
+        {
+          "number": 22,
+          "title": "Sunday Below Ground",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_22_verne_64kb.mp3",
+          "durationSec": 957,
+          "stopId": "snaefellsjokull"
+        },
+        {
+          "number": 23,
+          "title": "Alone",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_23_verne_64kb.mp3",
+          "durationSec": 674,
+          "stopId": "snaefellsjokull"
+        },
+        {
+          "number": 24,
+          "title": "Lost!",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_24_verne_64kb.mp3",
+          "durationSec": 945,
+          "stopId": "snaefellsjokull"
+        },
+        {
+          "number": 25,
+          "title": "The Whispering Gallery",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_25_verne_64kb.mp3",
+          "durationSec": 1241,
+          "stopId": "snaefellsjokull"
+        },
+        {
+          "number": 26,
+          "title": "A Rapid Recovery",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_26_verne_64kb.mp3",
+          "durationSec": 641,
+          "stopId": "hansbach"
+        },
+        {
+          "number": 27,
+          "title": "The Central Sea",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_27_verne_64kb.mp3",
+          "durationSec": 1147,
+          "stopId": "hansbach"
+        },
+        {
+          "number": 28,
+          "title": "Launching the Raft",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_28_verne_64kb.mp3",
+          "durationSec": 852,
+          "stopId": "hansbach"
+        },
+        {
+          "number": 29,
+          "title": "On the Waters - A Raft Voyage",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_29_verne_64kb.mp3",
+          "durationSec": 1271,
+          "stopId": "hansbach"
+        },
+        {
+          "number": 30,
+          "title": "Terrific Saurian Combat",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_30_verne_64kb.mp3",
+          "durationSec": 1373,
+          "stopId": "hansbach"
+        },
+        {
+          "number": 31,
+          "title": "The Sea Monster",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_31_verne_64kb.mp3",
+          "durationSec": 843,
+          "stopId": "hansbach"
+        },
+        {
+          "number": 32,
+          "title": "The Battle of the Elements",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_32_verne_64kb.mp3",
+          "durationSec": 1028,
+          "stopId": "hansbach"
+        },
+        {
+          "number": 33,
+          "title": "Our Route Reversed",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_33_verne_64kb.mp3",
+          "durationSec": 1091,
+          "stopId": "lidenbrock-sea"
+        },
+        {
+          "number": 34,
+          "title": "A Voyage of Discovery",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_34_verne_64kb.mp3",
+          "durationSec": 835,
+          "stopId": "lidenbrock-sea"
+        },
+        {
+          "number": 35,
+          "title": "Discovery Upon Discovery",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_35_verne_64kb.mp3",
+          "durationSec": 1026,
+          "stopId": "lidenbrock-sea"
+        },
+        {
+          "number": 36,
+          "title": "What is it?",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_36_verne_64kb.mp3",
+          "durationSec": 700,
+          "stopId": "lidenbrock-sea"
+        },
+        {
+          "number": 37,
+          "title": "The Mysterious Dagger",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_37_verne_64kb.mp3",
+          "durationSec": 559,
+          "stopId": "lidenbrock-sea"
+        },
+        {
+          "number": 38,
+          "title": "No Outlet - Blasting the Rock",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_38_verne_64kb.mp3",
+          "durationSec": 990,
+          "stopId": "lidenbrock-sea"
+        },
+        {
+          "number": 39,
+          "title": "The Explosion and its Results",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_39_verne_64kb.mp3",
+          "durationSec": 1002,
+          "stopId": "lidenbrock-sea"
+        },
+        {
+          "number": 40,
+          "title": "The Ape Gigans",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_40_verne_64kb.mp3",
+          "durationSec": 976,
+          "stopId": "stromboli"
+        },
+        {
+          "number": 41,
+          "title": "Hunger",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_41_verne_64kb.mp3",
+          "durationSec": 1011,
+          "stopId": "stromboli"
+        },
+        {
+          "number": 42,
+          "title": "The Volcanic Shaft",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_42_verne_64kb.mp3",
+          "durationSec": 1378,
+          "stopId": "stromboli"
+        },
+        {
+          "number": 43,
+          "title": "Daylight at Last",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_43_verne_64kb.mp3",
+          "durationSec": 885,
+          "stopId": "stromboli"
+        },
+        {
+          "number": 44,
+          "title": "The Journey Ended",
+          "audioUrl": "https://archive.org/download/journey_centre_earth_1108_librivox/journeytothecentreoftheearth_44_verne_64kb.mp3",
+          "durationSec": 530,
+          "stopId": "stromboli"
+        }
+      ]
+    },
+    {
+      "slug": "south-shackleton",
+      "title": "South! The Story of Shackleton's Last Expedition",
+      "author": "Ernest Shackleton",
+      "year": 1919,
+      "era": "Heroic Age of Antarctic Exploration",
+      "regionSummary": "Buenos Aires → South Georgia → Weddell Sea → Elephant Island → Stromness",
+      "tagline": "Crushed by Antarctic pack ice, Shackleton leads all 27 men across frozen seas and an 800-mile open-boat rescue.",
+      "narrator": "Sibella Denton & LibriVox Ensemble",
+      "isSoloNarrator": false,
+      "librivoxId": 1423,
+      "librivoxUrl": "https://librivox.org/south-by-ernest-shackleton/",
+      "archiveUrl": "https://archive.org/details/south_shackleton_0710_librivox",
+      "gutenbergId": 5199,
+      "gutenbergUrl": "https://www.gutenberg.org/ebooks/5199",
+      "totalChapters": 37,
+      "totalDurationSec": 55954,
+      "artwork": {
+        "imageUrl": "https://images.metmuseum.org/CRDImages/ad/web-large/DT2101.jpg",
+        "title": "An Arctic Summer: Boring Through the Pack in Melville Bay",
+        "artist": "William Bradford",
+        "date": "1871",
+        "credit": "The Metropolitan Museum of Art (Open Access CC0)",
+        "sourceUrl": "https://www.metmuseum.org/art/collection/search/10207"
+      },
+      "stops": [
+        {
+          "id": "buenos-aires",
+          "order": 1,
+          "placeName": "Buenos Aires",
+          "region": "Argentina",
+          "lat": -34.6037,
+          "lon": -58.3816,
+          "startChapter": 1,
+          "endChapter": 4,
+          "stopNote": "The Endurance finishes provisioning in Argentina before sailing south into the roaring forties."
+        },
+        {
+          "id": "grytviken",
+          "order": 2,
+          "placeName": "Grytviken, South Georgia",
+          "region": "South Atlantic",
+          "lat": -54.2815,
+          "lon": -36.5092,
+          "startChapter": 5,
+          "endChapter": 9,
+          "stopNote": "Norwegian whalers warn Shackleton that pack ice sits unusually far north before Endurance departs into the fog."
+        },
+        {
+          "id": "weddell-ice",
+          "order": 3,
+          "placeName": "Weddell Sea Pack Ice",
+          "region": "Antarctica",
+          "lat": -68.6,
+          "lon": -52.3,
+          "startChapter": 10,
+          "endChapter": 15,
+          "stopNote": "In January 1915, freezing floes trap Endurance solidly in the ice; the ship drifts north for ten months before being crushed."
+        },
+        {
+          "id": "patience-camp",
+          "order": 4,
+          "placeName": "Patience Camp (Ice Floe)",
+          "region": "Weddell Sea",
+          "lat": -63,
+          "lon": -54,
+          "startChapter": 16,
+          "endChapter": 21,
+          "stopNote": "Camping on shrinking drifting ice with three lifeboats, the crew watches the sea close in until they launch into open water."
+        },
+        {
+          "id": "elephant-island",
+          "order": 5,
+          "placeName": "Elephant Island",
+          "region": "South Shetland Islands",
+          "lat": -61.1333,
+          "lon": -55.1167,
+          "startChapter": 22,
+          "endChapter": 27,
+          "stopNote": "First solid ground in 497 days — Shackleton leaves 22 men beneath overturned boats while five companions sail for help."
+        },
+        {
+          "id": "james-caird",
+          "order": 6,
+          "placeName": "James Caird Boat Crossing",
+          "region": "Scotia Sea",
+          "lat": -57.5,
+          "lon": -45,
+          "startChapter": 28,
+          "endChapter": 32,
+          "stopNote": "Battling 60-foot rogue waves and freezing gales across 800 miles of Southern Ocean in a 22-foot open lifeboat."
+        },
+        {
+          "id": "stromness",
+          "order": 7,
+          "placeName": "King Haakon Bay & Stromness",
+          "region": "South Georgia",
+          "lat": -54.1583,
+          "lon": -36.7167,
+          "startChapter": 33,
+          "endChapter": 37,
+          "stopNote": "Landing on the uninhabited coast, Shackleton, Worsley, and Crean cross uncharted glaciers to reach the whaling station."
+        }
+      ],
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Preface",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_00_shackleton_64kb.mp3",
+          "durationSec": 1350,
+          "stopId": "buenos-aires"
+        },
+        {
+          "number": 2,
+          "title": "Chapter I: Into the Wedell Sea, part 1",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_01_shackleton_64kb.mp3",
+          "durationSec": 1304,
+          "stopId": "buenos-aires"
+        },
+        {
+          "number": 3,
+          "title": "Chapter I: Into the Wedell Sea, part 2",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_02_shackleton_64kb.mp3",
+          "durationSec": 1374,
+          "stopId": "buenos-aires"
+        },
+        {
+          "number": 4,
+          "title": "Chapter II: New Land, part 1",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_03_shackleton_64kb.mp3",
+          "durationSec": 1565,
+          "stopId": "buenos-aires"
+        },
+        {
+          "number": 5,
+          "title": "Chapter II: New Land, part 2",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_04_shackleton_64kb.mp3",
+          "durationSec": 1510,
+          "stopId": "grytviken"
+        },
+        {
+          "number": 6,
+          "title": "Chapter III: Winter Months, part 1",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_05_shackleton_64kb.mp3",
+          "durationSec": 1777,
+          "stopId": "grytviken"
+        },
+        {
+          "number": 7,
+          "title": "Chapter III: Winter Months, part 2",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_06_shackleton_64kb.mp3",
+          "durationSec": 1698,
+          "stopId": "grytviken"
+        },
+        {
+          "number": 8,
+          "title": "Chapter IV: Loss of the Endurance, part 1",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_07_shackleton_64kb.mp3",
+          "durationSec": 1914,
+          "stopId": "grytviken"
+        },
+        {
+          "number": 9,
+          "title": "Chapter IV: Loss of the Endurance, part 2",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_08_shackleton_64kb.mp3",
+          "durationSec": 1809,
+          "stopId": "grytviken"
+        },
+        {
+          "number": 10,
+          "title": "Chapter V: Ocean Camp",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_09_shackleton_64kb.mp3",
+          "durationSec": 2351,
+          "stopId": "weddell-ice"
+        },
+        {
+          "number": 11,
+          "title": "Chapter VI: The March Between",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_10_shackleton_64kb.mp3",
+          "durationSec": 705,
+          "stopId": "weddell-ice"
+        },
+        {
+          "number": 12,
+          "title": "Chapter VII: Patience Camp",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_11_shackleton_64kb.mp3",
+          "durationSec": 1430,
+          "stopId": "weddell-ice"
+        },
+        {
+          "number": 13,
+          "title": "Chapter VIII: Escape from the Ice, part 1",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_12_shackleton_64kb.mp3",
+          "durationSec": 1610,
+          "stopId": "weddell-ice"
+        },
+        {
+          "number": 14,
+          "title": "Chapter VIII: Escape from the Ice, part 2",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_13_shackleton_64kb.mp3",
+          "durationSec": 1636,
+          "stopId": "weddell-ice"
+        },
+        {
+          "number": 15,
+          "title": "Chapter VIII: Escape from the Ice, part 3",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_14_shackleton_64kb.mp3",
+          "durationSec": 1379,
+          "stopId": "weddell-ice"
+        },
+        {
+          "number": 16,
+          "title": "Chapter VIII: Escape from the Ice, part 4",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_15_shackleton_64kb.mp3",
+          "durationSec": 1412,
+          "stopId": "patience-camp"
+        },
+        {
+          "number": 17,
+          "title": "Chapter IX: The Boat Journey, part 1",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_16_shackleton_64kb.mp3",
+          "durationSec": 1340,
+          "stopId": "patience-camp"
+        },
+        {
+          "number": 18,
+          "title": "Chapter IX: The Boat Journey, part 2",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_17_shackleton_64kb.mp3",
+          "durationSec": 1512,
+          "stopId": "patience-camp"
+        },
+        {
+          "number": 19,
+          "title": "Chapter IX: The Boat Journey, part 3",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_18_shackleton_64kb.mp3",
+          "durationSec": 1441,
+          "stopId": "patience-camp"
+        },
+        {
+          "number": 20,
+          "title": "Chapter IX: The Boat Journey, part 4",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_19_shackleton_64kb.mp3",
+          "durationSec": 1264,
+          "stopId": "patience-camp"
+        },
+        {
+          "number": 21,
+          "title": "Chapter X: Across South Georgia",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_20_shackleton_64kb.mp3",
+          "durationSec": 1660,
+          "stopId": "patience-camp"
+        },
+        {
+          "number": 22,
+          "title": "Chapter XI: The Rescue",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_21_shackleton_64kb.mp3",
+          "durationSec": 1724,
+          "stopId": "elephant-island"
+        },
+        {
+          "number": 23,
+          "title": "Chapter XII: Elephant Island, part 1",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_22_shackleton_64kb.mp3",
+          "durationSec": 1318,
+          "stopId": "elephant-island"
+        },
+        {
+          "number": 24,
+          "title": "Chapter XII: Elephant Island, part 2",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_23_shackleton_64kb.mp3",
+          "durationSec": 1347,
+          "stopId": "elephant-island"
+        },
+        {
+          "number": 25,
+          "title": "Chapter XIII: The Ross Sea Party, part 1",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_24_shackleton_64kb.mp3",
+          "durationSec": 1508,
+          "stopId": "elephant-island"
+        },
+        {
+          "number": 26,
+          "title": "Chapter XIII: The Ross Sea Party, part 2",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_25_shackleton_64kb.mp3",
+          "durationSec": 2115,
+          "stopId": "elephant-island"
+        },
+        {
+          "number": 27,
+          "title": "Chapter XIV: Wintering in McMurdo Sound",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_26_shackleton_64kb.mp3",
+          "durationSec": 1947,
+          "stopId": "elephant-island"
+        },
+        {
+          "number": 28,
+          "title": "Chapter XV: Laying the Depots, part 1",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_27_shackleton_64kb.mp3",
+          "durationSec": 2087,
+          "stopId": "james-caird"
+        },
+        {
+          "number": 29,
+          "title": "Chapter XV: Laying the Depots, part 2",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_28_shackleton_64kb.mp3",
+          "durationSec": 2134,
+          "stopId": "james-caird"
+        },
+        {
+          "number": 30,
+          "title": "Chapter XVI: The Aurora's Drift, part 1",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_29_shackleton_64kb.mp3",
+          "durationSec": 2122,
+          "stopId": "james-caird"
+        },
+        {
+          "number": 31,
+          "title": "Chapter XVI: The Aurora's Drift, part 2",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_30_shackleton_64kb.mp3",
+          "durationSec": 2143,
+          "stopId": "james-caird"
+        },
+        {
+          "number": 32,
+          "title": "Chapter XVII: The Last Relief",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_31_shackleton_64kb.mp3",
+          "durationSec": 537,
+          "stopId": "james-caird"
+        },
+        {
+          "number": 33,
+          "title": "Chapter XVIII: The Final Phase",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_32_shackleton_64kb.mp3",
+          "durationSec": 484,
+          "stopId": "stromness"
+        },
+        {
+          "number": 34,
+          "title": "Appendix I, part 1",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_33_shackleton_64kb.mp3",
+          "durationSec": 2139,
+          "stopId": "stromness"
+        },
+        {
+          "number": 35,
+          "title": "Appendix I, part 2",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_34_shackleton_64kb.mp3",
+          "durationSec": 1586,
+          "stopId": "stromness"
+        },
+        {
+          "number": 36,
+          "title": "Appendix II",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_35_shackleton_64kb.mp3",
+          "durationSec": 499,
+          "stopId": "stromness"
+        },
+        {
+          "number": 37,
+          "title": "Recording by Ernest Shackleton 1907 expedition",
+          "audioUrl": "https://archive.org/download/south_shackleton_0710_librivox/south_36_shackleton_64kb.mp3",
+          "durationSec": 223,
+          "stopId": "stromness"
+        }
+      ]
+    },
+    {
+      "slug": "travels-of-marco-polo",
+      "title": "The Travels of Marco Polo",
+      "author": "Marco Polo",
+      "year": 1298,
+      "era": "Medieval Silk Road Chronicle",
+      "regionSummary": "Venice → Acre → Baghdad → Hormuz → Pamirs → Kashgar → Xanadu",
+      "tagline": "A Venetian merchant’s extraordinary 13th-century overland passage across deserts, passes, and Kublai Khan’s empire.",
+      "narrator": "Anna Simon & LibriVox Ensemble",
+      "isSoloNarrator": false,
+      "librivoxId": 6223,
+      "librivoxUrl": "https://librivox.org/the-book-of--marco-polo-1-by-rustichello-da-pisa/",
+      "archiveUrl": "https://archive.org/details/the_book_of_marco_polo1_1401_librivox",
+      "gutenbergId": 10636,
+      "gutenbergUrl": "https://www.gutenberg.org/ebooks/10636",
+      "totalChapters": 41,
+      "totalDurationSec": 35721,
+      "artwork": {
+        "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Frontispice_%C3%A9dition_de_Nuremberg_1477_%28cropped%29.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "title": "Marco Polo",
+        "artist": "Wikimedia Commons",
+        "date": "",
+        "credit": "Wikimedia Commons (Public Domain / CC)",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Marco_Polo"
+      },
+      "stops": [
+        {
+          "id": "venice",
+          "order": 1,
+          "placeName": "Venice",
+          "region": "Italy",
+          "lat": 45.4408,
+          "lon": 12.3155,
+          "startChapter": 1,
+          "endChapter": 5,
+          "stopNote": "Seventeen-year-old Marco sets out from the Adriatic lagoon with his father Niccolò and uncle Maffeo in 1271."
+        },
+        {
+          "id": "acre",
+          "order": 2,
+          "placeName": "Acre & Jerusalem",
+          "region": "Levant",
+          "lat": 32.9278,
+          "lon": 35.0818,
+          "startChapter": 6,
+          "endChapter": 10,
+          "stopNote": "Collecting sacred oil from Jerusalem’s Church of the Holy Sepulchre as requested by Kublai Khan."
+        },
+        {
+          "id": "baghdad",
+          "order": 3,
+          "placeName": "Baghdad & Tabriz",
+          "region": "Iraq / Persia",
+          "lat": 33.3152,
+          "lon": 44.3661,
+          "startChapter": 11,
+          "endChapter": 15,
+          "stopNote": "Trading centers linking Mediterranean caravans with Persian Gulf spice ports and Silk Road arteries."
+        },
+        {
+          "id": "hormuz",
+          "order": 4,
+          "placeName": "Strait of Hormuz",
+          "region": "Persian Gulf",
+          "lat": 27.1832,
+          "lon": 56.2666,
+          "startChapter": 16,
+          "endChapter": 20,
+          "stopNote": "Inspecting fragile sewn-plank merchant dhows in Hormuz, the Polos decide to turn inland across Asia instead of sailing."
+        },
+        {
+          "id": "pamirs",
+          "order": 5,
+          "placeName": "Badakhshan & Pamir Mountains",
+          "region": "Central Asia",
+          "lat": 37.2,
+          "lon": 72.8,
+          "startChapter": 21,
+          "endChapter": 27,
+          "stopNote": "Climbing the “Roof of the World” where thin air dulls campfires and vast mountain sheep graze high plateaus."
+        },
+        {
+          "id": "kashgar-gobi",
+          "order": 6,
+          "placeName": "Kashgar & Gobi Desert",
+          "region": "Xinjiang / Mongolia",
+          "lat": 39.4677,
+          "lon": 75.9898,
+          "startChapter": 28,
+          "endChapter": 33,
+          "stopNote": "Skirting the howling sands of the Taklamakan and Gobi along ancient oasis wells guarded by legend."
+        },
+        {
+          "id": "shangdu",
+          "order": 7,
+          "placeName": "Shangdu (Xanadu)",
+          "region": "Inner Mongolia, China",
+          "lat": 42.3611,
+          "lon": 116.1786,
+          "startChapter": 34,
+          "endChapter": 37,
+          "stopNote": "Marco arrives at Kublai Khan’s dazzling marble summer palace framed by silk tents and royal hunting parks."
+        },
+        {
+          "id": "cambaluc",
+          "order": 8,
+          "placeName": "Cambaluc (Beijing)",
+          "region": "China",
+          "lat": 39.9042,
+          "lon": 116.4074,
+          "startChapter": 38,
+          "endChapter": 41,
+          "stopNote": "Paper money, coal fires, and a lightning-fast imperial post network astound the young Venetian chronicler."
+        }
+      ],
+      "chapters": [
+        {
+          "number": 1,
+          "title": "01 - Introductory Notices, part 1: Obscurities in the history of his life and book. Ramusio's statements.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_01_pisa_64kb.mp3",
+          "durationSec": 1365,
+          "stopId": "venice"
+        },
+        {
+          "number": 2,
+          "title": "02 - Introductory Notices, part 2: Sketch of the state of the east at the time of the journeys of the Polo family.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_02_pisa_64kb.mp3",
+          "durationSec": 605,
+          "stopId": "venice"
+        },
+        {
+          "number": 3,
+          "title": "03 - Introductory Notices, part 3: The Polo family. Personal history of the travellers down to their final return from the east.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_03_pisa_64kb.mp3",
+          "durationSec": 1264,
+          "stopId": "venice"
+        },
+        {
+          "number": 4,
+          "title": "04 - Introductory Notices, part 4: Digression concerning the mansion of the Polo family at Venice.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_04_pisa_64kb.mp3",
+          "durationSec": 554,
+          "stopId": "venice"
+        },
+        {
+          "number": 5,
+          "title": "05 - Introductory Notices, part 5: Digression concerning the war-galleys of the Mediterranean states in the Middle Ages.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_05_pisa_64kb.mp3",
+          "durationSec": 910,
+          "stopId": "venice"
+        },
+        {
+          "number": 6,
+          "title": "06 - Introductory Notices, part 6: The jealousies and naval wars of Venice and Genoa. Lamba Doria's expedition to the Adriatic; battle of Curzola; and imprisonment of Marco Polo by the Genoese.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_06_pisa_64kb.mp3",
+          "durationSec": 1260,
+          "stopId": "acre"
+        },
+        {
+          "number": 7,
+          "title": "07 - Introductory Notices, part 7: Rusticiano or Rustichello of Pisa, Marco Polo's fellow-prisoner at Genoa, the scribe who wrote down the travels.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_07_pisa_64kb.mp3",
+          "durationSec": 1232,
+          "stopId": "acre"
+        },
+        {
+          "number": 8,
+          "title": "08 - Introductory Notices, part 8: Notices of Marco Polo's history after the termination of his imprisonment at Genoa.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_08_pisa_64kb.mp3",
+          "durationSec": 1780,
+          "stopId": "acre"
+        },
+        {
+          "number": 9,
+          "title": "09 - Introductory Notices, part 9: Marco Polo's book; and the language in which it was first written.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_09_pisa_64kb.mp3",
+          "durationSec": 1291,
+          "stopId": "acre"
+        },
+        {
+          "number": 10,
+          "title": "10 - Introductory Notices, part 10: Various types of text of Marco Polo's book.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_10_pisa_64kb.mp3",
+          "durationSec": 1595,
+          "stopId": "acre"
+        },
+        {
+          "number": 11,
+          "title": "11 - Introductory Notices, part 11: Some estimate of the character of Polo and his book.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_11_pisa_64kb.mp3",
+          "durationSec": 1220,
+          "stopId": "baghdad"
+        },
+        {
+          "number": 12,
+          "title": "12 - Introductory Notices, part 12: Contemporary recognition of Polo and his book.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_12_pisa_64kb.mp3",
+          "durationSec": 1817,
+          "stopId": "baghdad"
+        },
+        {
+          "number": 13,
+          "title": "13 - Introductory Notices, part 13: Nature of Polo's influence on geographical knowledge.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_13_pisa_64kb.mp3",
+          "durationSec": 1223,
+          "stopId": "baghdad"
+        },
+        {
+          "number": 14,
+          "title": "14 - Introductory Notices, part 14: Explanations regarding the basis adopted for the present translation.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_14_pisa_64kb.mp3",
+          "durationSec": 419,
+          "stopId": "baghdad"
+        },
+        {
+          "number": 15,
+          "title": "15 - Prologue, part 1: Chapters 1 and 2. How the two brothers Polo set forth from Constantinople to traverse the world; how the two brothers went on beyond Soldaia.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_15_pisa_64kb.mp3",
+          "durationSec": 339,
+          "stopId": "baghdad"
+        },
+        {
+          "number": 16,
+          "title": "16 - Prologue, part 2: Chapters 3 to 9. How the two brothers, after crossing a desert, came to the city of Bocara, and fell in with certain envoys there. How the two brothers took the envoys' counsel, and went to the court of the great Kaan. How the two brothers arrived at the court of the great Kaan. How the great Kaan asked all about the manners of the Christians, and particularly about the Pope of Rome. How the great Kaan sent the two brothers as his envoys to the Pope. How the great Kaan gave them a tablet of gold, bearing his orders in their behalf. How the two brothers came to the city of Acre; and thence to Venice.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_16_pisa_64kb.mp3",
+          "durationSec": 529,
+          "stopId": "hormuz"
+        },
+        {
+          "number": 17,
+          "title": "17 - Prologue, part 3: Chapters 10 to 15. How the two brothers again departed from Venice, on their way back to the great Kaan, and took with them Mark, the son of messer Nicolo. How the two brothers set out from Acre, and Mark along with them. How the two brothers presented themselves before the new Pope. How messer Nicolo and messer Maffeo Polo, accompanied by Mark, travelled to the court of the great Kaan. How messer Nicolo and messer Maffeo Polo and Marco presented themselves before the great Kaan. How the lord sent Mark on an embassy of his.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_17_pisa_64kb.mp3",
+          "durationSec": 533,
+          "stopId": "hormuz"
+        },
+        {
+          "number": 18,
+          "title": "18 - Prologue, part 4: Chapters 16 to 18. How Mark returned from the mission whereon he had been sent. How messer Nicolo, messer Maffeo, and messer Marco asked leave of the great Kaan to go their way. How the two brothers and messer Marco took leave of the great Kaan, and returned to their own country.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_18_pisa_64kb.mp3",
+          "durationSec": 676,
+          "stopId": "hormuz"
+        },
+        {
+          "number": 19,
+          "title": "19 - Book First, Chapters 1 to 4. Here the book begins; and first it speaks of the lesser Hermenia. Concerning the province of Turcomania. Description of the greater Hermenia. Of Georgiania and the kings thereof.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_19_pisa_64kb.mp3",
+          "durationSec": 746,
+          "stopId": "hormuz"
+        },
+        {
+          "number": 20,
+          "title": "20 - Book First, Chapters 5 to 10. Of the kingdom of Mausul. Of the great city of Baudas, and how it was taken. How the calif of Baudas took counsel to slay all the Christians in his land. How the Christians were in great dismay because of what the calif had said. How the one-eyed cobler was desired to pray for the Christians. How the prayer of the one-eyed cobler caused the mountain to move.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_20_pisa_64kb.mp3",
+          "durationSec": 996,
+          "stopId": "hormuz"
+        },
+        {
+          "number": 21,
+          "title": "21 - Book First, Chapters 11 to 15. Of the noble city of Tauris. Of the monastery of Saint Barsamo on the borders of Tauris. Of the great country of Persia; with some account of the three kings. How the three kings returned to their own country. Of the eight kingdoms of Persia, and how they are named.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_21_pisa_64kb.mp3",
+          "durationSec": 702,
+          "stopId": "pamirs"
+        },
+        {
+          "number": 22,
+          "title": "22 - Book First, Chapters 16 to 18. Concerning the great city of Yasdi. Concerning the kingdom of Kerman. Of the city of Camadi and its ruins; also touching the Carauna robbers.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_22_pisa_64kb.mp3",
+          "durationSec": 577,
+          "stopId": "pamirs"
+        },
+        {
+          "number": 23,
+          "title": "23 - Book First, Chapters 19 to 22. Of the descent to the city of Hormos. Of the wearisome and desert road that has now to be travelled. Concerning the city of Cobinan and the things that are made there. Of a certain desert that continues for eight days' journey.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_23_pisa_64kb.mp3",
+          "durationSec": 754,
+          "stopId": "pamirs"
+        },
+        {
+          "number": 24,
+          "title": "24 - Book First, Chapters 23 to 25. Concerning the Old Man of the Mountain. How the Old Man used to train his assassins. How the Old Man came by his end.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_24_pisa_64kb.mp3",
+          "durationSec": 408,
+          "stopId": "pamirs"
+        },
+        {
+          "number": 25,
+          "title": "25 - Book First, Chapters 26 to 29. Concerning the city of Sapurgan. Of the city of Balc. Of Taican, and the mountains of salt. Also of the province of Casem. Of the province of Badashan.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_25_pisa_64kb.mp3",
+          "durationSec": 660,
+          "stopId": "pamirs"
+        },
+        {
+          "number": 26,
+          "title": "26 - Book First, Chapters 30 to 32. Of the province of Pashai. Of the province of Keshimur. Of the great river of Badashan; and plain of Pamier.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_26_pisa_64kb.mp3",
+          "durationSec": 426,
+          "stopId": "pamirs"
+        },
+        {
+          "number": 27,
+          "title": "27 - Book First, Chapters 33 to 39. Of the kingdom of Cascar. Of the great city of Samarcan. Of the province of Yarcan. Of a province called Cotan. Of the province of Pein. Of the province of Charchan. Of the city of Lop and the great desert.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_27_pisa_64kb.mp3",
+          "durationSec": 808,
+          "stopId": "pamirs"
+        },
+        {
+          "number": 28,
+          "title": "28 - Book First, Chapters 40 to 44. Concerning the great province of Tangut. Of the province of Camul. Of the province of Chingintalas. Of the province of Sukchur. Of the city of Campichu.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_28_pisa_64kb.mp3",
+          "durationSec": 906,
+          "stopId": "kashgar-gobi"
+        },
+        {
+          "number": 29,
+          "title": "29 - Book First, Chapters 45 to 51. Of the city of Etzina. Of the city of Caracoron. Of Chinghis, and how he became the first Kaan of the Tartars. How Chinghis mustered his people to march against Prester John. How Prester John marched to meet Chinghis. The battle between Chinghis Kaan and Prester John. Death of Chinghis. Of those who did reign after Chinghis Kaan, and of the customs of the Tartars.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_29_pisa_64kb.mp3",
+          "durationSec": 977,
+          "stopId": "kashgar-gobi"
+        },
+        {
+          "number": 30,
+          "title": "30 - Book First, Chapters 52 to 54. Concerning the customs of the Tartars. Concerning the God of the Tartars. Concerning the Tartar customs of war.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_30_pisa_64kb.mp3",
+          "durationSec": 673,
+          "stopId": "kashgar-gobi"
+        },
+        {
+          "number": 31,
+          "title": "31 - Book First, Chapters 55 to 58. Concerning the administering of justice among the Tartars. Sundry particulars on the plain beyond Caracoron. Of the kingdom of Erguiul, and province of Sinju. Of the kingdom of Egrigaia.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_31_pisa_64kb.mp3",
+          "durationSec": 683,
+          "stopId": "kashgar-gobi"
+        },
+        {
+          "number": 32,
+          "title": "32 - Book First, Chapters 59 to 61. Concerning the province of Tenduc, and the descendants of Prester John. Concerning the Kaan's palace of Chagannor. Of the city of Chandu, and the Kaan's palace there.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_32_pisa_64kb.mp3",
+          "durationSec": 909,
+          "stopId": "kashgar-gobi"
+        },
+        {
+          "number": 33,
+          "title": "33 - Book Second, Part 1, Chapters 1 to 4. Of Kublay Kaan, the great Kaan now reigning, and of his great puissance. Concerning the revolt of Nayan, who was uncle to the great Kaan Cublay. How the great Kaan marched against Nayan. Of the battle that the great Kaan fought with Nayan.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_33_pisa_64kb.mp3",
+          "durationSec": 691,
+          "stopId": "kashgar-gobi"
+        },
+        {
+          "number": 34,
+          "title": "34 - Book Second, Part 1, Chapters 5 to 7. How the great Kaan caused Nayan to be put to death. How the great Kaan went back to the city of Cambaluc. How the Kaan rewarded the valour of his captains.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_34_pisa_64kb.mp3",
+          "durationSec": 495,
+          "stopId": "shangdu"
+        },
+        {
+          "number": 35,
+          "title": "35 - Book Second, Part 1, Chapters 8 to 10. Concerning the person of the great Kaan. Concerning the great Kaan's sons. Concerning the palace of the great Kaan.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_35_pisa_64kb.mp3",
+          "durationSec": 787,
+          "stopId": "shangdu"
+        },
+        {
+          "number": 36,
+          "title": "36 - Book Second, Part 1, Chapters 11 to 14. Concerning the city of Cambaluc. How the great Kaan maintains a guard of twelve thousand horse, which are called Keshican. The fashion of the great Kaan's table at his high feasts. Concerning the great feast held by the grand Kaan every year on his birthday.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_36_pisa_64kb.mp3",
+          "durationSec": 766,
+          "stopId": "shangdu"
+        },
+        {
+          "number": 37,
+          "title": "37 - Book Second, Part 1, Chapters 15 to 18. Of the great festival which the Kaan holds on New Year's day. Concerning the twelve thousand barons who receive robes of cloth of gold from the emperor on the great festivals, thirteen changes a-piece. How the great Kaan enjoineth his people to supply him with game. Of the lions and leopards and wolves that the Kaan keeps for the chase.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_37_pisa_64kb.mp3",
+          "durationSec": 599,
+          "stopId": "shangdu"
+        },
+        {
+          "number": 38,
+          "title": "38 - Book Second, Part 1, Chapters 19 to 22. Concerning the two brothers who have charge of the Kaan's hounds. How the emperor goes on a hunting expedition. How the great Kaan, on returning from his hunting expedition, holds a great court and entertainment. Concerning the city of Cambaluc, and its great traffic and population.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_38_pisa_64kb.mp3",
+          "durationSec": 1105,
+          "stopId": "cambaluc"
+        },
+        {
+          "number": 39,
+          "title": "39 - Book Second, Part 1, Chapters 23 to 24. Concerning the oppressions of Achmath the Bailo, and the plot that was formed against him. How the great Kaan causeth the bark of trees, made into something like paper, to pass for money over all his country.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_39_pisa_64kb.mp3",
+          "durationSec": 1012,
+          "stopId": "cambaluc"
+        },
+        {
+          "number": 40,
+          "title": "40 - Book Second, Part 1, Chapters 25 to 28. Concerning the twelve barons who are set over all the affairs of the great Kaan. How the Kaan's posts and runners are sped through many lands and provinces. How the emperor bestows help on his people, when they are afflicted with dearth or murrain. How the great Kaan causes trees to be planted by the highways.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_40_pisa_64kb.mp3",
+          "durationSec": 676,
+          "stopId": "cambaluc"
+        },
+        {
+          "number": 41,
+          "title": "41 - Book Second, Part 1, Chapters 29 to 34. Concerning the rice-wine drunk by the people of Cathay. Concerning the black stones that are dug in Cathay, and are burnt for fuel. How the great Kaan causes stores of corn to be made, to help his people withal in time of dearth. Of the charity of the emperor to the poor. Concerning the astrologers in the city of Cambaluc. Concerning the religion of the Cathayans; their views as to the soul; and their customs.",
+          "audioUrl": "https://archive.org/download/the_book_of_marco_polo1_1401_librivox/bookofmarcopolo1_41_pisa_64kb.mp3",
+          "durationSec": 753,
+          "stopId": "cambaluc"
+        }
+      ]
+    },
+    {
+      "slug": "voyage-of-the-beagle",
+      "title": "The Voyage of the Beagle",
+      "author": "Charles Darwin",
+      "year": 1839,
+      "era": "Naturalist Circumnavigation",
+      "regionSummary": "Plymouth → Cape Verde → Rio → Patagonia → Galápagos → Tahiti → Cape Town",
+      "tagline": "Five transformative years aboard HMS Beagle observing glaciers, reefs, fossils, and island evolution.",
+      "narrator": "Roger Turnau & LibriVox Ensemble",
+      "isSoloNarrator": false,
+      "librivoxId": 1211,
+      "librivoxUrl": "https://librivox.org/the-voyage-of-the-beagle-by-charles-darwin/",
+      "archiveUrl": "https://archive.org/details/voyage_beagle_0810_librivox",
+      "gutenbergId": 944,
+      "gutenbergUrl": "https://www.gutenberg.org/ebooks/944",
+      "totalChapters": 48,
+      "totalDurationSec": 78623,
+      "artwork": {
+        "imageUrl": "https://images.metmuseum.org/CRDImages/ad/web-large/24532.jpg",
+        "title": "COMMODORE MACDONNOUGHS/ VICTORY",
+        "artist": "Enoch Wood & Sons",
+        "date": "ca. 1818–ca. 1846",
+        "credit": "The Metropolitan Museum of Art (Open Access CC0)",
+        "sourceUrl": "https://www.metmuseum.org/art/collection/search/5970"
+      },
+      "stops": [
+        {
+          "id": "plymouth",
+          "order": 1,
+          "placeName": "Plymouth Sound",
+          "region": "United Kingdom",
+          "lat": 50.3755,
+          "lon": -4.1427,
+          "startChapter": 1,
+          "endChapter": 5,
+          "stopNote": "After two winter gales push her back, 22-year-old Charles Darwin sails from Devonport aboard HMS Beagle in December 1831."
+        },
+        {
+          "id": "cape-verde",
+          "order": 2,
+          "placeName": "Santiago, Cape Verde",
+          "region": "Atlantic",
+          "lat": 14.9167,
+          "lon": -23.5167,
+          "startChapter": 6,
+          "endChapter": 10,
+          "stopNote": "Darwin’s first tropical landfall reveals elevated seashell bands in volcanic cliffs, sparking a lifelong geological eye."
+        },
+        {
+          "id": "rio",
+          "order": 3,
+          "placeName": "Bahia & Rio de Janeiro",
+          "region": "Brazil",
+          "lat": -22.9068,
+          "lon": -43.1729,
+          "startChapter": 11,
+          "endChapter": 17,
+          "stopNote": "Overwhelmed by Atlantic rainforest biodiversity, Darwin collects thousands of insects beneath granite peaks."
+        },
+        {
+          "id": "patagonia",
+          "order": 4,
+          "placeName": "Patagonia & Tierra del Fuego",
+          "region": "Argentina / Chile",
+          "lat": -54.8019,
+          "lon": -68.303,
+          "startChapter": 18,
+          "endChapter": 26,
+          "stopNote": "Giant extinct ground sloth fossils on the Pampas and stormy glacial fjords at the continent’s icy tip."
+        },
+        {
+          "id": "andes-chile",
+          "order": 5,
+          "placeName": "Chiloé & Valparaíso",
+          "region": "Chile",
+          "lat": -33.0472,
+          "lon": -71.6127,
+          "startChapter": 27,
+          "endChapter": 32,
+          "stopNote": "Witnessing a massive earthquake heave the coast upward — seeing continents rise inch by inch in real time."
+        },
+        {
+          "id": "galapagos",
+          "order": 6,
+          "placeName": "Galápagos Islands",
+          "region": "Ecuador",
+          "lat": -0.9538,
+          "lon": -90.9656,
+          "startChapter": 33,
+          "endChapter": 39,
+          "stopNote": "Marine iguanas, giant tortoises, and island-specific mockingbirds plant the seeds of evolutionary theory."
+        },
+        {
+          "id": "tahiti-sydney",
+          "order": 7,
+          "placeName": "Tahiti & Sydney Harbour",
+          "region": "Pacific / Australia",
+          "lat": -33.8688,
+          "lon": 151.2093,
+          "startChapter": 40,
+          "endChapter": 44,
+          "stopNote": "Coral atolls rise into lush volcanic peaks while marsupials in Australia hint at separate evolutionary worlds."
+        },
+        {
+          "id": "cocos-cape",
+          "order": 8,
+          "placeName": "Cocos Islands & Cape Town",
+          "region": "Indian Ocean / South Africa",
+          "lat": -33.9249,
+          "lon": 18.4241,
+          "startChapter": 45,
+          "endChapter": 48,
+          "stopNote": "Darwin confirms his coral-atoll subsidence theory in the Indian Ocean before rounding the Cape of Good Hope for home."
+        }
+      ],
+      "chapters": [
+        {
+          "number": 1,
+          "title": "00 - Preface",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_00_darwin_64kb.mp3",
+          "durationSec": 287,
+          "stopId": "plymouth"
+        },
+        {
+          "number": 2,
+          "title": "01-1 - St. Jago and Cape De Verd Islands",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_01-1_darwin_64kb.mp3",
+          "durationSec": 1705,
+          "stopId": "plymouth"
+        },
+        {
+          "number": 3,
+          "title": "01-2 - St. Jago and Cape De Verd Islands",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_01-2_darwin_64kb.mp3",
+          "durationSec": 1155,
+          "stopId": "plymouth"
+        },
+        {
+          "number": 4,
+          "title": "02-1 - Rio de Janeiro",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_02-1_darwin_64kb.mp3",
+          "durationSec": 1630,
+          "stopId": "plymouth"
+        },
+        {
+          "number": 5,
+          "title": "02-2 - Rio de Janeiro",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_02-2_darwin_64kb.mp3",
+          "durationSec": 1710,
+          "stopId": "plymouth"
+        },
+        {
+          "number": 6,
+          "title": "03-1 - Maldonado",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_03-1_darwin_64kb.mp3",
+          "durationSec": 1911,
+          "stopId": "cape-verde"
+        },
+        {
+          "number": 7,
+          "title": "03-2 - Maldonado",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_03-2_darwin_64kb.mp3",
+          "durationSec": 1786,
+          "stopId": "cape-verde"
+        },
+        {
+          "number": 8,
+          "title": "04-1 - Rio Negro to Bahia Blanca",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_04-1_darwin_64kb.mp3",
+          "durationSec": 1367,
+          "stopId": "cape-verde"
+        },
+        {
+          "number": 9,
+          "title": "04-2 - Rio Negro to Bahia Blanca",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_04-2_darwin_64kb.mp3",
+          "durationSec": 1403,
+          "stopId": "cape-verde"
+        },
+        {
+          "number": 10,
+          "title": "05-1 - Bahia Blanca",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_05-1_darwin_64kb.mp3",
+          "durationSec": 1935,
+          "stopId": "cape-verde"
+        },
+        {
+          "number": 11,
+          "title": "05-2 - Bahia Blanca",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_05-2_darwin_64kb.mp3",
+          "durationSec": 1891,
+          "stopId": "rio"
+        },
+        {
+          "number": 12,
+          "title": "06-1 - Bahia Blanca to Buenos Ayres",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_06-1_darwin_64kb.mp3",
+          "durationSec": 1433,
+          "stopId": "rio"
+        },
+        {
+          "number": 13,
+          "title": "06-2 - Bahia Blanca to Buenos Ayres",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_06-2_darwin_64kb.mp3",
+          "durationSec": 1493,
+          "stopId": "rio"
+        },
+        {
+          "number": 14,
+          "title": "07-1 - Buenos Ayres and St. Fe",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_07-1_darwin_64kb.mp3",
+          "durationSec": 1335,
+          "stopId": "rio"
+        },
+        {
+          "number": 15,
+          "title": "07-2 - Buenos Ayres and St. Fe",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_07-2_darwin_64kb.mp3",
+          "durationSec": 1319,
+          "stopId": "rio"
+        },
+        {
+          "number": 16,
+          "title": "08-1 - Banda Oriental and Patagonia",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_08-1_darwin_64kb.mp3",
+          "durationSec": 1813,
+          "stopId": "rio"
+        },
+        {
+          "number": 17,
+          "title": "08-2 - Banda Oriental and Patagonia",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_08-2_darwin_64kb.mp3",
+          "durationSec": 1961,
+          "stopId": "rio"
+        },
+        {
+          "number": 18,
+          "title": "08-3 - Banda Oriental and Patagonia",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_08-3_darwin_64kb.mp3",
+          "durationSec": 1830,
+          "stopId": "patagonia"
+        },
+        {
+          "number": 19,
+          "title": "09-1 - Santa Cruz, Patagonia, and the Falkland Islands",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_09-1_darwin_64kb.mp3",
+          "durationSec": 1829,
+          "stopId": "patagonia"
+        },
+        {
+          "number": 20,
+          "title": "09-2 - Santa Cruz, Patagonia, and the Falkland Islands",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_09-2_darwin_64kb.mp3",
+          "durationSec": 2649,
+          "stopId": "patagonia"
+        },
+        {
+          "number": 21,
+          "title": "10-1 - Tierra del Fuego",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_10-1_darwin_64kb.mp3",
+          "durationSec": 1804,
+          "stopId": "patagonia"
+        },
+        {
+          "number": 22,
+          "title": "10-2 - Tierra del Fuego",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_10-2_darwin_64kb.mp3",
+          "durationSec": 1950,
+          "stopId": "patagonia"
+        },
+        {
+          "number": 23,
+          "title": "11-1 - Strait of Magellan and Climate of the Southern Coasts",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_11-1_darwin_64kb.mp3",
+          "durationSec": 1786,
+          "stopId": "patagonia"
+        },
+        {
+          "number": 24,
+          "title": "11-2 - Strait of Magellan and Climate of the Southern Coasts",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_11-2_darwin_64kb.mp3",
+          "durationSec": 1545,
+          "stopId": "patagonia"
+        },
+        {
+          "number": 25,
+          "title": "12-1 - Central Chile",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_12-1_darwin_64kb.mp3",
+          "durationSec": 1438,
+          "stopId": "patagonia"
+        },
+        {
+          "number": 26,
+          "title": "12-2 - Central Chile",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_12-2_darwin_64kb.mp3",
+          "durationSec": 1701,
+          "stopId": "patagonia"
+        },
+        {
+          "number": 27,
+          "title": "13-1 - Chiloe and Chonos Islands",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_13-1_darwin_64kb.mp3",
+          "durationSec": 1164,
+          "stopId": "andes-chile"
+        },
+        {
+          "number": 28,
+          "title": "13-2 - Chiloe and Chonos Islands",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_13-2_darwin_64kb.mp3",
+          "durationSec": 1403,
+          "stopId": "andes-chile"
+        },
+        {
+          "number": 29,
+          "title": "14-1 - Chiloe and Concepcion: Great Earthquake",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_14-1_darwin_64kb.mp3",
+          "durationSec": 1569,
+          "stopId": "andes-chile"
+        },
+        {
+          "number": 30,
+          "title": "14-2 - Chiloe and Concepcion: Great Earthquake",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_14-2_darwin_64kb.mp3",
+          "durationSec": 1621,
+          "stopId": "andes-chile"
+        },
+        {
+          "number": 31,
+          "title": "15-1 - Passage of the Cordillera",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_15-1_darwin_64kb.mp3",
+          "durationSec": 1678,
+          "stopId": "andes-chile"
+        },
+        {
+          "number": 32,
+          "title": "15-2 - Passage of the Cordillera",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_15-2_darwin_64kb.mp3",
+          "durationSec": 1781,
+          "stopId": "andes-chile"
+        },
+        {
+          "number": 33,
+          "title": "16-1 - Northern Chile and Peru",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_16-1_darwin_64kb.mp3",
+          "durationSec": 1701,
+          "stopId": "galapagos"
+        },
+        {
+          "number": 34,
+          "title": "16-2 - Northern Chile and Peru",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_16-2_darwin_64kb.mp3",
+          "durationSec": 1644,
+          "stopId": "galapagos"
+        },
+        {
+          "number": 35,
+          "title": "16-3 - Northern Chile and Peru",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_16-3_darwin_64kb.mp3",
+          "durationSec": 1546,
+          "stopId": "galapagos"
+        },
+        {
+          "number": 36,
+          "title": "17-1 - Galapagos Archipelago",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_17-1_darwin_64kb.mp3",
+          "durationSec": 1691,
+          "stopId": "galapagos"
+        },
+        {
+          "number": 37,
+          "title": "17-2 - Galapagos Archipelago",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_17-2_darwin_64kb.mp3",
+          "durationSec": 1945,
+          "stopId": "galapagos"
+        },
+        {
+          "number": 38,
+          "title": "17-3 - Galapagos Archipelago",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_17-3_darwin_64kb.mp3",
+          "durationSec": 1577,
+          "stopId": "galapagos"
+        },
+        {
+          "number": 39,
+          "title": "18-1 - Tahiti and New Zealand",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_18-1_darwin_64kb.mp3",
+          "durationSec": 1378,
+          "stopId": "galapagos"
+        },
+        {
+          "number": 40,
+          "title": "18-2 - Tahiti and New Zealand",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_18-2_darwin_64kb.mp3",
+          "durationSec": 1780,
+          "stopId": "tahiti-sydney"
+        },
+        {
+          "number": 41,
+          "title": "18-3 - Tahiti and New Zealand",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_18-3_darwin_64kb.mp3",
+          "durationSec": 1562,
+          "stopId": "tahiti-sydney"
+        },
+        {
+          "number": 42,
+          "title": "19-1 - Australia",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_19-1_darwin_64kb.mp3",
+          "durationSec": 2289,
+          "stopId": "tahiti-sydney"
+        },
+        {
+          "number": 43,
+          "title": "19-2 - Australia",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_19-2_darwin_64kb.mp3",
+          "durationSec": 1860,
+          "stopId": "tahiti-sydney"
+        },
+        {
+          "number": 44,
+          "title": "20-1 - Keeling Island: Coral Formations",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_20-1_darwin_64kb.mp3",
+          "durationSec": 1423,
+          "stopId": "tahiti-sydney"
+        },
+        {
+          "number": 45,
+          "title": "20-2 - Keeling Island: Coral Formations",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_20-2_darwin_64kb.mp3",
+          "durationSec": 1610,
+          "stopId": "cocos-cape"
+        },
+        {
+          "number": 46,
+          "title": "20-3 - Keeling Island: Coral Formations",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_20-3_darwin_64kb.mp3",
+          "durationSec": 1320,
+          "stopId": "cocos-cape"
+        },
+        {
+          "number": 47,
+          "title": "21-1 - Mauritius to England",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_21-1_darwin_64kb.mp3",
+          "durationSec": 1748,
+          "stopId": "cocos-cape"
+        },
+        {
+          "number": 48,
+          "title": "21-2 - Mauritius to England",
+          "audioUrl": "https://archive.org/download/voyage_beagle_0810_librivox/voyageofthebeagle_21-2_darwin_64kb.mp3",
+          "durationSec": 1667,
+          "stopId": "cocos-cape"
+        }
+      ]
+    },
+    {
+      "slug": "treasure-island",
+      "title": "Treasure Island",
+      "author": "Robert Louis Stevenson",
+      "year": 1883,
+      "era": "Golden Age Maritime Fiction",
+      "regionSummary": "Bristol → Atlantic Trade Winds → Skeleton Island → Stockade → Hispaniola",
+      "tagline": "A weathered sea chest map launches Jim Hawkins and Long John Silver toward a palm-fringed Caribbean cove.",
+      "narrator": "Mark F. Smith",
+      "isSoloNarrator": true,
+      "librivoxId": 7996,
+      "librivoxUrl": "https://librivox.org/treasure-island-version-4-by-robert-louis-stevenson/",
+      "archiveUrl": "https://archive.org/details/treasure_island_1307_librivox",
+      "gutenbergId": 120,
+      "gutenbergUrl": "https://www.gutenberg.org/ebooks/120",
+      "totalChapters": 34,
+      "totalDurationSec": 27259,
+      "artwork": {
+        "imageUrl": "https://images.metmuseum.org/CRDImages/ad/web-large/DP-23090-001.jpg",
+        "title": "Sky – Northern Cuba",
+        "artist": "Charles Dewolf Brownell",
+        "date": "ca. 1853–66",
+        "credit": "The Metropolitan Museum of Art (Open Access CC0)",
+        "sourceUrl": "https://www.metmuseum.org/art/collection/search/816789"
+      },
+      "stops": [
+        {
+          "id": "bristol",
+          "order": 1,
+          "placeName": "Bristol Quay",
+          "region": "United Kingdom",
+          "lat": 51.4488,
+          "lon": -2.6012,
+          "startChapter": 1,
+          "endChapter": 7,
+          "stopNote": "With Billy Bones’s secret chart in hand, Squire Trelawney outfits the schooner Hispaniola along Bristol’s bustling docks."
+        },
+        {
+          "id": "atlantic-trade",
+          "order": 2,
+          "placeName": "Atlantic Trade Winds",
+          "region": "North Atlantic",
+          "lat": 24.5,
+          "lon": -48,
+          "startChapter": 8,
+          "endChapter": 11,
+          "stopNote": "Hidden inside the apple barrel at dusk, Jim overhears the one-legged cook Long John Silver plotting mutiny."
+        },
+        {
+          "id": "skeleton-anchorage",
+          "order": 3,
+          "placeName": "Skeleton Island Anchorage",
+          "region": "Caribbean Sea",
+          "lat": 18.2,
+          "lon": -66.5,
+          "startChapter": 12,
+          "endChapter": 17,
+          "stopNote": "Three forested peaks rise above malarial swamps as the Hispaniola drops anchor inside the shadow of Spyglass Hill."
+        },
+        {
+          "id": "stockade",
+          "order": 4,
+          "placeName": "Spyglass Hill & Stockade",
+          "region": "Treasure Island",
+          "lat": 18.24,
+          "lon": -66.48,
+          "startChapter": 18,
+          "endChapter": 22,
+          "stopNote": "Captain Smollett raises the Union Jack over the timber log-house while pirates besiege the sand ridge."
+        },
+        {
+          "id": "ben-gunn-cave",
+          "order": 5,
+          "placeName": "Ben Gunn’s Cave",
+          "region": "Treasure Island",
+          "lat": 18.26,
+          "lon": -66.52,
+          "startChapter": 23,
+          "endChapter": 27,
+          "stopNote": "Marooned for three years dreaming of toasted cheese, Ben Gunn has already moved Captain Flint’s buried silver."
+        },
+        {
+          "id": "north-inlet",
+          "order": 6,
+          "placeName": "North Inlet",
+          "region": "Treasure Island",
+          "lat": 18.29,
+          "lon": -66.5,
+          "startChapter": 28,
+          "endChapter": 31,
+          "stopNote": "Under moonlight, Jim paddles a coracle to cut the Hispaniola’s hawser and reclaim the drifting schooner single-handed."
+        },
+        {
+          "id": "return-bristol",
+          "order": 7,
+          "placeName": "Spanish America & Bristol",
+          "region": "Atlantic / UK",
+          "lat": 51.4545,
+          "lon": -2.5879,
+          "startChapter": 32,
+          "endChapter": 34,
+          "stopNote": "Loading Captain Flint’s coins at a Spanish-American port, Silver slips away into the night as the crew sails home rich."
+        }
+      ],
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Dedication and At the \"Admiral Benbow\"",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_01_stevenson_64kb.mp3",
+          "durationSec": 952,
+          "stopId": "bristol"
+        },
+        {
+          "number": 2,
+          "title": "Black Dog Appears and Disappears",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_02_stevenson_64kb.mp3",
+          "durationSec": 899,
+          "stopId": "bristol"
+        },
+        {
+          "number": 3,
+          "title": "The Black Spot",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_03_stevenson_64kb.mp3",
+          "durationSec": 851,
+          "stopId": "bristol"
+        },
+        {
+          "number": 4,
+          "title": "The Sea Chest",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_04_stevenson_64kb.mp3",
+          "durationSec": 823,
+          "stopId": "bristol"
+        },
+        {
+          "number": 5,
+          "title": "The Last of the Blind Man",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_05_stevenson_64kb.mp3",
+          "durationSec": 720,
+          "stopId": "bristol"
+        },
+        {
+          "number": 6,
+          "title": "The Captain's Papers",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_06_stevenson_64kb.mp3",
+          "durationSec": 810,
+          "stopId": "bristol"
+        },
+        {
+          "number": 7,
+          "title": "I Go to Bristol",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_07_stevenson_64kb.mp3",
+          "durationSec": 754,
+          "stopId": "bristol"
+        },
+        {
+          "number": 8,
+          "title": "At the Sign of the \"Spy-Glass\"",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_08_stevenson_64kb.mp3",
+          "durationSec": 719,
+          "stopId": "atlantic-trade"
+        },
+        {
+          "number": 9,
+          "title": "Powder and Arms",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_09_stevenson_64kb.mp3",
+          "durationSec": 758,
+          "stopId": "atlantic-trade"
+        },
+        {
+          "number": 10,
+          "title": "The Voyage",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_10_stevenson_64kb.mp3",
+          "durationSec": 766,
+          "stopId": "atlantic-trade"
+        },
+        {
+          "number": 11,
+          "title": "What I Heard in the Apple Barrel",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_11_stevenson_64kb.mp3",
+          "durationSec": 900,
+          "stopId": "atlantic-trade"
+        },
+        {
+          "number": 12,
+          "title": "Council of War",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_12_stevenson_64kb.mp3",
+          "durationSec": 769,
+          "stopId": "skeleton-anchorage"
+        },
+        {
+          "number": 13,
+          "title": "How My Shore Adventure Began",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_13_stevenson_64kb.mp3",
+          "durationSec": 709,
+          "stopId": "skeleton-anchorage"
+        },
+        {
+          "number": 14,
+          "title": "The First Blow",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_14_stevenson_64kb.mp3",
+          "durationSec": 748,
+          "stopId": "skeleton-anchorage"
+        },
+        {
+          "number": 15,
+          "title": "The Man of the Island",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_15_stevenson_64kb.mp3",
+          "durationSec": 907,
+          "stopId": "skeleton-anchorage"
+        },
+        {
+          "number": 16,
+          "title": "How the Ship Was Abandoned",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_16_stevenson_64kb.mp3",
+          "durationSec": 634,
+          "stopId": "skeleton-anchorage"
+        },
+        {
+          "number": 17,
+          "title": "The Jolly-Boat's Last Trip",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_17_stevenson_64kb.mp3",
+          "durationSec": 569,
+          "stopId": "skeleton-anchorage"
+        },
+        {
+          "number": 18,
+          "title": "End of the First Day's Fighting",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_18_stevenson_64kb.mp3",
+          "durationSec": 615,
+          "stopId": "stockade"
+        },
+        {
+          "number": 19,
+          "title": "The Garrison in the Stockade",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_19_stevenson_64kb.mp3",
+          "durationSec": 778,
+          "stopId": "stockade"
+        },
+        {
+          "number": 20,
+          "title": "Silver's Embassy",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_20_stevenson_64kb.mp3",
+          "durationSec": 764,
+          "stopId": "stockade"
+        },
+        {
+          "number": 21,
+          "title": "The Attack",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_21_stevenson_64kb.mp3",
+          "durationSec": 797,
+          "stopId": "stockade"
+        },
+        {
+          "number": 22,
+          "title": "How My Sea Adventure Began",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_22_stevenson_64kb.mp3",
+          "durationSec": 792,
+          "stopId": "stockade"
+        },
+        {
+          "number": 23,
+          "title": "The Ebb Tide Runs",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_23_stevenson_64kb.mp3",
+          "durationSec": 627,
+          "stopId": "ben-gunn-cave"
+        },
+        {
+          "number": 24,
+          "title": "The Cruise of the Coracle",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_24_stevenson_64kb.mp3",
+          "durationSec": 782,
+          "stopId": "ben-gunn-cave"
+        },
+        {
+          "number": 25,
+          "title": "I Strike the Jolly Roger",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_25_stevenson_64kb.mp3",
+          "durationSec": 689,
+          "stopId": "ben-gunn-cave"
+        },
+        {
+          "number": 26,
+          "title": "Israel Hands",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_26_stevenson_64kb.mp3",
+          "durationSec": 1150,
+          "stopId": "ben-gunn-cave"
+        },
+        {
+          "number": 27,
+          "title": "Pieces of Eight",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_27_stevenson_64kb.mp3",
+          "durationSec": 809,
+          "stopId": "ben-gunn-cave"
+        },
+        {
+          "number": 28,
+          "title": "In the Enemy's Camp",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_28_stevenson_64kb.mp3",
+          "durationSec": 1105,
+          "stopId": "north-inlet"
+        },
+        {
+          "number": 29,
+          "title": "The Black Spot Again",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_29_stevenson_64kb.mp3",
+          "durationSec": 890,
+          "stopId": "north-inlet"
+        },
+        {
+          "number": 30,
+          "title": "On Parole",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_30_stevenson_64kb.mp3",
+          "durationSec": 939,
+          "stopId": "north-inlet"
+        },
+        {
+          "number": 31,
+          "title": "The Treasure Hunt - Flint's Pointer",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_31_stevenson_64kb.mp3",
+          "durationSec": 890,
+          "stopId": "north-inlet"
+        },
+        {
+          "number": 32,
+          "title": "The Voice Among the Trees",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_32_stevenson_64kb.mp3",
+          "durationSec": 814,
+          "stopId": "return-bristol"
+        },
+        {
+          "number": 33,
+          "title": "The Fall of a Chieftain",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_33_stevenson_64kb.mp3",
+          "durationSec": 790,
+          "stopId": "return-bristol"
+        },
+        {
+          "number": 34,
+          "title": "And Last",
+          "audioUrl": "https://archive.org/download/treasure_island_1307_librivox/treasureisland_34_stevenson_64kb.mp3",
+          "durationSec": 740,
+          "stopId": "return-bristol"
+        }
+      ]
+    },
+    {
+      "slug": "the-innocents-abroad",
+      "title": "The Innocents Abroad",
+      "author": "Mark Twain",
+      "year": 1869,
+      "era": "Grand Tour Travel Satire",
+      "regionSummary": "New York → Azores → Paris → Rome → Athens → Constantinople → Jerusalem → Cairo",
+      "tagline": "Mark Twain’s razor-sharp 1867 steamer chronicle lampooning the Grand Tour across Europe and the Holy Land.",
+      "narrator": "John Greenman",
+      "isSoloNarrator": true,
+      "librivoxId": 425,
+      "librivoxUrl": "https://librivox.org/the-innocents-abroad-by-mark-twain/",
+      "archiveUrl": "https://archive.org/details/innocents_abroad_librivox",
+      "gutenbergId": 3176,
+      "gutenbergUrl": "https://www.gutenberg.org/ebooks/3176",
+      "totalChapters": 48,
+      "totalDurationSec": 70578,
+      "artwork": {
+        "imageUrl": "https://images.metmuseum.org/CRDImages/ep/web-large/Wrightsman16.jpg",
+        "title": "The Grand Canal, Venice, Looking South toward the Rialto Bridge",
+        "artist": "Canaletto (Giovanni Antonio Canal)",
+        "date": "1730s",
+        "credit": "The Metropolitan Museum of Art (Open Access CC0)",
+        "sourceUrl": "https://www.metmuseum.org/art/collection/search/438100"
+      },
+      "stops": [
+        {
+          "id": "ny-quaker",
+          "order": 1,
+          "placeName": "New York (Quaker City)",
+          "region": "United States",
+          "lat": 40.7069,
+          "lon": -74.0113,
+          "startChapter": 1,
+          "endChapter": 6,
+          "stopNote": "The side-wheel steamer Quaker City departs Pier 4 on the first organized American luxury pleasure cruise to Europe."
+        },
+        {
+          "id": "azores-gibraltar",
+          "order": 2,
+          "placeName": "Azores & Gibraltar",
+          "region": "Portugal / Strait",
+          "lat": 36.1408,
+          "lon": -5.3536,
+          "startChapter": 7,
+          "endChapter": 12,
+          "stopNote": "Passing steep volcanic islands and Tangier’s whitewashed medina before sailing past the towering Rock of Gibraltar."
+        },
+        {
+          "id": "paris",
+          "order": 3,
+          "placeName": "Marseilles & Paris",
+          "region": "France",
+          "lat": 48.8566,
+          "lon": 2.3522,
+          "startChapter": 13,
+          "endChapter": 18,
+          "stopNote": "Express trains carry the “pilgrims” to Napoleon III’s 1867 Exposition Universelle, the Louvre, and Versailles."
+        },
+        {
+          "id": "venice",
+          "order": 4,
+          "placeName": "Genoa, Milan & Venice",
+          "region": "Italy",
+          "lat": 45.4408,
+          "lon": 12.3155,
+          "startChapter": 19,
+          "endChapter": 24,
+          "stopNote": "Twain praises Leonardo’s Last Supper, glides down Venetian canals by gondola, and pokes fun at solemn tour guides."
+        },
+        {
+          "id": "rome-naples",
+          "order": 5,
+          "placeName": "Rome & Pompeii",
+          "region": "Italy",
+          "lat": 41.8902,
+          "lon": 12.4922,
+          "startChapter": 25,
+          "endChapter": 31,
+          "stopNote": "From the Colosseum and St. Peter’s Basilica to the freshly unearthed ash-buried streets of Pompeii."
+        },
+        {
+          "id": "athens-istanbul",
+          "order": 6,
+          "placeName": "Athens & Constantinople",
+          "region": "Greece / Turkey",
+          "lat": 41.0082,
+          "lon": 28.9784,
+          "startChapter": 32,
+          "endChapter": 38,
+          "stopNote": "A midnight sneak past guards onto the Acropolis followed by Ottoman bazaars along the shimmering Golden Horn."
+        },
+        {
+          "id": "jerusalem",
+          "order": 7,
+          "placeName": "Damascus & Jerusalem",
+          "region": "Levant",
+          "lat": 31.7683,
+          "lon": 35.2137,
+          "startChapter": 39,
+          "endChapter": 44,
+          "stopNote": "A sun-baked overland caravan from Beirut and Damascus down to the Jordan River, Dead Sea, and ancient Jerusalem."
+        },
+        {
+          "id": "giza",
+          "order": 8,
+          "placeName": "Cairo & Pyramids of Giza",
+          "region": "Egypt",
+          "lat": 29.9792,
+          "lon": 31.1342,
+          "startChapter": 45,
+          "endChapter": 48,
+          "stopNote": "Before heading back across the Atlantic, Twain stands humbled beneath the silent Sphinx and Great Pyramid."
+        }
+      ],
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Chapter 1",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-01-twain_64kb.mp3",
+          "durationSec": 1102,
+          "stopId": "ny-quaker"
+        },
+        {
+          "number": 2,
+          "title": "Chapters 2-3",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-02-03-twain_64kb.mp3",
+          "durationSec": 1022,
+          "stopId": "ny-quaker"
+        },
+        {
+          "number": 3,
+          "title": "Chapters 4-5",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-04-05-twain_64kb.mp3",
+          "durationSec": 1793,
+          "stopId": "ny-quaker"
+        },
+        {
+          "number": 4,
+          "title": "Chapters 6-7",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-06-07-twain_64kb.mp3",
+          "durationSec": 2332,
+          "stopId": "ny-quaker"
+        },
+        {
+          "number": 5,
+          "title": "Chapters 8-9",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-08-09-twain_64kb.mp3",
+          "durationSec": 1467,
+          "stopId": "ny-quaker"
+        },
+        {
+          "number": 6,
+          "title": "Chapters 10-11",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-10-11-twain_64kb.mp3",
+          "durationSec": 1594,
+          "stopId": "ny-quaker"
+        },
+        {
+          "number": 7,
+          "title": "Chapters 12-13",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-12-13-twain_64kb.mp3",
+          "durationSec": 2587,
+          "stopId": "azores-gibraltar"
+        },
+        {
+          "number": 8,
+          "title": "Chapters 14-15",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-14-15-twain_64kb.mp3",
+          "durationSec": 2428,
+          "stopId": "azores-gibraltar"
+        },
+        {
+          "number": 9,
+          "title": "Chapters 16-17",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-16-17-twain_64kb.mp3",
+          "durationSec": 1852,
+          "stopId": "azores-gibraltar"
+        },
+        {
+          "number": 10,
+          "title": "Chapters 18-19",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-18-19-twain_64kb.mp3",
+          "durationSec": 2834,
+          "stopId": "azores-gibraltar"
+        },
+        {
+          "number": 11,
+          "title": "Chapters 20-21",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-20-21-twain_64kb.mp3",
+          "durationSec": 1826,
+          "stopId": "azores-gibraltar"
+        },
+        {
+          "number": 12,
+          "title": "Chapter 22",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-22-twain_64kb.mp3",
+          "durationSec": 1341,
+          "stopId": "azores-gibraltar"
+        },
+        {
+          "number": 13,
+          "title": "Chapter 23",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-23-twain_64kb.mp3",
+          "durationSec": 1640,
+          "stopId": "paris"
+        },
+        {
+          "number": 14,
+          "title": "Chapter 24",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-24-twain_64kb.mp3",
+          "durationSec": 1188,
+          "stopId": "paris"
+        },
+        {
+          "number": 15,
+          "title": "Chapter 25",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-25-twain_64kb.mp3",
+          "durationSec": 1187,
+          "stopId": "paris"
+        },
+        {
+          "number": 16,
+          "title": "Chapter 26",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-26-twain_64kb.mp3",
+          "durationSec": 2345,
+          "stopId": "paris"
+        },
+        {
+          "number": 17,
+          "title": "Chapter 27",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-27-twain_64kb.mp3",
+          "durationSec": 1540,
+          "stopId": "paris"
+        },
+        {
+          "number": 18,
+          "title": "Chapter 28",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-28-twain_64kb.mp3",
+          "durationSec": 1142,
+          "stopId": "paris"
+        },
+        {
+          "number": 19,
+          "title": "Chapters 29-30",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-29-30-twain_64kb.mp3",
+          "durationSec": 1950,
+          "stopId": "venice"
+        },
+        {
+          "number": 20,
+          "title": "Chapter 31",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-31-twain_64kb.mp3",
+          "durationSec": 1122,
+          "stopId": "venice"
+        },
+        {
+          "number": 21,
+          "title": "Chapter 32",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-32-twain_64kb.mp3",
+          "durationSec": 1760,
+          "stopId": "venice"
+        },
+        {
+          "number": 22,
+          "title": "Chapter 33",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-33-twain_64kb.mp3",
+          "durationSec": 1406,
+          "stopId": "venice"
+        },
+        {
+          "number": 23,
+          "title": "Chapter 34",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-34-twain_64kb.mp3",
+          "durationSec": 1642,
+          "stopId": "venice"
+        },
+        {
+          "number": 24,
+          "title": "Chapter 35",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-35-twain_64kb.mp3",
+          "durationSec": 676,
+          "stopId": "venice"
+        },
+        {
+          "number": 25,
+          "title": "Chapter 36-37",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-36-37-twain_64kb.mp3",
+          "durationSec": 1865,
+          "stopId": "rome-naples"
+        },
+        {
+          "number": 26,
+          "title": "Chapter 38",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-38-twain_64kb.mp3",
+          "durationSec": 1063,
+          "stopId": "rome-naples"
+        },
+        {
+          "number": 27,
+          "title": "Chapter 39",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-39-twain_64kb.mp3",
+          "durationSec": 604,
+          "stopId": "rome-naples"
+        },
+        {
+          "number": 28,
+          "title": "Chapter 40",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-40-twain_64kb.mp3",
+          "durationSec": 1217,
+          "stopId": "rome-naples"
+        },
+        {
+          "number": 29,
+          "title": "Chapter 41",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-41-twain_64kb.mp3",
+          "durationSec": 871,
+          "stopId": "rome-naples"
+        },
+        {
+          "number": 30,
+          "title": "Chapter 42",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-42-twain_64kb.mp3",
+          "durationSec": 748,
+          "stopId": "rome-naples"
+        },
+        {
+          "number": 31,
+          "title": "Chapter 43",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-43-twain_64kb.mp3",
+          "durationSec": 810,
+          "stopId": "rome-naples"
+        },
+        {
+          "number": 32,
+          "title": "Chapter 44",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-44-twain_64kb.mp3",
+          "durationSec": 1407,
+          "stopId": "athens-istanbul"
+        },
+        {
+          "number": 33,
+          "title": "Chapter 45",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-45-twain_64kb.mp3",
+          "durationSec": 1591,
+          "stopId": "athens-istanbul"
+        },
+        {
+          "number": 34,
+          "title": "Chapter 46",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-46-twain_64kb.mp3",
+          "durationSec": 1109,
+          "stopId": "athens-istanbul"
+        },
+        {
+          "number": 35,
+          "title": "Chapter 47",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-47-twain_64kb.mp3",
+          "durationSec": 1684,
+          "stopId": "athens-istanbul"
+        },
+        {
+          "number": 36,
+          "title": "Chapter 48",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-48-twain_64kb.mp3",
+          "durationSec": 1389,
+          "stopId": "athens-istanbul"
+        },
+        {
+          "number": 37,
+          "title": "Chapter 49",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-49-twain_64kb.mp3",
+          "durationSec": 1295,
+          "stopId": "athens-istanbul"
+        },
+        {
+          "number": 38,
+          "title": "Chapter 50",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-50-twain_64kb.mp3",
+          "durationSec": 1305,
+          "stopId": "athens-istanbul"
+        },
+        {
+          "number": 39,
+          "title": "Chapter 51",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-51-twain_64kb.mp3",
+          "durationSec": 1699,
+          "stopId": "jerusalem"
+        },
+        {
+          "number": 40,
+          "title": "Chapter 52",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-52-twain_64kb.mp3",
+          "durationSec": 815,
+          "stopId": "jerusalem"
+        },
+        {
+          "number": 41,
+          "title": "Chapter 53",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-53-twain_64kb.mp3",
+          "durationSec": 1942,
+          "stopId": "jerusalem"
+        },
+        {
+          "number": 42,
+          "title": "Chapter 54",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-54-twain_64kb.mp3",
+          "durationSec": 1423,
+          "stopId": "jerusalem"
+        },
+        {
+          "number": 43,
+          "title": "Chapter 55",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-55-twain_64kb.mp3",
+          "durationSec": 2194,
+          "stopId": "jerusalem"
+        },
+        {
+          "number": 44,
+          "title": "Chapter 56",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-56-twain_64kb.mp3",
+          "durationSec": 593,
+          "stopId": "jerusalem"
+        },
+        {
+          "number": 45,
+          "title": "Chapter 57",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-57-twain_64kb.mp3",
+          "durationSec": 1044,
+          "stopId": "giza"
+        },
+        {
+          "number": 46,
+          "title": "Chapter 58",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-58-twain_64kb.mp3",
+          "durationSec": 1912,
+          "stopId": "giza"
+        },
+        {
+          "number": 47,
+          "title": "Chapters 59-60",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-59-60-twain_64kb.mp3",
+          "durationSec": 843,
+          "stopId": "giza"
+        },
+        {
+          "number": 48,
+          "title": "Chapter 61 & Conclusion",
+          "audioUrl": "https://archive.org/download/innocents_abroad_librivox/inn-61-conc-twain_64kb.mp3",
+          "durationSec": 1379,
+          "stopId": "giza"
+        }
+      ]
+    }
+  ]
+}
