@@ -33,3 +33,4 @@ __pycache__/
 
 # Local video explainer working renders & Flow clips (hosted on YouTube, never committed)
 explainers/
+dist-promo-shorts/

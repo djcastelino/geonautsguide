@@ -15,7 +15,9 @@
     "motion": "node scripts/render-motion-video.mjs",
     "queue": "node scripts/export-publish-queue.mjs",
     "build:voyages": "node scripts/build-audio-voyages.mjs",
-    "build:meridian": "node scripts/build-meridian-data.mjs"
+    "build:meridian": "node scripts/build-meridian-data.mjs",
+    "shorts:promo": "node scripts/shorts/generate-promo-shorts.mjs",
+    "shorts:upload": "node scripts/shorts/upload-promo-youtube.mjs"
   },
   "dependencies": {
     "@googlemaps/js-api-loader": "^2.0.2",
